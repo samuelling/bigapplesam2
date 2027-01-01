@@ -4,7 +4,8 @@
    connected: two people four centuries apart who are each other's
    ghosts, a rhyme made of old crimes, a line of dogs, and Sam.
    ============================================================ */
-function peopleAt(W,t,f){const o=[];for(const p of W.P)if(p&&p.b<=t&&p.d>t&&!p.out&&(!p.left||p.left>t||(p.back&&p.back<=t))&&(!p.arr||p.arr<=t)&&p.homes.length&&(!f||f(p)))o.push(p);return o}
+const hadHome=(p,t)=>p.homes.length>0&&p.homes[0][1]<=t;
+function peopleAt(W,t,f){const o=[];for(const p of W.P)if(p&&p.b<=t&&p.d>t&&!p.out&&(!p.left||p.left>t||(p.back&&p.back<=t))&&(!p.arr||p.arr<=t)&&hadHome(p,t)&&(!f||f(p)))o.push(p);return o}
 function homeAt(W,p,t){for(let i=p.homes.length-1;i>=0;i--){const h=p.homes[i];if(h[1]<=t)return h[2]>t?W.U[h[0]]:null}return null}
 function houseAt(W,p,t){const u=homeAt(W,p,t);return u?u.occ.filter(o=>o[1]<=t&&o[2]>t).map(o=>W.P[o[0]]):[p]}
 function neighborsAt(W,p,t,wide){const u=homeAt(W,p,t);if(!u)return[];const b=W.B[u.b],o=[];const add=bb=>{for(const id of bb.us)if(id!==u.id)for(const x of W.U[id].occ)if(x[1]<=t&&x[2]>t)o.push(W.P[x[0]])};add(b);if(o.length<4||wide)for(const d of[-1,1,-2,2,-3,3]){const l=W.lots[b.lot+(d>0?b.cw-1+d:d)];if(!l||l.row!==b.row)continue;for(const bi of l.st){const q=W.B[bi];if(q.y0<=t&&q.y1>t&&q!==b){add(q);break}}if(o.length>24)break}return o}
@@ -66,7 +67,7 @@ const star1=(W,uid,t)=>W.U[uid].occ.reduce((a,o)=>o[1]<=t&&o[2]>t?Math.max(a,sta
 const DOGN={v:sp('Biter Moll Captain Ruff Tansy Gyp Nettle Turk Bran'),t:sp('Juno Pompey Towser Sable Caesar Fan Ranger Duchess'),s:sp('Prince Nell Bounce Jip Flossie General Patch Queenie'),c:sp('Skipper Rusty Duke Peanut Sparky Ginger Lucky Checkers Biscuit Waffles'),m:sp('Mochi Pixel Oat Beans Pickle Tofu Noodle'),y:sp('Error Diesel Volt Sixer Null Gasket'),k:sp('Dog Ash Tin Bones Wolf Friend')};
 function dogs(W,r){const D=W.dogs=[];const s=saga(W,'dogs','The brindle dogs',{});let own=W.leader,t=1584.3,nm=W.sg.buried&&W.sg.buried.x.what==='dog'?W.sg.buried.x.dog:r.k(DOGN.v),i=0;
   while(t<W.EB[8]-3&&i<140){const life=r.r(9,14);D.push({i,t0:t-1,t1:t+life,nm,own:own?own.id:0});const e=sev(W,s,'pup',t,{a:own,b:i&&D[i-1].own&&W.P[D[i-1].own]!==own?W.P[D[i-1].own]:null},{sw:.4,w:2,c:s.ev.length?undefined:0,x:{i,nm}});D[i].e=e.id;
-    const t2=t+r.r(5,8.5);let n=null;if(own&&own.d>t2&&(!own.left||own.left>t2)){const q=r();const A=q<.42?neighborsAt(W,own,t2).filter(p=>t2-p.b>7):q<.7?own.rel.filter(x=>x.t<=t2).map(x=>W.P[x.q]).filter(p=>p.b<t2-7&&p.d>t2&&(!p.left||p.left>t2)&&(!p.arr||p.arr<t2)&&p.homes.length):own.ch.map(c=>W.P[c]).filter(p=>p.b<t2-6&&p.d>t2&&(!p.left||p.left>t2));if(A.length)n=r.k(A)}
+    const t2=t+r.r(5,8.5);let n=null;if(own&&own.d>t2&&(!own.left||own.left>t2)){const q=r();const A=q<.42?neighborsAt(W,own,t2).filter(p=>t2-p.b>7):q<.7?own.rel.filter(x=>x.t<=t2).map(x=>W.P[x.q]).filter(p=>p.b<t2-7&&p.d>t2&&(!p.left||p.left>t2)&&(!p.arr||p.arr<t2)&&hadHome(p,t2)):own.ch.map(c=>W.P[c]).filter(p=>p.b<t2-6&&p.d>t2&&(!p.left||p.left>t2));if(A.length)n=r.k(A)}
     if(!n||n===own){const A=own&&homeAt(W,own,t2-1)?neighborsAt(W,own,Math.min(t2,own.d-.1),1).filter(p=>p.d>t2&&t2-p.b>6&&(!p.left||p.left>t2)):[];n=A.length?r.k(A):null}
     if(!n){const A=peopleAt(W,t2,p=>t2-p.b>7&&t2-p.b<70);n=A.length?notable(W,A,r,s,t2):null}
     if(!n)break;own=n;t=t2;nm=r.k(DOGN[eraC(W,t)]||DOGN.k);i++}
