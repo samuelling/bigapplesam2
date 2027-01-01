@@ -20,7 +20,7 @@ function snapCam(){if(!LOW)return;const s=cam.s;let i=0;while(i<STEPS.length-1&&
 function wideStep(s){let i=0;while(i<STEPS.length-1&&STEPS[i+1]<=s*1.2)i++;if(i===SUB.a+1&&STEPS[i]>s*1.14)i=SUB.a;SUB.a=i;return STEPS[i]}
 function autoCam(t){const e=extent(t),m=34,D=LOW?.44:DPR;const s0=clamp(Math.min(VW/(e.x1-e.x0+2*m),VH*.8/(e.top+20)),sMin,4.6*D),late=t>G.EB[7]+4,near=late?0:lerp(2.3,lerp(1.75,0,smooth((t-G.EB[3]+20)/50)),clamp((popNow(t)-90)/420,0,1))*D;let s=late?Math.min(s0,2.3*D):Math.max(s0,Math.min(2.3*D,near));if(LOW)s=wideStep(s);let cx=t<G.EB[3]?lerp(APX+30,(e.x0+e.x1)/2,clamp(popNow(t)/500,0,1)):(e.x0+e.x1)/2;
   /* when it doesn't all fit, drift along the street and back */
-  const room=Math.max(0,(e.x1-e.x0)/2-VW/s/2+20);if(room>0)cx+=Math.sin(NOW*.021)*Math.min(room,600)*(t<G.EB[1]+40?.3:.85);return{s,x:cx-VW/s/2,y:-(VH*.835)/s}}
+  const room=Math.max(0,(e.x1-e.x0)/2-VW/s/2+20);if(room>0)cx+=Math.sin(NOW*.021)*Math.min(room,600)*(t<G.EB[1]+40?.3:.85);return{s,x:cx-VW/s/2,y:clamp((SHORE+24)*s,VH*.1,VH*.18)/s-VH/s}}  // the street, and as much river as its boats need
 let fly=null;
 const ease=e=>e<.5?4*e*e*e:1-Math.pow(-2*e+2,3)/2;
 function flyTo(wx,wy,s1,dur=1.3){SUB.ax=SUB.ay=.5;fly={c0:{x:cam.x+VW/2/cam.s,y:cam.y+VH/2/cam.s},c1:{x:wx,y:wy},s0:cam.s,s1:clamp(s1,sMin,sMax),t0:NOW,dur:reduce?.01:dur}}
@@ -39,7 +39,7 @@ function ensureBuf(t,now,f8){const z=LOW?cam.s*3:cam.s/DPR,want=z>=9?3:z>=5?2:1,
   const inside=bufBox&&want===S&&cam.x>=BX&&cam.y>=BY&&cam.x+vw<=BX+BW&&cam.y+vh<=BY+BH;if(inside&&f8===bufF)return true;
   if(!inside||BW*BH>vw*vh*2.8){const m=Math.ceil(Math.max(10,vw*.1));BX=Math.floor(cam.x)-m;BY=Math.floor(cam.y)-m;const nw=Math.ceil(vw)+2*m,nh=Math.min(Math.ceil(vh)+2*m,SHORE+2-BY);if(nw!==BW||nh!==BH||want!==S){BW=nw;BH=Math.max(2,nh);S=want;BWs=BW*S;bufImg=new ImageData(BW*S,BH*S);B32=new Uint32Array(bufImg.data.buffer);if(bufCv.width<BW*S)bufCv.width=BW*S;if(bufCv.height<BH*S)bufCv.height=BH*S;bctx=bufCv.getContext('2d')}bufBox=1}
   B32.fill(0);clipAll();FAR=false;R2=R2buf;outdoors(t,now,f8);bctx.putImageData(bufImg,0,0);bufF=f8;return true}
-function drawScene(t,now){frameN++;if(LOW)syncPal(t);ctx.imageSmoothingEnabled=false;const f8=Math.floor(now*9);SEAS=seasonOf(now,t);refreshLive(t);R2=R2ov;FAR=true;drawSky(now,t);drawRidge(t,now);drawAir(t,now);
+function drawScene(t,now){frameN++;if(LOW)syncPal(t);ctx.imageSmoothingEnabled=false;const f8=Math.floor(now*9);refreshLive(t);R2=R2ov;FAR=true;drawSky(now,t);drawRidge(t,now);drawAir(t,now);
   if(!isNear())outdoors(t,now,f8);else if(ensureBuf(t,now,f8))ctx.drawImage(bufCv,0,0,BW*S,BH*S,(BX-cam.x)*cam.s,(BY-cam.y)*cam.s,BW*cam.s,BH*cam.s);
   R2=R2ov;FAR=true;const dk=dimK();if(dk>0){const gy=(SHORE-cam.y)*cam.s;ctx.globalAlpha=.82*dk;ctx.fillStyle='#04050c';ctx.fillRect(0,0,VW,Math.max(0,gy));ctx.globalAlpha=1}
   drawRiver(now,t);drawBoats(t,now);drawForest(2,t,now);drawSea(now,t);if(seaAt(t)<-4)drawTraffic(t,now);drawFx(now,t);drawWeather(t,now);if(LOW)showLow()}

@@ -3,6 +3,11 @@
 One valley, one seed, six possible futures. The look follows the first Big Apple Sam (night skyline of lit windows,
 Windows 3.1 chrome, pixel rooms 16x12, CW 24, CH 20), with everything in it changing by era.
 
+**Old school to look at, new school underneath.** The spirit is After Dark: a dark sky, a flat skyline, lit windows, hard
+pixels. The depth goes into the people, the years and the pages, not into effects. So there is no reflection in the river
+(there was one until Jan 1, 2027), no halo behind a tower, and nothing jumps: what changes, changes bit by bit, as the
+windows do. When in doubt, draw the plainer thing.
+
 ## Rules for what goes in
 
 - Every seed must read as a different history. If something is the same in every valley, give it parts to draw from.
@@ -38,10 +43,26 @@ Windows 3.1 chrome, pixel rooms 16x12, CW 24, CH 20), with everything in it chan
 - Papers: `pageOf(W,id)`, ids `p12 e9 o4 b7 l3 g2 s5 n1850 yard tree sam desk q:words`.
 - All files share one scope, so names must be unique, and must not hide the browser's (an engine function called
   `history` once broke the address bar). CSS class names are shared too: scope anything short.
-- Never draw the canvas into itself in a loop; `mirror()` in `44_land.js` copies it once.
 - Anything put into a `style="..."` must not have a double quote in it, or the rest of the style is lost without a word.
   Font names take single quotes. (Until Jan 1, 2027 no journal showed its handwriting because of this.) `test/pages.js`
   looks for it.
+
+## The seasons
+
+They have a clock of their own (`SEAP`, 0 to 1, in `44_land.js`), because at Steady a year is three seconds and the whole
+forest used to flash from one picture to the next. `seasonStep` takes it round once in about a minute (`SEASECS`), whatever
+the speed; only at Slow, a year in 25 seconds, does it follow the calendar. It stands still in a pause. So the trees can be
+in leaf in January at the faster speeds. That is on purpose.
+
+- `turnOf(h)` says what a tree is, what it is turning into and how far along it is, in sixths. `h` is the tree's own number,
+  and moves its turn a little earlier or later than its neighbors'. `TURNS` holds the times.
+- `treeNow` gives the picture to stamp, and `between` mixes two pictures of the same tree in clumps of 2x2. Half-turned
+  pictures live in `TMIX`, where the oldest are thrown out, because they are wanted for a few seconds a year.
+- `appleNow` is the apple tree: blossom, leaves, apples one at a time, autumn, bare. `snowNow` is how white the ground is,
+  `flakesNow` how hard it snows, `treeSnow` what lies on the branches, which goes first.
+- Anything new that grows should ask `SEAP`, `snowNow()` or `treeNow()`, never the date.
+
+`autoCam` puts the street as far up as the boats need: the river is only ever a strip along the bottom.
 
 ## The old graphics cards
 
