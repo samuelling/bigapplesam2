@@ -4,9 +4,9 @@ One valley, one seed, six possible futures. The look follows the first Big Apple
 Windows 3.1 chrome, pixel rooms 16x12, CW 24, CH 20), with everything in it changing by era.
 
 **Old school to look at, new school underneath.** The spirit is After Dark: a dark sky, a flat skyline, lit windows, hard
-pixels. The depth goes into the people, the years and the pages, not into effects. So there is no reflection in the river
-(there was one until Jan 1, 2027), no halo behind a tower, and nothing jumps: what changes, changes bit by bit, as the
-windows do. When in doubt, draw the plainer thing.
+pixels. The depth goes into the people, the years and the pages, not into effects. So it starts in VGA, there is no halo
+behind a tower, the ground is the bottom of the screen with nothing under it, and nothing jumps: what changes, changes bit by
+bit, as the windows do. When in doubt, draw the plainer thing.
 
 ## Rules for what goes in
 
@@ -62,7 +62,17 @@ in leaf in January at the faster speeds. That is on purpose.
   `flakesNow` how hard it snows, `treeSnow` what lies on the branches, which goes first.
 - Anything new that grows should ask `SEAP`, `snowNow()` or `treeNow()`, never the date.
 
-`autoCam` puts the street as far up as the boats need: the river is only ever a strip along the bottom.
+## The camera
+
+- **The street is the bottom edge of the screen**, at every zoom and in every card: `FOOT`, held by `clampPos`. The stories have a
+  river, but it runs just below the edge. So whatever happens on it has to come up into the street: the frost fair is ice laid
+  over the road (`'ice'` in `drawFx`), the old pike jumps into view and drops out again. Boats only come when the sea does (Tide).
+- **Zoomed out is the whole valley** (`autoCam`): at least `WIDE` from side to side, more when there is more, and every roof in it.
+  The old cards zoom in `STEPS`. The widest, 1/6, is for when the town has outgrown 1/4, which happens once on the way up and once
+  on the way down.
+- **Zoomed out comes first.** `DIR.hold` keeps the camera there for 16 seconds after a valley opens. Between stories it stays out
+  for about 9. It sets off `SPD*2.5` years before the thing happens and is there just in time.
+- A caption is a subtitle in a close-up, and goes up into the sky in the wide view (`capPlace`).
 
 ## The old graphics cards
 
