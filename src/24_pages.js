@@ -16,7 +16,7 @@ const pl=(p,t)=>a_('p'+p.id,nm_(p,t));
 const life=(p)=>{const L=lim();return p.sam?`since ${Math.floor(p.arr)}`:p.d<=L?`${Math.floor(p.b)}–${Math.floor(p.d)}`:`born ${Math.floor(p.b)}`};
 const img=(u,c='',alt='')=>u?`<img class="pix ${c}" src="${u}" alt="${esc(alt)}">`:'';
 const face=(p,t,c='',o)=>img(likeness(p,clamp(t,p.b+1,p.d-.05),o),c,nameAt(G,p,t));
-const HANDS=['"Snell Roundhand","Apple Chancery","URW Chancery L","Lucida Handwriting",cursive','"Bradley Hand","Segoe Print","Noteworthy",cursive','"Noteworthy","Bradley Hand","Segoe Print",cursive','"Savoye LET","Snell Roundhand","Lucida Handwriting",cursive','"Apple Chancery","Snell Roundhand","Lucida Calligraphy",cursive'];
+const HANDS=["'Snell Roundhand','Apple Chancery','URW Chancery L','Lucida Handwriting',cursive","'Bradley Hand','Segoe Print','Noteworthy',cursive","'Noteworthy','Bradley Hand','Segoe Print',cursive","'Savoye LET','Snell Roundhand','Lucida Handwriting',cursive","'Apple Chancery','Snell Roundhand','Lucida Calligraphy',cursive"];
 const INKS={v:['#3a2414','#2a1c12','#4a2c16'],t:['#2c2014','#33241a','#1e2430'],s:['#1c2440','#2a1e2c','#20242a'],1:['#1e2a5a','#2a2a30','#5a2438'],2:['#1a3a9a','#222','#a02a3a','#2a6a4a'],k:['#26241f','#3a2a22'],g:['#2a5236','#5a3a22','#2a3a5a'],h:['#33302a'],w:['#1c3a5a'],e:['#5a2a22','#2a3a4a','#2a4a32']};
 const handOf=(p,m)=>{const h=hx(p.id,41),I=INKS[m]||INKS.s;return`font-family:${HANDS[('vts'.includes(m)?[0,3,4][h%3]:[1,2,1][h%3])]};color:${I[h%I.length]};--tilt:${((h>>>6)%7-3)*.25}deg`};
 /* ---------- what somebody left, and on what ---------- */
