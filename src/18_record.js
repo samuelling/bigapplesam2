@@ -696,7 +696,7 @@ const HOWDIED=[[/^(saving|defending|trying|looking|carrying|going) /,''],[/^(the
 function howDied(c,L){if(!c)return'';if(/^drowned, they said/.test(c))return'by drowning, they said';if(/^a fall, they said/.test(c))return'in a fall, they said';for(const[q,p]of HOWDIED)if(q.test(c))return p+(L?L(c):c).replace(/^Saving/,'saving');return'of '+c}
 /* one true thing about somebody who has just died, for the end of the sentence */
 const LASTN=new Map();
-function lastOf(W,p,t){if(LASTN.W!==W){LASTN.clear();LASTN.W=W;for(const q of W.P)if(q&&q.l){let A=LASTN.get(q.l);if(!A)LASTN.set(q.l,A=[]);A.push(q)}}const A=LASTN.get(p.l)||[];if(A.length<9)return false;for(const q of A)if(q!==p&&q.b<t&&q.d>t&&!awayAt(q,t)&&!q.out)return false;return true}
+function lastOf(W,p,t){if(LASTN.W!==W){LASTN.clear();LASTN.W=W;for(const q of W.P)if(q&&q.l)for(const s of new Set([q.l,...(q.nh||[]).map(z=>z[1])])){let A=LASTN.get(s);if(!A)LASTN.set(s,A=[]);A.push(q)}}const s=nmAt(W,p,t)[1],A=(LASTN.get(s)||[]).filter(q=>q.b<t&&!(q.arr>t)&&!q.out&&nmAt(W,q,t)[1]===s);if(A.length<9)return false;for(const q of A)if(q!==p&&q.d>t&&!awayAt(q,t))return false;return true}
 function lifeFact(W,p,t){const r=mk(hx(p.id,1717)),o=[],he=PR.He[PGN(p)],his=PR.his[PGN(p)],he_=PR.he[PGN(p)],age=t-p.b,add=(w,s)=>o.push([s,w]);
   if(age<12)return'';
   const J=p.jobs.filter(j=>j[1]<=t&&j[0]&&!/^(child|none|at home|retired)/.test(j[0])).map(j=>[j[0],Math.min(j[2],t)-j[1]]).sort((a,b)=>b[1]-a[1])[0];if(J&&J[1]>18&&!/^(works|lives|looks|does|keeps|runs)/.test(J[0]))add(1.2,`${he} had been ${aan(J[0])} for ${numw(Math.floor(J[1]))} years.`);
@@ -705,7 +705,7 @@ function lifeFact(W,p,t){const r=mk(hx(p.id,1717)),o=[],he=PR.He[PGN(p)],his=PR.
   const hm=p.homes.filter(h=>h[1]<=t);if(hm.length===1&&age>50&&!p.arr)add(2.2,`${he} had been born in that house, and had never lived in another.`);if(hm.length>7)add(1.6,`${he} had lived behind ${numw(hm.length)} different doors.`);
   if(p.arr&&p.ev.length){const a=W.E[p.ev.find(i=>W.E[i]&&W.E[i].ty==='arrived')];if(a&&a.x.from&&t-p.arr>25)add(1.1,`${he} had come from ${a.x.from}, ${numw(Math.floor(t-p.arr))} years before, and still meant to go back.`)}
   for(const i of p.ev){const e=W.E[i];if(!e||!e.s||e.t>=t||(e.pub&&e.pub<=t)||e.r.a!==p.id)continue;if(e.ty==='stole'&&e.o&&W.O[e.o])add(1.5,`It was never known that it was ${he_} who had taken the ${W.O[e.o].nm}.`);else if(e.ty==='alias')add(1.6,`Nobody had ever found out that it was not ${his} name.`);else if(e.ty==='pined')add(1.4,`${he} had loved ${nameAt(W,W.P[e.r.b],t)} for ${numw(Math.floor(t-e.t))} years, and had not said so.`);else if(e.ty==='informed')add(1,`There was a thing that ${he_} had done once, to ${nameAt(W,W.P[e.r.b],t)}, and had told nobody.`)}
-  if(age>20&&lastOf(W,p,t))add(6,`${he} was the last of the ${plur(p.l)}.`);if(age>96)add(2,`${he} put it down to spite.`);
+  if(age>20&&lastOf(W,p,t))add(6,`${he} was the last of the ${plur(nmAt(W,p,t)[1])}.`);if(age>96)add(2,`${he} put it down to spite.`);
   return o.length?r.w(o).replace(/’/g,'\''):''}
 const ORDC=['the first','the second','the third','the fourth','the fifth','the sixth','the seventh','the eighth','the ninth','the tenth','the eleventh','the twelfth'];
 const tok4r=tok;tok=function(k,x){const{W,e,t}=x;if(e)switch(k){

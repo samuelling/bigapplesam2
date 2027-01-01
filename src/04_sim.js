@@ -22,15 +22,19 @@ let newWorld=function(seed,cyc,prev,opt){
 const lotAt=(W,row,n)=>W.lots[row*LOTN*2+n+LOTN];
 
 /* ---------- the record ---------- */
+/* Some things about the past are only worked out at the very end, after the future is known. They get numbers that were put
+   aside for them on the day the futures part, so the past is numbered (and so worded, and linked to) the same in every future */
+function setAside(W){W.sp={};for(const[k,n]of[['E',600],['O',80]]){W.sp[k]=[W[k].length,W[k].length+n];for(let i=0;i<n;i++)W[k].push(null)}}
+function number(W,k,t){const s=W.fin&&t<W.EB[5]&&W.sp[k];return s&&s[0]<s[1]?s[0]++:W[k].length}
 function ev(W,ty,t,r,o={}){
-  const e={id:W.E.length,ty,t,r:{},x:o.x||{},w:o.w===undefined?3:o.w,s:o.s?1:0,c:[],fx:[],o:o.o?o.o.id||o.o:0,g:o.g?o.g.id||o.g:0,b:o.b||0,lot:-1,kn:null};
-  W.E.push(e);const y=Math.floor(t);let a=W.EY.get(y);if(!a)W.EY.set(y,a=[]);a.push(e.id);
+  const e={id:number(W,'E',t),ty,t,r:{},x:o.x||{},w:o.w===undefined?3:o.w,s:o.s?1:0,c:[],fx:[],o:o.o?o.o.id||o.o:0,g:o.g?o.g.id||o.g:0,b:o.b||0,lot:-1,kn:null};
+  W.E[e.id]=e;const y=Math.floor(t);let a=W.EY.get(y);if(!a)W.EY.set(y,a=[]);a.push(e.id);
   for(const k in r){const p=r[k];if(!p)continue;if(Array.isArray(p)){e.r[k]=p.map(q=>q.id);for(const q of p)if(q.ev[q.ev.length-1]!==e.id)q.ev.push(e.id)}
     else{e.r[k]=p.id;if(p.ev[p.ev.length-1]!==e.id)p.ev.push(e.id)}}
   if(!e.b){const p=r.a||r.b;const q=Array.isArray(p)?p[0]:p;if(q&&q.hh&&q.hh.u)e.b=W.U[q.hh.u].b}
   if(o.lot!==undefined)e.lot=o.lot;else if(e.b)e.lot=W.B[e.b].lot;
   if(o.c)for(const c of Array.isArray(o.c)?o.c:[o.c])if(c){const ce=typeof c==='number'?W.E[c]:c;e.c.push(ce.id);ce.fx.push(e.id)}
-  if(o.s){e.kn=(o.kn||[]).filter(Boolean).map(p=>p.id);for(const p of o.kn||[])if(p)(p.sec=p.sec||[]).push(e.id)}
+  if(o.s){e.kn=(o.kn||[]).filter(Boolean).map(p=>p.id);e.kt=e.kn.map(()=>t);for(const p of o.kn||[])if(p)(p.sec=p.sec||[]).push(e.id)}
   if(e.lot>=0&&e.w>=3){const L=W.lots[e.lot];(L.ev=L.ev||[]).push(e.id)}
   if(e.o){const ob=W.O[e.o];if(ob)ob.ev.push(e.id)}
   if(e.g){const g=W.G[e.g];if(g)g.ev.push(e.id)}
@@ -130,7 +134,7 @@ function depart(W,p,t,why,o={}){if(p._i<0)return null;const e=ev(W,'left',t,{a:p
   if(p.keep)for(const k in W.house)if(W.house[k].cur===p.id)succeed(W,k,t);return e}
 
 /* ---------- things ---------- */
-function thing(W,k,nm,t,by,o={}){const ob={id:W.O.length,k,nm,t,by:by?by.id:0,x:o.x||{},ch:[],ev:[],at:null,tie:o.tie?1:0,gone:0,saga:o.saga||''};W.O.push(ob);if(o.to)give(W,ob,o.to,'made',t,o);return ob}
+function thing(W,k,nm,t,by,o={}){const ob={id:number(W,'O',t),k,nm,t,by:by?by.id:0,x:o.x||{},ch:[],ev:[],at:null,tie:o.tie?1:0,gone:0,saga:o.saga||''};W.O[ob.id]=ob;if(o.to)give(W,ob,o.to,'made',t,o);return ob}
 /* the chain of hands: [t, holder id or 0, how, event id, place text/lot] */
 function give(W,ob,to,how,t,o={}){const cur=ob.at;if(cur&&cur.p){const q=W.P[cur.p],i=q.obj.indexOf(ob.id);if(i>=0)q.obj.splice(i,1)}
   if(cur&&cur.lot!==undefined){const L=W.lots[cur.lot],i=L.hid.findIndex(h=>h.o===ob.id);if(i>=0)L.hid.splice(i,1)}

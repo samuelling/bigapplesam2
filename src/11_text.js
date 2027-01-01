@@ -82,13 +82,20 @@ let formOf=function(x,p,f){const{W,t}=x;if(PR[f])return PR[f][PGN(p)];const[a,b]
 function nmAt(W,p,t){let l=p.l;if(p.nh){l=p.nh[0][1];for(const[y,s]of p.nh)if(y<=t)l=s}return[p.f,l]}
 const nameAt=(W,p,t)=>nmAt(W,p,t).join(' ').trim();
 function jobAt(p,t){for(let i=p.jobs.length-1;i>=0;i--)if(p.jobs[i][1]<=t)return p.jobs[i][2]>t?p.jobs[i][0]:'';return''}
+/* the ties somebody had by then. Some are crowded out later in a long life, and were real all the same */
+const relsAt=(p,t)=>(p.relx?p.rel.concat(p.relx):p.rel).filter(z=>z.t<=t).sort((a,b)=>a.t-b.t||a.q-b.q||(a.k<b.k?-1:1));
+/* what one person was to another by then: the latest thing that mattered */
+const SLIGHT={nod:1,owes:1,owed:1},later=(z,w)=>!w||z.t>w.t||z.t===w.t&&z.k>w.k;
+const relAt=(p,q,t)=>{let w=null,o=null;for(let A=p.rel;A;A=A===p.rel?p.relx:null)for(const z of A)if(z.q===q.id&&z.t<=t){if(later(z,o))o=z;if(!SLIGHT[z.k]&&later(z,w))w=z}return w||o};
+/* the children somebody had by then; one they took in counts from the day it came home */
+const kidsAt=(W,p,t)=>p.ch.map(i=>W.P[i]).filter(q=>q.b<=t&&!(q.ad&&q.arr>t));
 function orgAt(p,t){for(let i=p.jobs.length-1;i>=0;i--)if(p.jobs[i][1]<=t)return p.jobs[i][2]>t?p.jobs[i][3]:0;return 0}
 function spouseAt(W,p,t){for(let i=p.sp.length-1;i>=0;i--){const u=W.N[p.sp[i]];if(u.t<=t&&u.end>t)return W.P[u.a===p.id?u.b:u.a]}return null}
 function widowedAt(W,p,t){let w=null;for(const i of p.sp){const u=W.N[i];if(u.t<=t&&u.end<=t&&u.how==='death')w=W.P[u.a===p.id?u.b:u.a];else if(u.t<=t&&u.end>t)w=null}return w}
 function mr(W,p,t,m){const[f,l]=nmAt(W,p,t),a=t-p.b,w=spouseAt(W,p,t),wd=widowedAt(W,p,t);if(a<15||!l)return f;
   if(m==='v')return p.cl>=2?(p.g==='f'?'Mistress ':'Mr. ')+l:p.g==='m'?(a>62?'old ':'Goodman ')+l:wd?'Widow '+l:w?'Goody '+l:f+' '+l;
   if(m==='y')return f+' '+l;if(p.g==='m')return'Mr. '+l;if(m==='t'&&wd)return'the Widow '+l;return(w||wd?'Mrs. ':m==='5'||m==='m'||m==='k'?'Ms. ':'Miss ')+l}
-function handle(p){const r=mk(hx(p.id,61)),f=p.f.toLowerCase().replace(/[^a-z]/g,''),l=(p.l||'').toLowerCase().replace(/[^a-z]/g,''),yy=String(Math.floor(p.b)).slice(2);return r.k([f+l,f+'_'+l,f+yy,l+f[0],f+'.'+l,'real'+f+l,f+l.slice(0,3)+yy,'its'+f,f+'sperson',l+'_'+yy])}
+function handle(p){const r=mk(hx(p.id,61)),f=p.f.toLowerCase().replace(/[^a-z]/g,''),l=((p.nh?p.nh[0][1]:p.l)||'').toLowerCase().replace(/[^a-z]/g,''),yy=String(Math.floor(p.b)).slice(2);return r.k([f+l,f+'_'+l,f+yy,l+f[0],f+'.'+l,'real'+f+l,f+l.slice(0,3)+yy,'its'+f,f+'sperson',l+'_'+yy])}
 
 /* ---------- who somebody is to the person writing ---------- */
 function relOf(W,me,q,t){if(me===q)return'self';const f=q.g==='f';
@@ -117,7 +124,7 @@ function who(x,p,bang){const{W,me,t,m}=x;const[f,l]=nmAt(W,p,t),fl=(f+' '+l).tri
       case'son':case'daughter':return L(t-p.b<7?(x.r()<.5?'little '+f:f):first&&x.r()<.5?`our ${f}`:f);case'brother':case'sister':return my(R);case'aunt':case'uncle':return L(cap(R)+' '+f);case'niece':case'nephew':case'cousin':case'grandson':case'granddaughter':return my(R);
       case'mil':return L(first?`my ${'12345m'.includes(m)?'mother-in-law':'husband\'s mother'.replace('husband',me.g==='f'?'husband':'wife')}`:mr(W,p,t,m));case'fil':return L(first?'my father-in-law':mr(W,p,t,m))}}
   if(p.vanish)return L(first&&x.r()<.3?fl:f);
-  const k=relTo(me,p),a=t-p.b,close=k&&/friend|best|love|lover|raised|mentor|pupil|nod/.test(k.k)&&k.t<=t;let s;
+  const k=relAt(me,p,t),a=t-p.b,close=k&&/friend|best|love|lover|raised|mentor|pupil|nod/.test(k.k);let s;
   if(a<14)s=first&&l?`${x.r()<.5?'little ':''}${fl}`:f;
   else if(close&&k.k==='nod'&&!x.named)s=first?NODN[x.r.i(NODN.length)]:f;
   else if(close)s=first&&x.r()<.5?fl:f;

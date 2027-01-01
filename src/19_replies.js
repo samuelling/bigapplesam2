@@ -175,7 +175,7 @@ function answers(W,p,n,o={}){const t=n.t,r=o.r||mk(hx(p.id,n.e?n.e.id:0,Math.flo
   if(n.e&&!n.sec)for(const k in n.e.r){const v=n.e.r[k];for(const id of Array.isArray(v)?v.slice(0,2):[v])add(W.P[id],8,'role')}
   if(n.day&&n.b)add(W.P[n.b],4,/up$/.test(n.k||'')?'up':'by');
   for(const i of p.sp){const u=W.N[i];if(u.t<=t&&u.end>t)add(W.P[u.a===p.id?u.b:u.a],2.2,'kin')}for(const i of[p.ma,p.pa])add(i&&W.P[i],2.4,'kin');for(const i of p.ch)add(W.P[i],1.6,'kin');for(const i of[p.ma,p.pa])if(i)for(const j of W.P[i].ch)add(W.P[j],1.7,'kin');
-  for(const z of p.rel)if(z.t<=t)add(W.P[z.q],/best|love/.test(z.k)?2.6:/friend/.test(z.k)?1.5:/enemy|rival/.test(z.k)?1.2:.4,'rel');
+  for(const z of relsAt(p,t))add(W.P[z.q],/best|love/.test(z.k)?2.6:/friend/.test(z.k)?1.5:/enemy|rival/.test(z.k)?1.2:.4,'rel');
   for(const q of neighborsAt(W,p,t).slice(0,10))add(q,.7,'near');
   const want=Math.min(C.length,o.exact?max:Math.floor(r()*(max+.99)));const tt=()=>t+.003+r()*.02;
   for(let i=0;i<want&&C.length;i++){const a=r.w(C.map(c=>[c,c[1]]));C.splice(C.indexOf(a),1);const[q,,why]=a;let tx='';

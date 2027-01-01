@@ -2,16 +2,18 @@
 
 One valley, from forest to village to town to city to megacity, and on to whatever comes after that, and back to forest. Then it starts again, on top of what was left.
 
+![One valley, with seven hundred years going by from left to right](og.png)
+
 Play it at [linglab.org/bigapplesam2](https://linglab.org/bigapplesam2/), or open `index.html` in a browser. It is one file, with nothing to install.
 
 ## What's in it
 
-- **One history, worked out person by person.** A seed grows about a thousand years of people: who was born to whom, where they lived, who lived above them, what they owed, what they took, and what they never said. A valley holds about 15,000 lives, and every one of them can be read.
+- **One history, worked out person by person.** A seed grows some seven hundred years of people: who was born to whom, where they lived, who lived above them, what they owed, what they took, and what they never said. A valley holds about 16,000 lives, and every one of them can be read.
 - **Different in every valley.** Each seed makes up its own stories. There is always something the founders did and two families who have never got on. About twenty more threads are drawn from a pool of around forty and given their own premise: a letter that arrives a century late, a recipe with one thing left out, a street that only exists on a map, a bet about a rock, a man who was only ever a blot in a register.
 - **Papers that fit the age.** The forest leaves nothing. Then there are parish books, journals, letters and a town paper; then diaries, dial-up boards, homepages with guestbooks, blogs and feeds; then licensed ghosts; then writing on walls. People who couldn't write get a page of what they would have said.
 - **Everybody is in everybody else's papers.** The same quarrel, fire or wedding is told by several people who don't agree. Names, things, buildings and years are all links.
 - **What they never knew.** Pencil notes in the margin say what the writer didn't find out. "What they didn't know" at the bottom of the window turns them off.
-- **Six futures from one past.** Everything up to the homepage years stays the same. After that it can go Neon, Garden, Ash, Tide, Clockwork or Enough, from **Another future…**
+- **Six futures from one past.** Everything up to the end of the city stays the same, word for word. After that it can go Neon, Garden, Ash, Tide, Clockwork or Enough, from **Another future…**
 - **Four paces.** Slow, steady, quick, or sudden, where one invention can squeeze a century into a decade.
 - **Somebody you may know.** Sam is always by the apple tree and never gets any older. Emma, Emmy, Maya, Everett, Matt, Jenn and two cats come again in every age.
 

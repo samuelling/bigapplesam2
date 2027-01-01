@@ -81,7 +81,7 @@ function births(W){
     if(r()>=q)continue;const t=y+.05+r()*.9;if(t>=f.d0)continue;
     const pa=a.g==='f'?b:a;let ra=null;if(f.lov&&here(W.P[f.lov.q])&&r()<.55){ra=W.P[f.lov.q]}
     const c=baby(W,f,pa,t,{ra});const e=ev(W,'born',t,{a:c,ma:f,pa},{w:1,x:{nf:c.nf||0}});c.be=e.id;
-    if(ra){const s=ev(W,'secretchild',t+.002,{a:f,b:ra,c,d:pa},{s:1,kn:[f],w:6,c:f.lov.e});f.lov.c=c.id;c.osec=s.id;if(r()<.45)s.kn.push(ra.id)}
+    if(ra){const s=ev(W,'secretchild',t+.002,{a:f,b:ra,c,d:pa},{s:1,kn:[f],w:6,c:f.lov.e});f.lov.c=c.id;c.osec=s.id;if(r()<.45){s.kn.push(ra.id);s.kt.push(s.t)}}
     if(r()<.012&&n<mx-1){const c2=baby(W,f,pa,t+.0008);const e2=ev(W,'born',t+.0008,{a:c2,ma:f,pa},{w:3,x:{twin:c.id}});c2.be=e2.id;c.tw=c2.id;c2.tw=c.id}
     if(cy<1935&&r()<(cy<1828?.013:.006)&&!f.keep){kill(W,f,t+.006,'childbed',{w:4,c:e})}}
   W.un=act}
@@ -102,10 +102,11 @@ function newcomers(W,n,o={}){
         c.g=sexOf(c.f,fk,cy);c.d0=Math.max(t+2,c.b+lifespan(W,r,c.b,A.cl));c.lit=litAt(W,c,r);c.arr=t;enter(W,c,t);ps.push(c)}}}
     household(W,ps,t);const e=ev(W,'arrived',t,{a:ps[0],b:ps[1]||null,all:ps.length>2?ps.slice(2):null},{w:1.5,x:{from:r.k(FROM[k]||FROM.village),why:r.k(WHY[k]||WHY.village),folk:fk[0]}});
     for(const p of ps){p.are=e.id;p.from=e.x.from}
-    if(r()<.11){const kk=r.k(KEEPS[k]||KEEPS.village);thing(W,kk,KEEPN[kk]||kk,t-3,null,{to:ps[0],x:{from:e.x.from},tie:1})}
+    if(r()<.11){const kk=r.k(KEEPS[k]||KEEPS.village);thing(W,kk,KEEPN[kk]||kk,t,null,{to:ps[0],x:{from:e.x.from},tie:1})}
     left-=ps.length}}
 const KEEPN={pot:'iron pot',knife:'bone-handled knife',shawl:'red shawl',bible:'family Bible',clock:'mantel clock',spoon:'christening spoon',icon:'painted icon',fiddle:'fiddle',photograph:'photograph of a house',radio:'radio',phone:'cracked phone',chip:'memory chip',jar:'jar of buttons'};
-const sexCache=new Map();function sexOf(f,fk,y){let s=sexCache.get(f);if(s)return s;s='m';for(const x of FN)if(x[2].includes(f)&&!x[1].includes(f))s='f';if(fk&&fk[5]&&fk[5].includes(f))s='f';if(fk&&fk[4]&&fk[4].includes(f))s='m';sexCache.set(f,s);return s}
+/* not remembered by name alone: the same name can be a girl's in one family and a boy's in another */
+function sexOf(f,fk){let s='m';for(const x of FN)if(x[2].includes(f)&&!x[1].includes(f))s='f';if(fk&&fk[5]&&fk[5].includes(f))s='f';if(fk&&fk[4]&&fk[4].includes(f))s='m';return s}
 function leavers(W,n){const r=W.R,k=kb(eraK(W,W.y));for(let i=0;i<n;i++){const p=cast(W,q=>!q.keep&&W.y-q.b>16&&q.d0>W.y+1&&!q.stay,14,q=>(k==='collapse'?(W.y-q.b>48?2.2:0)-(q.ch.length&&W.y-q.b<45?1.2:0):0)+(q.want&&q.want.k==='leave'?3:0)+(W.y-q.b<35?.6:0)-q.rel.length*.05-(q.runs&&q.runs.length?2:0));if(!p)return;
     const t=W.y+.1+r()*.8,sp=spouse(W,p);const why=r.k({village:['a better field','a quarrel','the coast'],town:['the coast','a soldier\'s pay','the capital'],smallcity:['the west','a job on the railway','the capital'],city:['the suburbs','a job out west','the coast','cheaper rent'],mega:['higher ground','a remote job','cheaper rent','the north'],cyber:['offshore','an outer stack','the north'],collapse:['the north','the river','the road']}[k]||['the road']);
     if(sp&&!sp.keep&&r()<.8){const kids=p.hh?p.hh.ms.filter(q=>(q.ma===p.id||q.pa===p.id||q.ma===sp.id||q.pa===sp.id)&&W.y-q.b<17&&!q.keep):[];depart(W,p,t,why,{together:1});depart(W,sp,t,why,{together:1,w:1});for(const c of kids)depart(W,c,t,why,{w:.5,takes:1});i+=kids.length+1}
@@ -194,8 +195,8 @@ function simYear(W){
 function*annals(W){
   W.y=1584;found(W);plan(W);if(W.sagas)W.sagas(W);houseAll(W);
   const end=Math.floor(W.EB[8]);
-  for(let y=1584;y<=end+42;y++){W.y=y;if(y===W.EB[5]-1)for(const p of W.P)if(p){p.s5=p.star;p.g5=p.sgs?p.sgs.length:0}if(y===end-1)ending(W,y+.72);simYear(W);W.bld.push(W.live.length);if((y&3)===3&&y<end)yield y}
-  finish(W);yield end}
+  for(let y=1584;y<=end+42;y++){W.y=y;if(y===W.EB[5]){setAside(W);for(const p of W.P)if(p){p.s5=p.star;p.g5=p.sgs?p.sgs.length:0}}if(y===end-1)ending(W,y+.72);simYear(W);W.bld.push(W.live.length);if((y&3)===3&&y<end)yield y}
+  W.fin=1;finish(W);yield end}
 /* how it ends: most go, one stays with the one who can't */
 function ending(W,t){
   const r=W.R,L=W.live.filter(p=>p.d0>t+.1&&!p.cam);if(!L.length){newcomers(W,2);return ending(W,t)}

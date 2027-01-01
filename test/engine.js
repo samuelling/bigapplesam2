@@ -1,0 +1,14 @@
+// Would another browser grow the same valley? Sorting is the one thing engines do in their own way, so grow it with two other sorting methods and compare.
+//   node test/engine.js 5,7,12 neon,ash
+const{execFileSync}=require('child_process');
+if(process.argv[2]==='one'){const[,,,how,seed,path]=process.argv;const nat=Array.prototype.sort;let nan=0,incons=0;
+  const split=A=>{const v=[],u=[];for(let i=0;i<A.length;i++)(A[i]===undefined?u:v).push(A[i]);return[v,u]};const D=(a,b)=>{const x=String(a),y=String(b);return x<y?-1:x>y?1:0};
+  const merge=(v,f)=>{if(v.length<2)return v;const m=v.length>>1,a=merge(v.slice(0,m),f),b=merge(v.slice(m),f),o=[];let i=0,j=0;while(i<a.length&&j<b.length)o.push(f(b[j],a[i])<0?b[j++]:a[i++]);while(i<a.length)o.push(a[i++]);while(j<b.length)o.push(b[j++]);return o};
+  const ins=(v,f)=>{const o=[];for(let i=0;i<v.length;i++){let j=o.length;while(j>0&&f(o[j-1],v[i])>0)j--;o.splice(j,0,v[i])}return o};
+  if(how!=='native')Array.prototype.sort=function(f){f=f||D;const[v,u]=split(this);const o=how==='merge'||v.length>600?merge(v,f):ins(v,f);for(let i=0;i<o.length;i++)this[i]=o[i];for(let i=0;i<u.length;i++)this[o.length+i]=undefined;return this};
+  else Array.prototype.sort=function(f){if(f)for(let i=0;i+1<this.length&&i<12;i++){const a=f(this[i],this[i+1]),b=f(this[i+1],this[i]);if(a!==a||b!==b)nan++;else if(Math.sign(a)!==-Math.sign(b))incons++}return nat.call(this,f)};
+  const E=require('./lib')(['newWorld','annals','pageOf','setG:(w,t,a)=>{G=w;T=t;AHEAD=a}'],59);const W=E.newWorld(+seed,1,null,{path,pace:'steady'});for(const y of E.annals(W));
+  const h=require('crypto').createHash('md5');h.update(JSON.stringify([W.P.map(p=>p&&[p.b,p.d,p.f,p.l,p.ma,p.pa,p.homes]),W.E.map(e=>e&&[e.ty,e.t,e.r,e.x]),W.O.map(o=>o&&[o.nm,o.ch])],(k,v)=>v&&typeof v==='object'&&v.id!==undefined&&k?v.id:v));const a=h.digest('hex').slice(0,10);
+  const g=require('crypto').createHash('md5');for(let i=40;i<W.P.length;i+=97){const p=W.P[i];if(!p)continue;E.setG(W,Math.min(W.EB[9]-1,p.d+2),0);for(const k of['',p.out?'':'.a',p.out?'':'.d0']){const q=E.pageOf(W,'p'+i+k);if(q)g.update(q.body)}}
+  console.log(JSON.stringify({how,a,pages:g.digest('hex').slice(0,10),n:W.E.length,nan,incons}));process.exit(0)}
+const[,,seeds='5',paths='neon']=process.argv;let bad=0;for(const s of seeds.split(','))for(const p of paths.split(',')){const R=['native','merge','insert'].map(h=>JSON.parse(execFileSync(process.execPath,[__filename,'one',h,s,p],{maxBuffer:1e9})));const same=R.every(r=>r.a===R[0].a),pg=R.every(r=>r.pages===R[0].pages);if(!same||!pg)bad++;console.log(s,p,same?'same valley':'DIFFERENT VALLEY '+R.map(r=>r.how+':'+r.n+':'+r.a),pg?'same pages':'DIFFERENT PAGES',R[0].nan||R[0].incons?`comparisons that make no sense: ${R[0].nan} NaN, ${R[0].incons} inconsistent`:'')}process.exit(bad?1:0);

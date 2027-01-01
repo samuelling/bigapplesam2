@@ -33,7 +33,8 @@ function makePath(seed,o={}){const r=mk(hx(seed,11)),r2=mk(hx(seed,12));const dp
   EB.push(EB[8]+(P.long||46));return{path,pace,EK,EB,leaps,CB:ERABASE.slice(0,9).concat([2238+(P.long||46)])}}
 function mapY(A,B,t){let i=0;while(i<A.length-2&&t>=A[i+1])i++;return B[i]+(t-A[i])*(B[i+1]-B[i])/(A[i+1]-A[i])}
 const can=(W,t)=>mapY(W.EB,W.CB,t),yr=(W,y)=>mapY(W.CB,W.EB,y);
-function eraIx(W,t){const B=W.EB;for(let i=B.length-2;i>=0;i--)if(t>=B[i])return i;return 0}
+/* while the years before the split are being worked out, nothing can see which way it will go */
+function eraIx(W,t){const B=W.EB;if(W.y<B[5]&&t>=B[5])return 4;for(let i=B.length-2;i>=0;i--)if(t>=B[i])return i;return 0}
 const eraK=(W,t)=>W.EK[eraIx(W,t)];
 const eraC=(W,t)=>ERAC[W.EK[eraIx(W,t)]];
 /* people counted, by canonical year: a village of dozens to a city of thousands and back */

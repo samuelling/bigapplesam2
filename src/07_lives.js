@@ -17,7 +17,9 @@ const friendOf=(W,p,t)=>{const A=ties(W,p,['friend','best','saved','savedby','me
 const folkOf=(W,p,t,min=0)=>{const A=[];for(const q of kin(W,p))if(here(q)&&t-q.b>=min&&q.d0>t)A.push(q);return A};
 /* whoever lives right above, if anybody does */
 function above(W,p){const u=homeU(W,p);if(!u)return null;const b=W.B[u.b];for(const id of b.us){const v=W.U[id];if(v.f===u.f+u.h&&v.c<u.c+u.w&&v.c+v.w>u.c&&v.hh&&v.hh.ms.length)return v.hh.ms.find(q=>W.y-q.b>=15)||v.hh.ms[0]}return null}
-const learn=(p,e)=>{if(p&&e&&e.s&&!e.kn.includes(p.id)){e.kn.push(p.id);(p.sec=p.sec||[]).push(e.id)}};
+/* somebody finds something out; the day they did is kept, so nobody in an old letter knows what they only heard later */
+const learn=(p,e,t)=>{if(p&&e&&e.s&&!e.kn.includes(p.id)){e.kn.push(p.id);e.kt.push(t===undefined?e.t:t);(p.sec=p.sec||[]).push(e.id)}};
+const knows=(e,i,t)=>{const j=e.kn?e.kn.indexOf(i):-1;return j>=0&&e.kt[j]<=t+.02};
 
 const TOPIC={v:['stone','pig','well','grain','axe','oath','smoke'],t:['hedge','cart','dog','pew','debt','hat','drain'],s:['soot','piano','washing','stairs','boarder','cat','coal'],
   c:['footsteps','parking','radio','garbage','leak','cooking','dog','stroller'],m:['footsteps','packages','drone','bike','camera','renters','charger'],y:['air','bandwidth','heat','ads','drip','ghosts'],k:['blanket','water','watch','dog','tin','smoke']};
@@ -56,7 +58,7 @@ story('affair',{v:2.6,t:3.6,s:3.6,c:4,m:3,y:2.6,k:1.5},(W,p,t,r,e_)=>{
   const e=ev(W,'affair',t,{a:p,b:q,c:s},{x:{where:r.i(6)},w:5,s:1,kn:[p,q]});learn(p,e);learn(q,e);p.lov={q:q.id,e:e.id};q.lov={q:p.id,e:e.id};bond(W,p,q,'lover',8,t,e);G_(W,t+1,p,q);
   at(W,t+.8+r()*6,(W,t2)=>{const end=()=>{p.lov=null;q.lov=null};if(!okT(t2,p,q,s)){end();return}
     const z=r();if(z<.36){const e2=ev(W,'ended',t2,{a:p,b:q,c:s},{w:3,s:1,kn:[p,q],c:e,x:{yrs:Math.round(t2-t)}});end();return}
-    const e2=ev(W,'caught',t2,{a:s,b:p,c:q},{x:{how:r.i(6)},w:5,c:e});e.pub=t2;learn(s,e);end();
+    const e2=ev(W,'caught',t2,{a:s,b:p,c:q},{x:{how:r.i(6)},w:5,c:e});e.pub=t2;learn(s,e,t2);end();
     const u=W.N.find(n=>n&&n.end===Infinity&&((n.a===p.id&&n.b===s.id)||(n.b===p.id&&n.a===s.id)));const z2=r();
     if(z2<.34)ev(W,'forgave',t2+.3+r()*2,{a:s,b:p},{w:3,c:e2});
     else if(z2<.62&&u){const e3=ev(W,can(W,t2)>1912?'divorced':'livedapart',t2+.2+r()*.6,{a:s,b:p},{x:{why:'somebody else',yrs:Math.floor(t2-u.t)},w:4,c:e2});part(W,u,t2+.8,'apart',e3)}
@@ -135,11 +137,11 @@ story('foundling',{v:.7,t:.9,s:1,c:.5,m:.2,y:.4,k:.5},(W,p0,t,r,e_)=>{
   if(r()<.3)at(W,t+17+r()*30,(W,t2)=>{if(okT(t2,m,c)){const e3=ev(W,'toldchild',t2,{a:m,b:c},{w:6,c:e});e.pub=t2;bond(W,m,c,'raised',9,t2,e3)}});
 });
 story('impostor',{v:.8,t:1.4,s:1.4,c:1,m:.6,y:1.6,k:1},(W,p0,t,r,e_)=>{const p=cast(W,x=>x.arr&&t-x.arr<3&&grown(x,t,20)&&okT(t+6,x)&&!x.alias,60);if(!p)return;const fk=p.folk;p.alias=firstName(r,p.g,Math.floor(p.b),fk)+' '+r.k((fk||FOLK[0])[6]);const e=ev(W,'alias',t,{a:p},{x:{real:p.alias,why:r.i(6)},w:5,s:1,kn:[p]});learn(p,e);p.star+=2;
-  if(r()<.42)at(W,t+3+r()*24,(W,t2)=>{if(!okT(t2,p))return;const q=pickNear(W,p,t2);if(q){const e2=ev(W,'unmasked',t2,{a:p,b:q},{x:{real:p.alias,yrs:Math.floor(t2-t),mercy:q.tr[WARM]>48?1:0},w:5,c:e});if(q.tr[WARM]<=48){e.pub=t2;if(!p.keep&&r()<.5)depart(W,p,t2+.1,'being found out',{c:e2})}else learn(q,e)}})});
+  if(r()<.42)at(W,t+3+r()*24,(W,t2)=>{if(!okT(t2,p))return;const q=pickNear(W,p,t2);if(q){const e2=ev(W,'unmasked',t2,{a:p,b:q},{x:{real:p.alias,yrs:Math.floor(t2-t),mercy:q.tr[WARM]>48?1:0},w:5,c:e});if(q.tr[WARM]<=48){e.pub=t2;if(!p.keep&&r()<.5)depart(W,p,t2+.1,'being found out',{c:e2})}else learn(q,e,t2)}})});
 story('refused',{v:3,t:3.6,s:4,c:2.6,m:1.4,y:1},(W,p,t,r)=>{if(!single(W,p)||t-p.b>45)return;const q=pickNear(W,p,t,x=>single(W,x)&&fits(p,x)&&Math.abs(x.b-p.b)<12&&!related(W,p,x)&&t-x.b>18);if(!q||t-p.b<18.5||!okT(t,p,q))return;const e=ev(W,'refused',t,{a:p,b:q},{x:{how:r.i(7)},w:2.5});bond(W,p,q,'ex',2,t,e);if(r()<.2)at(W,t+3+r()*20,(W,t2)=>{if(okT(t2,p,q)&&single(W,p)&&single(W,q)){wed(W,p,q,t2,{met:'the second time of asking',c:e,w:3})}})});
 story('jilted',{v:.8,t:1.2,s:1.4,c:1.2,m:.8,y:.5},(W,p,t,r)=>{if(!single(W,p)||t-p.b>40||t-p.b<19)return;const q=pickNear(W,p,t,x=>single(W,x)&&fits(p,x)&&Math.abs(x.b-p.b)<11&&!related(W,p,x)&&t-x.b>18.5);if(!q||!okT(t,p,q)||q.keep)return;const e=ev(W,'jilted',t,{a:p,b:q},{x:{why:r.i(5)},w:4});bond(W,p,q,'enemy',7,t,e);p.star+=1;if(r()<.55)depart(W,q,t+.001,'the wedding',{c:e,w:2});if(r()<.3)p.nowed=1});
 story('nod',{t:1.6,s:3,c:4,m:3.6,y:3,k:.6},(W,p,t,r)=>{const q=pickNear(W,p,t,x=>x.hh!==p.hh&&!relTo(p,x));if(!q||!okT(t,p,q)||p.nod||q.nod)return;p.nod=q.id;q.nod=p.id;const e=ev(W,'nod',t,{a:p,b:q},{x:{na:r.i(12),nb:r.i(12)},w:2.5});bond(W,p,q,'nod',4,t,e);at(W,Math.min(p.d0,q.d0)+.1,(W,t2)=>{const s=here(p)&&p.d===Infinity?p:here(q)&&q.d===Infinity?q:null,g=s===p?q:p;if(s&&!here(g)&&t2-t>2)ev(W,'nodgone',t2,{a:s,b:g},{x:{yrs:Math.floor(t2-t),na:s===p?e.x.na:e.x.nb,nb:s===p?e.x.nb:e.x.na},w:3.5,c:e})})});
-story('mail',{t:1.2,s:2.4,c:3,m:3,y:2},(W,p,t,r)=>{const q=pickNear(W,p,t,x=>x.hh!==p.hh);if(!q||!okT(t,p,q))return;const sec=(q.sec||[]).map(i=>W.E[i]).filter(e=>e.s&&!e.pub&&!e.kn.includes(p.id));const x=sec.length&&r()<.6?r.k(sec):null;const e=ev(W,'mail',t,{a:p,b:q},{x:{got:x?x.id:0,what:r.i(7)},w:x?4:2,s:1,kn:[p]});if(x)learn(p,x)});
+story('mail',{t:1.2,s:2.4,c:3,m:3,y:2},(W,p,t,r)=>{const q=pickNear(W,p,t,x=>x.hh!==p.hh);if(!q||!okT(t,p,q))return;const sec=(q.sec||[]).map(i=>W.E[i]).filter(e=>e.s&&!e.pub&&!e.kn.includes(p.id));const x=sec.length&&r()<.6?r.k(sec):null;const e=ev(W,'mail',t,{a:p,b:q},{x:{got:x?x.id:0,what:r.i(7)},w:x?4:2,s:1,kn:[p]});if(x)learn(p,x,t)});
 story('buriedbox',{v:.8,t:1.4,s:2,c:2.4,m:1,k:1.2},(W,p0,t,r)=>{const p=cast(W,x=>t-x.b>6.5&&t-x.b<12&&okT(t,x),40);if(!p)return;const q=cast(W,x=>t-x.b>6&&t-x.b<13&&x!==p&&okT(t,x)&&x.hh!==p.hh,60,x=>homeB(W,x)===homeB(W,p)?1:0);if(!q)return;const b=homeB(W,p);if(!b)return;
   const e=ev(W,'buriedbox',t,{a:p,b:q},{x:{oath:r.i(6)},w:2.5});bond(W,p,q,'best',6,t,e);const ob=thing(W,'box',gen(r,'boxy',medS(W,t)),t,p,{});ob.src=e.id;ob.x.oath=e.x.oath;ob.hold=0;hide(W,ob,b.lot,t,'buried',p,{e});
   ob.onFind=(W,f,t2,e2)=>{const m=W.N.some(n=>n&&((n.a===p.id&&n.b===q.id)||(n.b===p.id&&n.a===q.id)));e2.x.wed=m?1:0;e2.x.box=1}});
@@ -155,7 +157,7 @@ function deadAt(W,p,t){const h=p.homes[p.homes.length-1];const b=h?W.B[W.U[h[0]]
 
 /* ---------- who tells what they know, at the end ---------- */
 function deathbed(W,p,t,e){const S=(p.sec||[]).map(i=>W.E[i]).filter(x=>x.s&&!x.pub&&x.w>=4);if(!S.length||t-p.b<30)return;const r=W.R;if(r()>.4)return;const x=S.sort((a,b)=>b.w-a.w)[0];
-  const l=(folkOf(W,p,t,16)[0])||friendOf(W,p,t)||(W.org.church?orgCur(W,W.org.church):null);if(!l||l===p||!here(l))return;const involved=Object.values(x.r).flat().includes(l.id);const e2=ev(W,'deathbed',t-.002,{a:p,b:l},{x:{of:x.id,inv:involved?1:0},w:4.5,s:1,kn:[l],c:x});learn(l,x);l.star+=1}
+  const l=(folkOf(W,p,t,16)[0])||friendOf(W,p,t)||(W.org.church?orgCur(W,W.org.church):null);if(!l||l===p||!here(l))return;const involved=Object.values(x.r).flat().includes(l.id);const e2=ev(W,'deathbed',t-.002,{a:p,b:l},{x:{of:x.id,inv:involved?1:0},w:4.5,s:1,kn:[l],c:x});learn(l,x,t);l.star+=1}
 const kill0=kill;kill=function(W,p,t,cause,o){if(here(p)&&p.sec&&p.sec.length)deathbed(W,p,t);const vio=/killed|saving|fire|drown|rope|fall|childbed/.test(cause);const e=kill0(W,p,t,cause,o);if(e&&(vio||W.R()<.1))deadAt(W,p,t);
   /* a grudge or a debt can outlive both people */
   if(e&&W.R()<.25){const s=p.ch.map(i=>W.P[i]).filter(q=>here(q)&&t-q.b>13);if(s.length>1&&p.obj&&e.w<9&&W.R()<.4){const c=W.R.ks(s,2);const e2=ev(W,'willquarrel',t+.1,{a:c[0],b:c[1],c:p},{x:{over:W.R.i(6)},w:2.5,c:e});bond(W,c[0],c[1],'enemy',5,t,e2);if(W.R()<.4)at(W,t+5+W.R()*20,(W,t2)=>{if(okT(t2,c[0],c[1])){const e3=ev(W,'madeup',t2,{a:c[0],b:c[1]},{x:{topic:'will',why:W.R.k(['illness','funeral','tired']),yrs:Math.floor(t2-t)},w:3,c:e2});bond(W,c[0],c[1],'friend',5,t2,e3)}})}}

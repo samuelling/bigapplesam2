@@ -14,19 +14,21 @@ function relKey(W,p,q,t){if(p.ma===q.id)return'ma';if(p.pa===q.id)return'pa';if(
   if((p.ma&&p.ma===q.ma)||(p.pa&&p.pa===q.pa))return'sib';
   for(const i of[p.ma,p.pa]){const z=i&&W.P[i];if(z&&(z.ma===q.id||z.pa===q.id))return'gp'}
   for(const i of[q.ma,q.pa]){const z=i&&W.P[i];if(z&&(z.ma===p.id||z.pa===p.id))return'gc'}
-  const k=relTo(p,q);return k&&k.t<=t&&/best|friend|love|raised|mentor|pupil/.test(k.k)?'fr':''}
+  const k=relAt(p,q,t);return k&&/best|friend|love|raised|mentor|pupil/.test(k.k)?'fr':''}
 function roleKeys(e,id){const o=[];for(const k in e.r){const v=e.r[k];if(Array.isArray(v)?v.includes(id):v===id)o.push(k)}return o}
 const inTown=(p,t)=>p&&!p.out&&p.b<=t&&p.d>t&&(!p.arr||p.arr<=t)&&!awayAt(p,t);
 /* is it out in the open by then */
+/* who worked somewhere on a given day, out of everybody who ever did */
+function staffAt(W,g,t){if(!W._staff){const M=W._staff=new Map();for(const p of W.P)if(p)for(const j of p.jobs)if(j[3]){let a=M.get(j[3]);if(!a)M.set(j[3],a=[]);a.push([p.id,j[1],j[2]])}for(const a of M.values())a.sort((x,y)=>x[1]-y[1]||x[0]-y[0])}return(W._staff.get(g)||[]).filter(j=>j[1]<=t&&j[2]>t).map(j=>W.P[j[0]]).filter(q=>inTown(q,t))}
 const isOut=(e,t)=>!e.s||!!(e.pub&&e.pub<=t);
 const PUBLIC=new Set('pub leap whiplash founded headstolen heropublic monument capsule capsuleopen bellrung bellfound parade matched oath lastday lastbox wrongwed cleared sentence crime vanished feudduel feudmerge feudvote cam metsam petition'.split(' '));
 const lotOf=(W,p,t)=>{const u=homeAt(W,p,t);return u?W.B[u.b]:null};
 /* how near something came to a person: 9 it was them, 6 their own people, 1 the street, 0 never heard */
 function nearness(W,p,e){const t=e.t;if(e.ty==='pub'||e.ty==='leap')return 5;let w=0;const mine=lotOf(W,p,t),o=orgAt(p,t);
   for(const k in e.r){const v=e.r[k];const A=Array.isArray(v)?v.slice(0,5):[v];for(const id of A){if(!id)continue;if(id===p.id)return 9;const q=W.P[id];if(!q)continue;const rk=relKey(W,p,q,t);if(rk){w=Math.max(w,KINR[rk]);continue}
-    const b=lotOf(W,q,t);if(mine&&b){if(b===mine)w=Math.max(w,2);else if(b.row===mine.row&&Math.abs(b.lot-mine.lot)<=3)w=Math.max(w,1.3);else w=Math.max(w,.25)}if(o&&orgAt(q,t)===o)w=Math.max(w,1.8);const r=relTo(p,q);if(r&&r.t<=t)w=Math.max(w,2.4)}}
+    const b=lotOf(W,q,t);if(mine&&b){if(b===mine)w=Math.max(w,2);else if(b.row===mine.row&&Math.abs(b.lot-mine.lot)<=3)w=Math.max(w,1.3);else w=Math.max(w,.25)}if(o&&orgAt(q,t)===o)w=Math.max(w,1.8);if(relAt(p,q,t))w=Math.max(w,2.4)}}
   if(PUBLIC.has(e.ty))w=Math.max(w,3);return w}
-function knew(W,p,e,t){if(e.kn&&e.kn.includes(p.id))return true;if(!isOut(e,t))return false;return nearness(W,p,e)>0}
+function knew(W,p,e,t){if(knows(e,p.id,t))return true;if(!isOut(e,t))return false;return nearness(W,p,e)>0}
 /* which line would this person use for it */
 function myRole(W,p,e,used){const mine=roleKeys(e,p.id).filter(k=>linesFor(e,k).length);if(mine.length)return mine.length>1&&used?mine.find(k=>!used.has(k))||mine[0]:mine[0];if(roleKeys(e,p.id).length)return'';
   const t=e.t;if(e.ty==='died'&&e.r.a){const k=relKey(W,p,W.P[e.r.a],t);if(k)return k}
@@ -49,23 +51,23 @@ const jobKind=j=>{if(!j||/^(child|none|at home|retired)/.test(j))return'none';fo
 const DAYS=new Map();
 function dayLine(W,p,t,o={}){const r=o.r||mk(hx(p.id,Math.floor(t*365),9)),m=o.m||med(W,t),age=t-p.b,used=o.used,said=o.said||new Set();
   const u=homeAt(W,p,t),nb=u?neighborsAt(W,p,t).filter(q=>t-q.b>15&&q!==p):[],hh=u?houseAt(W,p,t).filter(q=>q!==p):[];
-  const sp=spouseAt(W,p,t),kids=p.cam&&!/sam|emma|matt|jenn/.test(p.cam)?[]:p.ch.map(i=>W.P[i]).filter(q=>q.b<t&&q.d>t),cam=p.cam&&/emmy|maya|everett/.test(p.cam);
+  const sp=spouseAt(W,p,t),kids=p.cam&&!/sam|emma|matt|jenn/.test(p.cam)?[]:kidsAt(W,p,t).filter(q=>q.d>t),cam=p.cam&&/emmy|maya|everett/.test(p.cam);
   const upst=()=>{if(!u)return null;const b=W.B[u.b];for(const id of b.us){const v=W.U[id];if(v.f===u.f+u.h&&v.c<u.c+u.w&&v.c+v.w>u.c)for(const q of v.occ)if(q[1]<=t&&q[2]>t&&t-W.P[q[0]].b>15)return W.P[q[0]]}return null};
   const C=[];const add=(w,ty,k,R={},x={})=>{if(w>0)C.push([{ty,k,R,x},w])};
   if(age<15){add(5,'d.body','child',{b:(hh.find(q=>Math.abs(q.b-p.b)<8)||r.k(nb)||hh[0]||{}).id});add(1,'d.sky',weatherAt(W,t),{b:(hh[0]||{}).id,c:(nb[0]||{}).id},{sp:'everybody',kid:'the baby'});if(hh.length)add(1,'d.home','x',{b:(r.k(nb)||hh[0]).id},{sp:'my mother',kid:'the baby'})}
   else{const nk=kids.filter(q=>t-q.b<15),kn=nk.length?r.k(nk).f:'The boy next door',sn=sp?sp.f:hh[0]?hh[0].f:'the cat',xx={sp:sn,kid:kn,khis:nk.length&&nk.find(q=>q.f===kn).g==='f'?'her':'his'},b=r.k(nb),c=r.k(nb);
-    add(3.2,'d.sky',weatherAt(W,t),{b:b&&b.id,c:c&&c!==b?c.id:0},xx);const j=jobAt(p,t),jk=age>62&&jobKind(j)==='none'?'ret':jobKind(j);const mates=orgAt(p,t)?W.G[orgAt(p,t)].st&&W.G[orgAt(p,t)].st.map(i=>W.P[i]).filter(q=>q!==p&&inTown(q,t)&&t-q.b>15):[];const mt=mates.length?r.k(mates):b;
+    add(3.2,'d.sky',weatherAt(W,t),{b:b&&b.id,c:c&&c!==b?c.id:0},xx);const j=jobAt(p,t),jk=age>62&&jobKind(j)==='none'?'ret':jobKind(j);const mates=orgAt(p,t)?staffAt(W,orgAt(p,t),t).filter(q=>q!==p&&t-q.b>15):[];const mt=mates.length?r.k(mates):b;
     add(3.4,'d.work',jk,{b:mt&&mt.id},xx);add(3,'d.home','x',{b:b&&b.id},xx);
     const up=upst();if(up)add(1.5,'d.next','up',{b:up.id});if(b)add(1.8,'d.next','by',{b:b.id});
     const dg=W.dogs&&nb.length?nb.map(q=>[q,dogAt(W,q,t)]).find(a=>a[1]):null;if(dg)add(.9,'d.next',{dogs:'dog',cats:'cat',tort:'tort',hens:'hen',pigeons:'pigeon'}[W.petk]||'dog',{b:dg[0].id},{dog:dg[1].nm});
-    const bf=ties(W,p,'best').map(z=>z&&z.id?z:W.P[z]).filter(q=>q&&inTown(q,t)&&relTo(p,q).t<=t)[0];if(bf)add(1.6,'d.next','best',{b:bf.id});
+    const bf=relsAt(p,t).filter(z=>z.k==='best').map(z=>W.P[z.q]).find(q=>inTown(q,t));if(bf)add(1.6,'d.next','best',{b:bf.id});
     const nw=nb.find(q=>{const h=q.homes.find(h=>h[1]<=t&&h[2]>t);return h&&t-h[1]<.5});if(nw)add(1.2,'d.next','new',{b:nw.id});
     add(1.5,'d.body','x',{b:(sp||b||{}).id});
     if(kids.length&&!o.pub){const k=r.k(kids),a=t-k.b;add(3,'d.child',a<2?'baby':a<10?'small':a<18?'big':'grown',{b:k.id},xx)}else if(kids.length){const k=r.k(kids),a=t-k.b;add(1.8,'d.child',a<2?'baby':a<10?'small':a<18?'big':'grown',{b:k.id},xx)}
     if(sp&&sp.d>t){const un=p.sp.map(i=>W.N[i]).find(n=>n.t<=t&&n.end>t);add(2.2,'d.mate',un&&t-un.t<2?'new':un&&t-un.t>24?'old':'x',{b:sp.id})}
     const dead=[];for(const i of[p.ma,p.pa]){const q=i&&W.P[i];if(q&&q.d<t-1&&t-q.d<40)dead.push([q,'par'])}const wd=widowedAt(W,p,t);if(wd&&t-wd.d>.6&&t-wd.d<30)dead.push([wd,'x'],[wd,'x']);if(!p.cam)for(const i of p.ch){const q=W.P[i];if(q.d<t-.6&&t-q.d<30)dead.push([q,q.d-q.b<20?'kid':'x'])}
     if(dead.length){const[q,k]=r.k(dead),n=Math.max(1,Math.round(t-q.d));add(1.7,'d.gone',k,{b:q.id},{n:nwords(n),m:nwords(Math.floor(t-q.b))})}
-    if(p.want&&p.want.k&&p.want.t<=t&&!cam&&!(p.cam&&/love|child/.test(p.want.k))){const ene=p.rel.map(z=>[W.P[z.q],z]).find(z=>/enemy|rival|foe|grudge/.test(z[1].k)&&z[1].t<=t);add(1.7,'d.want',p.want.k,{b:b&&b.id,c:ene?ene[0].id:(c||{}).id})}
+    if(p.want&&p.want.k&&p.want.t<=t&&!cam&&!(p.cam&&/love|child/.test(p.want.k))){const ene=relsAt(p,t).map(z=>[W.P[z.q],z]).find(z=>/enemy|rival/.test(z[1].k));add(1.7,'d.want',p.want.k,{b:b&&b.id,c:ene?ene[0].id:(c||{}).id})}
     /* the things the valley half knows */
     const kp=W.sg.late?null:null;void kp;const lamp=lampAt(W,t);if(lamp&&lamp.id!==p.id&&!hh.includes(lamp))add(.5,'d.odd','lamp',{b:lamp.id});
     if(W.sg.tune&&W.E[W.sg.tune.ev[0]]&&W.E[W.sg.tune.ev[0]].t<t)add(.4,'d.odd','tune',{b:b&&b.id});
@@ -90,14 +92,14 @@ function entries(W,p,t0,t1,o={}){const r=mk(hx(p.id,Math.floor(t0),o.salt||3)),u
   const OW=[],cnt={};for(const i of p.ev){const e=W.E[i];if(!e||e.t<lo||e.t>hi||p.cam==='sam'&&e.ty==='left')continue;const k=myRole(W,p,e);if(k)OW.push([e,k])}
   for(const[e,k]of OW)cnt[e.ty+k]=(cnt[e.ty+k]||0)+1;const left_={...cnt},had={};for(const[e,k]of OW){const c=e.ty+k,cap_=/^(born|died|wed|cam|arrived)/.test(c)||e.sg!==undefined?14:5;if(cnt[c]>cap_){const need=cap_-(had[c]||0);if(h1(e.id,p.id,11)>=need/left_[c]){left_[c]--;continue}left_[c]--}had[c]=(had[c]||0)+1;push(e,k,9)}
   /* their own people */
-  const K=[];const kin_=new Set();const addk=q=>{if(q&&q!==p)kin_.add(q)};for(const i of p.sp){const n=W.N[i];addk(W.P[n.a===p.id?n.b:n.a])}for(const i of p.ch)addk(W.P[i]);addk(p.ma&&W.P[p.ma]);addk(p.pa&&W.P[p.pa]);for(const i of[p.ma,p.pa])if(i)for(const j of W.P[i].ch)addk(W.P[j]);for(const i of[p.ma,p.pa])if(i)for(const j of[W.P[i].ma,W.P[i].pa])if(j)addk(W.P[j]);for(const i of p.ch)for(const j of W.P[i].ch)addk(W.P[j]);for(const z of p.rel)if(/best|love|raised|mentor|pupil/.test(z.k))addk(W.P[z.q]);
-  for(const q of kin_)for(const i of q.ev){const e=W.E[i];if(!e||e.t<lo||e.t>hi||seenE.has(e.id)||e.s&&!(e.kn&&e.kn.includes(p.id)))continue;const k=myRole(W,p,e);if(!k)continue;const w=nearness(W,p,e);K.push([e,k,w+(/died|born|wed|vanished|saved|camehome|left/.test(e.ty)?3:0)+h1(e.id,p.id)])}
+  const K=[];const kin_=new Set();const addk=q=>{if(q&&q!==p)kin_.add(q)};for(const i of p.sp){const n=W.N[i];if(n.t<=hi)addk(W.P[n.a===p.id?n.b:n.a])}for(const i of p.ch)addk(W.P[i]);addk(p.ma&&W.P[p.ma]);addk(p.pa&&W.P[p.pa]);for(const i of[p.ma,p.pa])if(i)for(const j of W.P[i].ch)addk(W.P[j]);for(const i of[p.ma,p.pa])if(i)for(const j of[W.P[i].ma,W.P[i].pa])if(j)addk(W.P[j]);for(const i of p.ch)for(const j of W.P[i].ch)addk(W.P[j]);for(const z of relsAt(p,hi))if(/best|love|raised|mentor|pupil/.test(z.k))addk(W.P[z.q]);
+  for(const q of kin_)for(const i of q.ev){const e=W.E[i];if(!e||e.t<lo||e.t>hi||seenE.has(e.id)||e.s&&!knows(e,p.id,e.t+.1))continue;const k=myRole(W,p,e);if(!k)continue;const w=nearness(W,p,e);K.push([e,k,w+(/died|born|wed|vanished|saved|camehome|left/.test(e.ty)?3:0)+h1(e.id,p.id)])}
   K.sort((a,b)=>b[2]-a[2]);for(const[e,k,w]of K.slice(0,o.kin===undefined?26:o.kin))push(e,k,w);
   /* what went on around them */
-  const S=[];for(let y=Math.floor(lo);y<=hi;y++)for(const i of W.EY.get(y)||[]){const e=W.E[i];if(!e||e.t<lo||e.t>hi||seenE.has(e.id))continue;if(e.s&&!(e.kn&&e.kn.includes(p.id)))continue;if(h1(e.id,p.id,2)>.5&&!PUBLIC.has(e.ty))continue;const n=nearness(W,p,e);if(n<1)continue;const k=myRole(W,p,e);if(!k||k!=='w'&&k!=='all')continue;S.push([e,k,n+(e.w||0)*.25+(e.sg!==undefined?1.4:0)+h1(e.id,p.id,3)*1.5])}
+  const S=[];for(let y=Math.floor(lo);y<=hi;y++)for(const i of W.EY.get(y)||[]){const e=W.E[i];if(!e||e.t<lo||e.t>hi||seenE.has(e.id))continue;if(e.s&&!knows(e,p.id,e.t+.1))continue;if(h1(e.id,p.id,2)>.5&&!PUBLIC.has(e.ty))continue;const n=nearness(W,p,e);if(n<1)continue;const k=myRole(W,p,e);if(!k||k!=='w'&&k!=='all')continue;S.push([e,k,n+(e.w||0)*.25+(e.sg!==undefined?1.4:0)+h1(e.id,p.id,3)*1.5])}
   S.sort((a,b)=>b[2]-a[2]);for(const[e,k,w]of S.slice(0,o.seen===undefined?Math.round((hi-lo)*.55)+4:o.seen))push(e,k,w);
   /* something noticed, and not understood */
-  if(!o.pub||o.glimpse){const Gz=[];for(let y=Math.floor(lo);y<=hi;y++)for(const i of W.EY.get(y)||[]){const e=W.E[i];if(!e||!e.s||e.t<lo||e.t>hi||e.kn&&e.kn.includes(p.id)||roleKeys(e,p.id).length||h1(e.id,p.id,4)>.3||!linesFor(e,'g').length)continue;const n=nearness(W,p,e);if(n>=1)Gz.push([e,'g',n+h1(e.id,p.id,5)*2])}Gz.sort((a,b)=>b[2]-a[2]);for(const[e,k]of Gz.slice(0,o.glimpse||Math.ceil((hi-lo)/9)))push(e,k,2)}
+  if(!o.pub||o.glimpse){const Gz=[];for(let y=Math.floor(lo);y<=hi;y++)for(const i of W.EY.get(y)||[]){const e=W.E[i];if(!e||!e.s||e.t<lo||e.t>hi||knows(e,p.id,e.t+.1)||roleKeys(e,p.id).length||h1(e.id,p.id,4)>.3||!linesFor(e,'g').length)continue;const n=nearness(W,p,e);if(n>=1)Gz.push([e,'g',n+h1(e.id,p.id,5)*2])}Gz.sort((a,b)=>b[2]-a[2]);for(const[e,k]of Gz.slice(0,o.glimpse||Math.ceil((hi-lo)/9)))push(e,k,2)}
   /* ordinary days */
   const per=o.days===undefined?1.1:o.days;for(let y=Math.floor(lo);y<=hi;y++){const n=Math.floor(per)+(h1(p.id,y,31)<per%1?1:0);for(let i=0;i<n;i++){const t=y+h1(p.id,y,32+i);if(t>lo&&t<hi)out.push({t,day:1,w:1})}if(h1(p.id,y,39)<(o.bdays===undefined?.16:o.bdays)){const t=y+(p.b-Math.floor(p.b));if(t>lo&&t<hi)out.push({t,day:1,bday:1,w:1})}}
   out.sort((a,b)=>a.t-b.t);
@@ -107,11 +109,11 @@ function entries(W,p,t0,t1,o={}){const r=mk(hx(p.id,Math.floor(t0),o.salt||3)),u
 
 /* ---------- the margin ---------- */
 /* what was really behind it, if the writer never knew */
-function margin(W,p,e,t){const C=[];for(const i of[...(e.c||[]),...(e.fx||[])]){const q=i&&W.E[i];if(!q||!q.s||q.t>t||/^(deathbed|wish|informed|saw|pined)$/.test(q.ty)&&!(q.r.b===p.id)||q.kn&&q.kn.includes(p.id)||q.pub&&q.pub<Math.min(p.d,t))continue;C.push(q)}if(!C.length)return'';C.sort((a,b)=>(b.w||0)-(a.w||0));return{e:C[0],tx:capt(W,C[0],{v:1})}}
+function margin(W,p,e,t){const C=[];for(const i of[...(e.c||[]),...(e.fx||[])]){const q=i&&W.E[i];if(!q||!q.s||q.t>t||/^(deathbed|wish|informed|saw|pined)$/.test(q.ty)&&!(q.r.b===p.id)||knows(q,p.id,Math.min(p.d,t))||q.pub&&q.pub<Math.min(p.d,t))continue;C.push(q)}if(!C.length)return'';C.sort((a,b)=>(b.w||0)-(a.w||0));return{e:C[0],tx:capt(W,C[0],{v:1})}}
 /* everything that touched somebody and that they were never told */
-function neverKnew(W,p,t){const o=[],seen=new Set();const T_=Math.min(t,p.d);const look=(i,why)=>{const e=i&&W.E[i];if(!e||!e.s||seen.has(i)||e.t>T_)return;seen.add(i);if(e.kn&&e.kn.includes(p.id)||e.pub&&e.pub<=T_)return;o.push([e,why+(e.w||0)*.3+(e.sg!==undefined?1:0)])};
+function neverKnew(W,p,t){const o=[],seen=new Set();const T_=Math.min(t,p.d);const look=(i,why)=>{const e=i&&W.E[i];if(!e||!e.s||seen.has(i)||e.t>T_)return;seen.add(i);if(knows(e,p.id,T_)||e.pub&&e.pub<=T_)return;o.push([e,why+(e.w||0)*.3+(e.sg!==undefined?1:0)])};
   for(const i of p.ev){const e=W.E[i];if(!e)continue;look(i,4);for(const j of[...(e.c||[]),...(e.fx||[])])look(j,roleKeys(e,p.id).length?2.5:1)}
-  for(const i of[p.ma,p.pa,...p.sp.map(n=>W.N[n].a===p.id?W.N[n].b:W.N[n].a),...p.ch])if(i)for(const j of W.P[i].ev)look(j,1);
+  for(const i of[p.ma,p.pa,...p.sp.filter(n=>W.N[n].t<=T_).map(n=>W.N[n].a===p.id?W.N[n].b:W.N[n].a),...p.ch])if(i)for(const j of W.P[i].ev)look(j,1);
   o.sort((a,b)=>b[1]-a[1]);return o.map(a=>a[0])}
 
 /* ---------- how each age spelled ---------- */

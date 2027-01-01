@@ -134,7 +134,7 @@ const PETK=[{k:'dogs',t:'The brindle dogs',one:'a brindle pup',look:'one ear up 
 const TORTN=['Clement','Hannibal','Mrs. Pell','Patience','The Bishop','Old Tom','Lightning','Ezekiel','Duchess'];
 
 /* threads are called after the people in them, once it is known who those were */
-function retitle(W){const P=i=>W.P[i],T_={late:s=>s.x.d&&`A letter for ${full(P(s.x.d))}`,keybox:s=>s.x.a&&`${full(P(s.x.a))}’s box`,tune:s=>{const n=TUNEN(W,1e9);return n?`The tune they called “${n.replace(/^the /,'The ')}”`:'The tune with no name'},locked:s=>`The doors at ${W.house.mill.sur}’s`,marks:s=>{const e=W.E[s.ev[0]];return e&&`The marks on the ${nmAt(W,P(e.r.a),e.t)[1]} door`},game:s=>{const e=W.E[s.ev[0]];return e&&`The game between the ${plur(nmAt(W,P(e.r.a),e.t)[1])} and the ${plur(nmAt(W,P(e.r.b),e.t)[1])}`},haunt:s=>s.x.a&&`${P(s.x.a).f} and ${P(s.x.b).f}, each other’s ghosts`};
+function retitle(W){const P=i=>W.P[i],N=(s,i)=>nameAt(W,P(i),s.ev.length?W.E[s.ev[0]].t+.1:0),T_={late:s=>s.x.d&&`A letter for ${N(s,s.x.d)}`,keybox:s=>s.x.a&&`${N(s,s.x.a)}’s box`,tune:s=>{const n=TUNEN(W,W.EB[5]-.1);return n?`The tune they called “${n.replace(/^the /,'The ')}”`:'The tune with no name'},locked:s=>`The doors at ${W.house.mill.sur}’s`,marks:s=>{const e=W.E[s.ev[0]];return e&&`The marks on the ${nmAt(W,P(e.r.a),e.t)[1]} door`},game:s=>{const e=W.E[s.ev[0]];return e&&`The game between the ${plur(nmAt(W,P(e.r.a),e.t)[1])} and the ${plur(nmAt(W,P(e.r.b),e.t)[1])}`},haunt:s=>s.x.a&&`${P(s.x.a).f} and ${P(s.x.b).f}, each other’s ghosts`};
   for(const s of W.saga){const f=T_[s.fam],t=f&&f(s);if(t)s.title=t}}
 
 /* which of them this valley has */

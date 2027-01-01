@@ -117,6 +117,6 @@ function leftovers(W){const o=[];const add=(k,as,was,t,who)=>o.push({k,as,was,t:
   add('bone','a white bone that will not burn','a plastic fork',yr(W,2024),'');add('wire','a vine made of copper, growing straight down','the riser cable of the tower',yr(W,1926),'');
   const sn=W.sg.sin;if(sn)add('token',`two halves of a ${sn.x.tok2} that fit`,'the two halves, together again',1584,'');
   add('box','a box under the roots of an apple tree','the last box',W.E[W.lastbox?W.O[W.lastbox].ev[0]||W.lastday:W.lastday].t,nm(W.last));
-  return{seed:W.seed,cyc:W.cyc,town:W.town,path:W.path,last:nm(W.last),relics:mk(hx(W.seed,414)).sh(o)}}
+  return{seed:W.seed,cyc:W.cyc,town:W.town,path:W.path,pace:W.pace,last:nm(W.last),relics:mk(hx(W.seed,414)).sh(o)}}
 function deerline(W){const s=saga(W,'deer',beastOf(W).t,{});for(const e of W.E)if(e&&e.ty==='deer'){s.ev.push(e.id);if(!e.sg)e.sg=s.id}if(!s.ev.length)W.saga.pop()}
 const nextSeed=s=>hx(s,0x5A17)>>>0;

@@ -1090,7 +1090,7 @@ const tok2=tok;tok=function(k,x){const{W,e,t}=x;const S=k0=>W.sg&&W.sg[k0],sg=sg
   case'X':return W.house[S('feud').x.X].sur;case'Y':return W.house[S('feud').x.Y].sur;case'aO':return aan(W.P[e.r.a].l);case'over':return OVER[(S('feud')&&S('feud').x.over)||e.x.over]||'it';case'wlast':return OVERQ[S('feud')&&S('feud').x.over]||'Something.';
   case'cs':return e.r.c?fill('{c} saw.',x)+' ':'';case'wordsI':return fillIn(sg.x.words.replace(/\{a\.(his|him|he)\}/g,(_,p)=>({his:'my',him:'me',he:'I'}[p])),x);case'harm':return sentence(fillIn(sg.x.harm,x),x)+'.';
   case'mon':return sentence(fill({statue:'They put up a statue of {a} on the green. He tried twice to stop it.',window:'They put {a} in a window in the church, in colored glass. He tried twice to stop it. In the morning he fell on everybody, in blue.',street:'They named a street for {a}. He tried twice to stop it. He lived on it.',trough:'They put up a horse trough in honor of {a}. He tried twice to stop it. The horses did not mind.'}[sg.x.form]||'They put up something to {a}.',x),x);
-  case'bt':{const q=sg&&W.P[sg.x.t];return q?lk('p'+q.id,full(q)):'somebody'}case'bt.him':{const q=sg&&W.P[sg.x.t];return q&&q.g==='m'?'him':'her'}
+  case'bt':{const q=sg&&W.P[sg.x.t];return q?lk('p'+q.id,nameAt(W,q,x.t)):'somebody'}case'bt.him':{const q=sg&&W.P[sg.x.t];return q&&q.g==='m'?'him':'her'}
   case'brandT':return cap(sg.x.brand);case'NMAP':return sg.x.nm.toUpperCase();case'RUMOR':return sg.x.rumor.toUpperCase();case'INSIDE':return plain(fillIn(sg.x.inside,x)).toUpperCase();
   case'ageA':return numw(Math.floor(t-(sg.x.t0||t)));case'fy':{const y=e.x.yrs||0;return y>1?`It had been lost for ${numw(y)} years.`:''}
   case'lcan':return numw(e.x.n);case'lact':return numw(e.x.yrs);case'was':return WASBORN[hx(e.id,9)%WASBORN.length];
@@ -1099,7 +1099,7 @@ const tok2=tok;tok=function(k,x){const{W,e,t}=x;const S=k0=>W.sg&&W.sg[k0],sg=sg
   case'lsur2':return W.house.stray.sur.toUpperCase();case'bdead':{const q=e.r.dead&&e.r.dead.length?W.P[e.r.dead[0]]:null;return q?fill('{q} was asleep in the loft.',{...x,q,e:null}):''}
   case'loser':{const q=e.x.dead?W.P[e.x.dead]:null;return q?who(x,q):'One of them'}case'nby':return numw(e.x.by||0);case'Nby':return String(e.x.by);case'vwin':{const q=W.P[e.x.won?e.r.a:e.r.b];return q?nmAt(W,q,t)[1].toUpperCase():''}
   case'nbig':return numw(e.x.n);
-  case'b2':{if(e.ty==='tree'){const s=samAt(W,t)||W.P.find(p=>p&&p.sam===1);return s?lk('p'+s.id,'Sam'):'he'}const q=W.P[e.r.g||e.r.b];return q?lk('p'+q.id,full(q)):''}case'bsur':{const q=W.P[e.r.b];return q?lk('p'+q.id,q.l):'Hollow'}
+  case'b2':{if(e.ty==='tree'){const s=samAt(W,t)||W.P.find(p=>p&&p.sam===1);return s?lk('p'+s.id,'Sam'):'he'}const q=W.P[e.r.g||e.r.b];return q?lk('p'+q.id,nameAt(W,q,x.t)):''}case'bsur':{const q=W.P[e.r.b];return q?lk('p'+q.id,nmAt(W,q,x.t)[1]):'Hollow'}
   case'ysince':{const h=sg&&sg.ev.map(i=>W.E[i]).find(q=>q.ty==='sentence');return h?numw(Math.floor(t-h.t)):'many'}case'ykids':return numw(2+hx(e.id,5)%6);
   case'gg':return hx(e.id,6)%2?'grandmother':'great-aunt';case'nfire':return String(W.mfire?W.mfire.x.n:30);case'cto':return String(e.x.to);
   case'nlines':return numw(e.x.n);case'proph1':{const s=W.proph;if(!s||!s.x.lines.length)return'';return`"${s.x.lines[hx(x.me?x.me.id:1,3)%s.x.lines.length].l}," ${x.r()<.5?'I heard':'was one of them'}.`}
