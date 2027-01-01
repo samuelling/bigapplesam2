@@ -117,7 +117,7 @@ function renderHi3(p,acc,inf,face,pose,o){
   }
   if(!hasHead)return;
   const X3=hx*3,Y3=hy*3,A=Ht||Hc,emo=o&&o.emo,closed=inf.closed||(o&&o.blink);
-  const st=p.hat?0:hx(p.id|0,91)%3,E=closed?SkD:P('#1e1a1a'),M=SMILE.has(emo)?P('#7a2a2a'):PS(p.cS,-.38);
+  const st=p.hat?0:hash(p.id|0,91)%3,E=closed?SkD:P('#1e1a1a'),M=SMILE.has(emo)?P('#7a2a2a'):PS(p.cS,-.38);
   const g=[[0,A,A,A,A,0],[A,A,A,A,A,A],[A,st===1?A:Sk,st===1?A:Sk,Sk,Sk,st===2?A:Sk],[A,SkD,E,Sk,E,Sk],[p.longHair&&!Ht?Hc:0,Sk,Sk,Sk,Sk,Sk],[p.longHair&&!Ht?Hc:0,0,Sk,Sk,Sk,0]];
   if(st===2)g[0]=[A,A,A,A,A,A];
   if(emo==='anger'){g[2][2]=Hc;g[2][4]=Hc}
