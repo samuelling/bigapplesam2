@@ -10636,7 +10636,7 @@ const SKYS={f:['#020309','#070a1c','#171c40','#1a2040',0],v:['#020309','#070a1c'
 const nextC=i=>i+1<G.EK.length?ERAC[G.EK[i+1]]:'f';
 function skyNow(t){const W=G,i=eraIx(W,t),B=W.EB;const c=ERAC[W.EK[i]],n=nextC(i),L=B[i+1]-B[i],q=smooth((t-(B[i+1]-L*.22))/(L*.22));let A=SKYS[c==='x'&&W.path!=='clockwork'?'o':c]||SKYS.c,Z=SKYS[n]||SKYS.c;if(W.path==='ash'&&c==='x'){const q1=clamp((t-B[i]-40)/150,0,1);A=A.map((v,k)=>k<4?LH(v,SKYS.f[k],q1):v*(1-q1))}let o=[0,1,2,3].map(k=>LH(A[k],Z[k],q));let g=A[4]+(Z[4]-A[4])*q;
   if(W.path==='ash'&&t>B[6]){const d=clamp((t-B[6])/(B[7]-B[6]),0,1)*clamp(1-(t-B[7]-16)/46,0,1);o=[LH(o[0],'#0c0907',d*.8),LH(o[1],'#1c1510',d*.85),LH(o[2],'#3e2e20',d*.9),LH(o[3],'#7a5230',d*.8)]}return{o,g}}
-let shoot=null,nextShoot=10,MOONAT=null;const reduce=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+let shoot=null,nextShoot=10,MOONAT=null;/* somebody has asked their computer for less movement: cuts instead of flights, and nothing falls */const reduce=typeof matchMedia!=='undefined'&&!(window.BAS2_SAVER&&window.BAS2_SAVER.motion)&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function popNow(t){return popTarget(G,clamp(t,G.EB[1],G.EB[8]+.5))}
 function drawSky(now,t){const gy=Math.max(20,(0-cam.y)*cam.s),{o,g}=skyNow(t),pop=popNow(t);if(few())ctx.drawImage(skyFew(t,gy,dimK(now)),0,0);else{const gr=ctx.createLinearGradient(0,0,0,gy);gr.addColorStop(0,o[0]);gr.addColorStop(.55,o[1]);gr.addColorStop(1,o[2]);ctx.fillStyle=gr;ctx.fillRect(0,0,VW,VH)}
   const dark=dimK(now),gw=g*(t>G.EB[7]?clamp(pop/300,0,1):clamp(.25+pop/1500,0,1))*(1-dark);if(gw>.02&&!few()){const h=Math.min(gy,VH*.55),q=ctx.createLinearGradient(0,gy-h,0,gy),[a,b,c]=rgb(o[3]);q.addColorStop(0,`rgba(${a},${b},${c},0)`);q.addColorStop(1,`rgba(${a},${b},${c},${gw})`);ctx.fillStyle=q;ctx.fillRect(0,gy-h,VW,h)}
@@ -11157,6 +11157,7 @@ const HOME={seed:5,path:'neon',pace:'steady'};
      speed     years a second; gfx, a card; captions, people, year: true or false
      display   which screen this is (each has its own valley); preview, in the little window in System Settings
      state     what BAS2_STATE said last time
+     motion    true: move, even where the computer asks for less of it (for the Mac's tests, whose Macs all do)
    There is no window, no pointer, no sound and no network here, and nothing waits for the browser's timers (see after()): the
    Mac calls BAS2_TICK 60 times a second, in case the browser takes the page for hidden and stops giving it frames. Fades are drawn in
    the picture, because CSS ones can stop too.

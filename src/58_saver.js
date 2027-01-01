@@ -8,6 +8,7 @@
      speed     years a second; gfx, a card; captions, people, year: true or false
      display   which screen this is (each has its own valley); preview, in the little window in System Settings
      state     what BAS2_STATE said last time
+     motion    true: move, even where the computer asks for less of it (for the Mac's tests, whose Macs all do)
    There is no window, no pointer, no sound and no network here, and nothing waits for the browser's timers (see after()): the
    Mac calls BAS2_TICK 60 times a second, in case the browser takes the page for hidden and stops giving it frames. Fades are drawn in
    the picture, because CSS ones can stop too.
