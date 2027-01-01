@@ -108,7 +108,7 @@ let kill=function(W,p,t,cause,o={}){
 function orphans(W,hh,t,dead){               // children left without a grown-up go to kin, or to somebody kind
   if(!hh.ms.length||hh.ms.some(q=>t-q.b>=16))return;const r=W.R,kids=hh.ms.slice();
   let to=null;for(const k of kids){for(const q of kin(W,k))if(here(q)&&t-q.b>=17&&q.hh&&q.hh!==hh){to=q;break}if(to)break}
-  let kinOf=!!to;if(!to){const c=[];for(let i=0;i<40;i++){const q=r.k(W.live);if(q&&q.hh&&q.hh!==hh&&t-q.b>20&&t-q.b<62)c.push(q)}c.sort((a,b)=>b.tr[WARM]-a.tr[WARM]);to=c[0]}
+  let kinOf=!!to;if(!to){const c=[];for(let i=0;i<40;i++){const q=r.k(W.live);if(q&&q.hh&&q.hh!==hh&&!q.cam&&t-q.b>20&&t-q.b<62)c.push(q)}c.sort((a,b)=>b.tr[WARM]-a.tr[WARM]);to=c[0]}
   if(!to)return;const e=ev(W,'orphan',t+.03,{a:kids[0],b:to,kids:kids.length>1?kids.slice(1):null},{x:{n:kids.length,kin:kinOf?1:0},w:4,c:dead&&dead.de});
   for(const k of kids){bond(W,k,to,'raised',8,t,e);joinHH(W,k,to.hh,t+.03)}}
 function kin(W,p){const o=[],s=new Set([p.id]);const add=i=>{if(i&&!s.has(i)){s.add(i);o.push(W.P[i])}};
@@ -159,7 +159,7 @@ function near(W,p,n=10){const r=W.R,o=[];const b=homeB(W,p);if(b){for(const u of
     if(o.length<n){const L=W.lots[b.lot];for(const d of[-1,1,-2,2,-3,3,-4,4]){const l=W.lots[L.i+d];if(!l||l.row!==L.row||!l.b||l.b===b.id)continue;for(const u of W.B[l.b].us){const h=W.U[u].hh;if(h)for(const q of h.ms)o.push(q);if(o.length>40)break}if(o.length>n*2)break}}}
   if(p.org){const g=W.G[p.org];if(g&&g.st)for(let i=0;i<4&&g.st.length;i++){const q=W.P[r.k(g.st)];if(here(q)&&q!==p)o.push(q)}}
   return o}
-function cast(W,f,n=60,score){const r=W.R;let best=null,bs=-1;for(let i=0;i<n&&W.live.length;i++){const p=W.live[r.i(W.live.length)];if(!f(p))continue;if(!score)return p;const s=score(p)+r()*.6;if(s>bs){bs=s;best=p}}return best}
+function cast(W,f,n=60,score){const r=W.R;let best=null,bs=-1;for(let i=0;i<n&&W.live.length;i++){const p=W.live[r.i(W.live.length)];if(p.cam&&W.dark||!f(p))continue;if(!score)return p;const s=score(p)+r()*.6;if(s>bs){bs=s;best=p}}return best}
 const adult=(W,p)=>W.y-p.b>=17;
 const spouse=(W,p)=>{for(const i of p.sp){const u=W.N[i];if(u.end===Infinity){const q=W.P[u.a===p.id?u.b:u.a];if(here(q))return q}}return null};
 
@@ -192,7 +192,7 @@ function succeed(W,k,t){const h=W.house[k],old=W.P[h.cur],c=h.heads[h.heads.leng
   if(!n){n=W.live.find(q=>fit(q))||W.live[0];how='chosen'}
   if(!n){h.end=t;h.cur=0;return}
   h.cur=n.id;h.heads.push([n.id,t,Infinity]);n.keep=1;if(!n.hs)n.hs=k;if(n.d0<t+7)n.d0=t+7+W.R()*20;
-  if(how!=='blood'){const e=ev(W,'housepass',t+.03,{a:n,b:old},{x:{h:k,how},w:5});if(how==='chosen'&&t-n.b<24&&W.R()<.5){n.bl0=n.l;n.l=h.sur}}
+  if(how!=='blood'){const e=ev(W,'housepass',t+.03,{a:n,b:old},{x:{h:k,how},w:5});if(how==='chosen'&&t-n.b<24&&W.R()<.5){(n.nh=n.nh||[[n.b,n.l]]).push([t,h.sur]);n.l=h.sur}}
   if(h.org){const g=W.G[h.org];if(g&&g.end===Infinity){if(t-n.b>=14)orgHead(W,g,n,t+.02);else{const reg=W.P[n.ma]&&here(W.P[n.ma])?W.P[n.ma]:null;if(reg&&!(reg.runs&&reg.runs.length))orgHead(W,g,reg,t+.02);const ng=n;at(W,n.b+16,()=>{if(here(ng)&&W.house[k].cur===ng.id&&g.end===Infinity)orgHead(W,g,ng,W.y+.5)})}}}
   if(h.home!==undefined&&W.B[h.home]&&W.B[h.home].y1===Infinity){const u=W.U[W.B[h.home].us[0]];if(u&&n.hh&&n.hh.u!==u.id){const move=()=>{if(!here(n)||!n.hh)return;if(u.hh&&u.hh!==n.hh){for(const q of n.hh.ms.slice())joinHH(W,q,u.hh,t+.05)}else if(!u.hh)moveHH(W,n.hh,u.id,t+.05)};if(k==='orchard'||W.R()<.5)move()}}}
 function descIn(W,p,f){/* any living descendant in town, nearest generation first */let q=[p.id];const seen=new Set(q);for(let g=0;g<40&&q.length;g++){const n=[];for(const i of q)for(const c of W.P[i].ch)if(!seen.has(c)){seen.add(c);n.push(c);const x=W.P[c];if(here(x)&&(!f||f(x)))return x}q=n}return null}

@@ -9,8 +9,10 @@ const G_=(W,t,...ps)=>{for(const p of ps)if(p)guard(W,p,t+.2)};
 const okT=(t,...ps)=>ps.every(p=>p&&here(p)&&p.b<t-1&&p.d0>t);
 const grown=(p,t,a=17)=>p&&t-p.b>=a;
 const E_=(W,t)=>eraC(W,t);
-const pickNear=(W,p,t,f=()=>true)=>{const A=near(W,p,12).filter(q=>q!==p&&grown(q,t)&&okT(t,q)&&f(q));return A.length?W.R.k(A):cast(W,q=>q!==p&&grown(q,t)&&okT(t,q)&&f(q),24)};
-const friendOf=(W,p,t)=>{const A=ties(W,p,['friend','best','saved','savedby','mentor','pupil']).filter(q=>okT(t,q));return A.length?W.R.k(A):null};
+/* Sam, Matt and their families (16_cameo.js) only ever get the gentle stories */
+const CAMOK=new Set(['quarrel','kind','saved','taught','bet','haunted','dig','sawdeer','ill','contest','obsess','nod','buriedbox','dream','signal','wish','orphanedtool','art']);
+const pickNear=(W,p,t,f=()=>true)=>{const g=q=>q!==p&&!(W.dark&&q.cam)&&grown(q,t)&&okT(t,q)&&f(q);const A=near(W,p,12).filter(g);return A.length?W.R.k(A):cast(W,g,24)};
+const friendOf=(W,p,t)=>{const A=ties(W,p,['friend','best','saved','savedby','mentor','pupil']).filter(q=>okT(t,q)&&!(W.dark&&q.cam));return A.length?W.R.k(A):null};
 const folkOf=(W,p,t,min=0)=>{const A=[];for(const q of kin(W,p))if(here(q)&&t-q.b>=min&&q.d0>t)A.push(q);return A};
 /* whoever lives right above, if anybody does */
 function above(W,p){const u=homeU(W,p);if(!u)return null;const b=W.B[u.b];for(const id of b.us){const v=W.U[id];if(v.f===u.f+u.h&&v.c<u.c+u.w&&v.c+v.w>u.c&&v.hh&&v.hh.ms.length)return v.hh.ms.find(q=>W.y-q.b>=15)||v.hh.ms[0]}return null}
@@ -167,5 +169,5 @@ function grudges(W){const r=W.R,g=W.grudge;if(!g||!g.length||r()>.12)return;cons
 
 const SRATE={v:.17,t:.125,s:.088,c:.075,m:.062,y:.058,k:.17,f:0};
 function lives(W){const r=W.R,y=W.y,c=eraC(W,y);if(c==='f')return;let n=W.live.length*(SRATE[c]||0);n=Math.floor(n)+(r()<n%1?1:0);const A=[];for(const k in STW)if(STW[k][c])A.push([k,STW[k][c]]);
-  for(let i=0;i<n;i++){const p=W.live[r.i(W.live.length)];if(!p||y-p.b<16)continue;const t=y+.06+r()*.88;if(!okT(t,p))continue;ST[r.w(A)](W,p,t,r,c)}
+  for(let i=0;i<n;i++){const p=W.live[r.i(W.live.length)];if(!p||y-p.b<16)continue;const t=y+.06+r()*.88;if(!okT(t,p))continue;const k=r.w(A);if(p.cam&&!CAMOK.has(k))continue;W.dark=!CAMOK.has(k);ST[k](W,p,t,r,c);W.dark=false}
   echoes(W);grudges(W)}

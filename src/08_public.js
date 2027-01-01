@@ -10,13 +10,13 @@ function disaster(W,k,t,o={}){
   while(dead.length<n&&pool.length){const p=pool.splice(r.i(pool.length),1)[0];if(!here(p))continue;dead.push(p);if(r()<(o.fam||0)&&p.hh)for(const q of p.hh.ms)if(dead.length<n&&!q.keep&&!dead.includes(q)&&r()<.5&&q.d0>t&&(!o.f||o.f(q)))dead.push(q)}
   const alive_=W.live.filter(p=>!dead.includes(p)&&t-p.b>15&&t-p.b<70);
   const hero=alive_.length?alive_.reduce((a,p)=>{const s=p.tr[WARM]+p.star*4+h1(p.id,e.id)*60;return s>a[1]?[p,s]:a},[null,-1])[0]:null;
-  const fled=alive_.length>4?alive_.reduce((a,p)=>{if(p===hero)return a;const s=(100-p.tr[HON])+h1(p.id,e.id,2)*60;return s>a[1]?[p,s]:a},[null,-1])[0]:null;
+  const fled=alive_.length>4?alive_.reduce((a,p)=>{if(p===hero||p.cam)return a;const s=(100-p.tr[HON])+h1(p.id,e.id,2)*60;return s>a[1]?[p,s]:a},[null,-1])[0]:null;
   if(o.hero!==0&&hero){e.r.hero=hero.id;hero.ev.push(e.id);hero.star+=2}if(o.fled&&fled){e.r.fled=fled.id;fled.ev.push(e.id)}
   e.x.n=dead.length;e.r.dead=dead.map(p=>p.id);
   for(const p of dead)kill(W,p,t+r()*(o.span||.02)+.0005,o.cause||PUBN[k],{c:e,w:3});
   if(hero&&o.saved!==0){const s=alive_.filter(p=>p!==hero&&p.hh!==hero.hh);if(s.length){const q=r.k(s);e.r.saved=q.id;q.ev.push(e.id);bond(W,hero,q,'saved',9,t,e);(W.debts=W.debts||[]).push({a:hero.id,b:q.id,e:e.id,k:'saved'})}}
   for(const h of[hero,fled])if(h)h.star+=1;
-  if(o.met){/* some people meet because of it */const s=alive_.filter(p=>single(W,p)&&t-p.b<40&&t-p.b>18);for(let i=0;i<o.met&&s.length>1;i++){const a=r.k(s),b=s.find(x=>x!==a&&fits(a,x)&&Math.abs(a.b-x.b)<9&&!related(W,a,x)&&x.hh!==a.hh);if(b&&single(W,a)&&single(W,b))at(W,t+.4+r()*1.4,(W,t2)=>{if(okT(t2,a,b)&&single(W,a)&&single(W,b))wed(W,a,b,t2,{met:PUBN[k],c:e,w:3})})}}
+  if(o.met){/* some people meet because of it */const s=alive_.filter(p=>single(W,p)&&!p.nowed&&t-p.b<40&&t-p.b>18);for(let i=0;i<o.met&&s.length>1;i++){const a=r.k(s),b=s.find(x=>x!==a&&fits(a,x)&&Math.abs(a.b-x.b)<9&&!related(W,a,x)&&x.hh!==a.hh);if(b&&single(W,a)&&single(W,b))at(W,t+.4+r()*1.4,(W,t2)=>{if(okT(t2,a,b)&&single(W,a)&&single(W,b))wed(W,a,b,t2,{met:PUBN[k],c:e,w:3})})}}
   return e}
 function burn(W,e,t,n,row){const r=W.R;const A=W.B.filter(b=>b&&b.y1===Infinity&&!b.keep&&b.fl<8&&!LAND.has(b.k));if(!A.length)return[];const c=r.k(A);A.sort((a,b)=>Math.abs(a.x-c.x)-Math.abs(b.x-c.x));const B=A.slice(0,n);for(const b of B)raze(W,b,t+r()*.004,'fire');e.x.burned=B.length;e.x.bl=B.map(b=>b.id);if(B[0])e.lot=B[0].lot;return B}
 function war(W,k,t,yrs,go,die){const r=W.R;const men=W.live.filter(p=>t-p.b>17.5&&t-p.b<34&&!p.keep&&p.d0>t+yrs+1&&(p.g==='m'||t>1980));const n=Math.min(men.length,Math.max(2,Math.round(W.live.length*go)));const A=r.ks(men,n);const e=ev(W,'pub',t,{},{x:{k,n:0,went:A.length},w:8,lot:lotAt(W,0,0).i});W.pubs=W.pubs||{};W.pubs[k]=e.id;e.r.went=A.map(p=>p.id);const lost=[];

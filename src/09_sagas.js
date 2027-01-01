@@ -12,7 +12,7 @@ function sev(W,s,ty,t,r,o={}){if(o.c===undefined&&s.ev.length)o.c=s.ev[s.ev.leng
   for(const k in r){const A=Array.isArray(r[k])?r[k]:[r[k]];for(const p of A)if(p&&k!=='all'){p.star+=sw;(p.sgs=p.sgs||[]);if(!p.sgs.includes(s.id))p.sgs.push(s.id);if(!s.cast.includes(p.id))s.cast.push(p.id)}}
   if(e.lot>=0&&!s.lots.includes(e.lot))s.lots.push(e.lot);return e}
 /* find someone for a part: heirs of earlier parts first, then people already in a story, then anybody who fits */
-function part_(W,t,f,o={}){const ok=p=>here(p)&&!p.sam&&p.d0>t+.05&&(!o.min||t-p.b>=o.min)&&(!o.max||t-p.b<=o.max)&&(!o.not||!o.not.includes(p))&&(!f||f(p));
+function part_(W,t,f,o={}){const ok=p=>here(p)&&!p.sam&&!p.cam&&p.d0>t+.05&&(!o.min||t-p.b>=o.min)&&(!o.max||t-p.b<=o.max)&&(!o.not||!o.not.includes(p))&&(!f||f(p));
   if(o.of)for(const a of Array.isArray(o.of)?o.of:[o.of]){if(!a)continue;const c=descAll(W,a,ok,14);if(c.length){const p=c.reduce((x,y)=>y[0].star>x[0].star?y:x)[0];guard(W,p,t+(o.live||2));return p}}
   if(o.only)return null;let best=null,bs=-1;const n=Math.min(W.live.length,o.n||160);for(let i=0;i<n;i++){const p=W.live[W.live.length<=n?i:W.R.i(W.live.length)];if(!ok(p))continue;const s=Math.min(p.star,14)*.12+W.R()+(o.s?o.s(p):0)-(p.sgs&&p.sgs.length>4?2:0);if(s>bs){bs=s;best=p}}
   if(best)guard(W,best,t+(o.live||2));return best}

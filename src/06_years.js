@@ -50,7 +50,7 @@ function wed(W,a,b,t,o={}){
   if(a.g==='f'&&!same){const c=a;a=b;b=c}if(a.keep&&!b.keep&&b.g==='m'&&a.g==='f'){/* a house keeps its name through a daughter */}
   const e=ev(W,'wed',t,{a,b},{x:{kind,met:o.met||r.k(MET[k]||MET.village)},w:o.w||2,c:o.c});const u=union(W,a,b,t,kind,e);e.x.u=u.id;
   bond(W,a,b,'love',9,t,e);
-  if(!same){const takes=t<1974?1:t<2016?.5:.2;if(b.hs&&(b.keep||keepsName(W,b))&&r()<.8)b.knm=1;else if(r()<takes&&!(b.keep&&b.hs)){b.l=a.l;b.mn=1}}
+  if(!same){const takes=t<1974?1:t<2016?.5:.2;if(b.hs&&(b.keep||keepsName(W,b))&&r()<.8)b.knm=1;else if(r()<takes&&!(b.keep&&b.hs)&&b.l!==a.l){(b.nh=b.nh||[[b.b,b.l]]).push([t,a.l]);b.l=a.l;b.mn=1}}
   const ha=a.hh,hb=b.hh,ownsA=ha&&(a.keep||!ha.ms.some(q=>q.id===a.ma||q.id===a.pa)),ownsB=hb&&(b.keep||!hb.ms.some(q=>q.id===b.ma||q.id===b.pa));
   const kidsOf=p=>p.hh?p.hh.ms.filter(q=>(q.ma===p.id||q.pa===p.id)&&t-q.b<17):[];
   if(ownsA&&ha.u&&!(ownsB&&b.keep)){for(const c of kidsOf(b))joinHH(W,c,ha,t);joinHH(W,b,ha,t)}
@@ -76,7 +76,7 @@ function pairings(W,t0){
   go(F,M,pw);go(S,S,pw*.5)}
 function births(W){
   const r=W.R,y=W.y,k=eraK(W,y),P0={village:.33,town:.31,smallcity:.24,city:.125,mega:.075,cyber:.05,collapse:.24}[k]||.2,mx={village:9,town:8,smallcity:6,city:4,mega:3,cyber:2,collapse:3}[k]||4;
-  const act=[];for(const u of W.un){if(u.end<Infinity)continue;act.push(u);const a=W.P[u.a],b=W.P[u.b];if(!here(a)||!here(b))continue;const f=a.g==='f'?a:b;if(a.g===b.g){if(y>1978&&f.ch.length<2&&y-f.b<46&&r()<.035){adopt(W,a,b,y+r())}continue}
+  const act=[];for(const u of W.un){if(u.end<Infinity)continue;act.push(u);const a=W.P[u.a],b=W.P[u.b];if(!here(a)||!here(b)||a.cam)continue;const f=a.g==='f'?a:b;if(a.g===b.g){if(y>1978&&f.ch.length<2&&y-f.b<46&&r()<.035){adopt(W,a,b,y+r())}continue}
     const ag=y-f.b;if(ag<18||ag>43)continue;const n=f.ch.length;if(n>=mx)continue;const last=n?W.P[f.ch[n-1]].b:0;if(y-last<1.3)continue;
     let q=P0*(ag>36?.45:1)*(n===0?1.35:n>=2&&(k==='city'||k==='mega'||k==='cyber')?.35:1);if((a.keep||b.keep)&&n<2)q=Math.max(q,.34);
     if(r()>=q)continue;const t=y+.05+r()*.9;if(t>=f.d0)continue;
@@ -184,7 +184,7 @@ function simYear(W){
   const s=W.sched.get(y);if(s){for(let guardN=0;s.length&&guardN<4000;guardN++){let m=0;for(let i=1;i<s.length;i++)if(s[i][0]<s[m][0]||(s[i][0]===s[m][0]&&s[i][1]<s[m][1]))m=i;const j=s.splice(m,1)[0];W.now=j[0];j[2](W,j[0])}W.sched.delete(y)}
   for(const p of W.live.slice())if(p.d0<y+1&&here(p))kill(W,p,Math.max(p.d0,y+.001),p.dc||deathCause(W,p,p.d0));
   ages(W);pairings(W);births(W);
-  if(y>1912&&y<2168)for(const u of W.un)if(u.end===Infinity&&y-u.t>2&&r()<(y<1965?.003:.011)){const a=W.P[u.a],b=W.P[u.b];if(here(a)&&here(b)&&a.d0>y+1&&b.d0>y+1){const t=y+r()*.9;const e=ev(W,'divorced',t,{a,b},{w:3,x:{yrs:Math.floor(t-u.t),why:r.k(['the silence','money','somebody else','the hours','the same argument for the fortieth time','nothing anybody could name','a job in another city','the drinking'])}});part(W,u,t,'divorce',e)}}
+  if(y>1912&&y<2168)for(const u of W.un)if(u.end===Infinity&&y-u.t>2&&!W.P[u.a].cam&&r()<(y<1965?.003:.011)){const a=W.P[u.a],b=W.P[u.b];if(here(a)&&here(b)&&a.d0>y+1&&b.d0>y+1){const t=y+r()*.9;const e=ev(W,'divorced',t,{a,b},{w:3,x:{yrs:Math.floor(t-u.t),why:r.k(['the silence','money','somebody else','the hours','the same argument for the fortieth time','nothing anybody could name','a job in another city','the drinking'])}});part(W,u,t,'divorce',e)}}
   const T=popTarget(W,y+.5),d=T-W.live.length;
   if(d>0&&y<W.EB[7])newcomers(W,Math.min(Math.ceil(d),Math.max(3,Math.ceil(T*.07))));else if(d<-2)leavers(W,Math.ceil(-d*(k==='collapse'?.8:.5)));
   else if(k==='collapse'&&r()<.12&&W.live.length>4&&W.live.length<200)newcomers(W,1);
@@ -199,13 +199,13 @@ function*history(W){
   finish(W);yield end}
 /* how it ends: most go, one stays with the one who can't */
 function ending(W,t){
-  const r=W.R,L=W.live.filter(p=>p.d0>t+.1);if(!L.length){newcomers(W,2);return ending(W,t)}
+  const r=W.R,L=W.live.filter(p=>p.d0>t+.1&&!p.cam);if(!L.length){newcomers(W,2);return ending(W,t)}
   const v=W.sg&&W.sg.sin?W.sg.sin.x.v:'left';const by=(f,s)=>{const A=L.filter(f);return A.length?A.reduce((a,b)=>s(b)>s(a)?b:a):null};
   let b=v==='spring'?by(p=>t-p.b>38,p=>p.b*-1):by(p=>t-p.b<15&&t-p.b>4,p=>-Math.abs(t-p.b-9));
   if(!b){const g=r()<.5?'f':'m';b=person(W,{f:firstName(r,g,2225,null),l:L[0].l,g,b:t-r.r(6,11),tr:newTraits(r),look:newLook(r,null,null,FOLK[0]),cl:0,folk:FOLK[0]});b.arr=t-4;b.lit=1;enter(W,b,t-4);household(W,[b],t-4);const e=ev(W,'arrived',t-4,{a:b},{w:3,x:{from:'the road',why:'nobody asked',folk:'hill'}});b.are=e.id}
   const a=by(p=>p!==b&&t-p.b>12&&t-p.b<66,p=>p.star+p.tr[WARM]/8+h1(p.id,5)*3)||by(p=>p!==b,p=>p.star)||newStayer(W,b,t);
   a.stay=b.stay=1;a.d0=Math.max(t+r.r(9,15),a.d0>t+22?t+15:0);b.d0=t+80;b.lit=1;a.lit=1;a.nowed=b.nowed=1;a.star+=8;b.star+=8;
-  const s=W.sg&&W.sg.sin,rest=L.filter(p=>p!==a&&p!==b);
+  const s=W.sg&&W.sg.sin,rest=W.live.filter(p=>p!==a&&p!==b&&!p.sam&&p.d0>t);
   const e=(s?sev(W,s,'stayed',t,{a,b,all:rest.slice(0,12)},{w:10,x:{v,n:rest.length}}):ev(W,'stayed',t,{a,b,all:rest.slice(0,12)},{w:10,x:{v,n:rest.length}}));W.stayed=e.id;
   for(const p of rest)if(here(p))depart(W,p,t+.02,'the north',{c:e,w:1.5,takes:1});
   if(a.hh!==b.hh&&a.hh)joinHH(W,b,a.hh,t+.03);
