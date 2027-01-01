@@ -16,7 +16,7 @@ const html=s=>esc(s).replace(MRE,(_,id,x)=>`<a href="#${id}" data-go="${id}">${x
 const outside=(s,f)=>{let o='',i=0;s.replace(MRE,(m,a,b,k)=>{o+=f(s.slice(i,k))+m;i=k+m.length;return m});return o+f(s.slice(i))};
 
 /* what people wrote on, by year: v journals, t diaries, s Victorian diaries, 1 pocket diaries, 2 the ball-point years, 3 dial-up boards, 4 homepages, 5 blogs, m feeds, y strands, k walls, f nothing */
-function med(W,t){const c=eraC(W,t);if(c!=='c')return t<W.EB[1]?'f':c==='f'?'f':c;return t<1946?'1':t<1985?'2':t<1995?'3':t<2006?'4':'5'}
+function med(W,t){const c=eraC(W,t);if(c!=='c')return c;const y=can(W,t);return y<1946?'1':y<1985?'2':y<1995?'3':y<2006?'4':'5'}
 const MEDC=m=>'12345'.includes(m)?'c':m;
 
 /* ---------- the banks ---------- */
@@ -107,7 +107,7 @@ function who(x,p,bang){const{W,me,t,m}=x;const[f,l]=nmAt(W,p,t),fl=(f+' '+l).tri
   if(p===me)return'me';
   const R=relOf(W,me,p,t),my=(w,n)=>L(first?`my ${w} ${n||f}`:f);
   if(R){if(KINW[R])return L(x.r.k(KINW[R][m]||['my '+R]));
-    switch(R){case'wife':case'husband':return L(first&&x.r()<.55?(x.r()<.5?`my ${R}`:`my ${R} ${f}`):f);case'latewife':case'latehusband':return L(first?`my poor ${f}`:f);case'ex':return L(t>1950?`my ex, ${f},`.replace(/,$/,first?',':''):f);
+    switch(R){case'wife':case'husband':return L(first&&x.r()<.55?(x.r()<.5?`my ${R}`:`my ${R} ${f}`):f);case'latewife':case'latehusband':return L(first?`my poor ${f}`:f);case'ex':return L(can(W,t)>1950?`my ex, ${f},`.replace(/,$/,first?',':''):f);
       case'son':case'daughter':return L(t-p.b<7?(x.r()<.5?'little '+f:f):first&&x.r()<.5?`our ${f}`:f);case'brother':case'sister':return my(R);case'aunt':case'uncle':return L(cap(R)+' '+f);case'niece':case'nephew':case'cousin':case'grandson':case'granddaughter':return my(R);
       case'mil':return L(first?`my ${'12345m'.includes(m)?'mother-in-law':'husband\'s mother'.replace('husband',me.g==='f'?'husband':'wife')}`:mr(W,p,t,m));case'fil':return L(first?'my father-in-law':mr(W,p,t,m))}}
   const k=relTo(me,p),a=t-p.b,close=k&&/friend|best|love|lover|raised|mentor|pupil|nod/.test(k.k)&&k.t<=t;let s;

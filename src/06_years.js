@@ -1,5 +1,4 @@
 /* ---------- the year loop ---------- */
-const TOWNN=[['the Apple Ford','Appleford'],['Crabtree Hollow','Crabtree'],['Sam\'s Ford','Samsford'],['the Seven Hearths','Sevenhearth'],['Cold Spring','Coldspring'],['the Oath Tree','Oathtree'],['Long Winter','Longwinter'],['Marrow Bend','Marrowbend'],['Wolf\'s Ford','Wolford'],['the Bell Water','Bellwater'],['Thorn Landing','Thornlanding'],['the Old Ford','Oldford']];
 function townName(W,t){const k=eraK(W,t),n=W.town;switch(k){case'forest':return'';case'village':return W.townV;case'mega':return'Greater '+n;case'cyber':return n.toUpperCase().replace(/(?!^)[AEIOU]/g,'');
   case'collapse':{const r=mk(hx(W.seed,77));return n.split('').map((c,i)=>i&&r()<.28?'\u00a0':c).join('')}case'after':return'';default:return n}}
 const CAUSE={
@@ -11,14 +10,14 @@ const CAUSE={
  cyber:[['coolant lung','organ rejection','an unpatched implant','the heat','a fall from Level 30','a bad batch','a lift that kept going'],['old age, out of warranty','heart failure','coolant lung','a lapsed subscription']],
  collapse:[['a fever','bad water','the cold','a fall through a floor','an infected cut','hunger','the dogs'],['the cold','old age','hunger','a bad chest']]};
 CAUSE.after=CAUSE.collapse;CAUSE.forest=CAUSE.village;
-function deathCause(W,p,t){const r=W.R,a=t-p.b,k=eraK(W,t);if(a<1)return'the cradle';if(a<9)return r.k({village:['a fever','the croup','the summer flux','the ford'],town:['the croup','a fever','the smallpox','the scarlet fever'],smallcity:['diphtheria','scarlet fever','the croup','typhoid'],city:['polio','leukemia','a car','a fever'],mega:['a rare illness','the heat','a new flu'],cyber:['coolant lung','a recalled vaccine','the heat'],collapse:['a fever','the cold','bad water']}[k]||['a fever']);
+function deathCause(W,p,t){const r=W.R,a=t-p.b,k=kb(eraK(W,t));if(a<1)return'the cradle';if(a<9)return r.k({village:['a fever','the croup','the summer flux','the ford'],town:['the croup','a fever','the smallpox','the scarlet fever'],smallcity:['diphtheria','scarlet fever','the croup','typhoid'],city:['polio','leukemia','a car','a fever'],mega:['a rare illness','the heat','a new flu'],cyber:['coolant lung','a recalled vaccine','the heat'],collapse:['a fever','the cold','bad water']}[k]||['a fever']);
   return r.k(CAUSE[k][a>62?1:0])}
 const MET={village:['harvest','the well','a lambing','the mill','church','a wake','the ford','shearing'],town:['market day','a dance at the hall','the mill','church','a sleigh ride','the printer\'s window','a quarrel over a hat','the ferry'],smallcity:['the skating pond','a church supper','the works','the railway platform','a boarding house table','a lecture on electricity','the fire','choir practice'],
   city:['a stuck elevator','the laundromat','a blackout','the night shift','a rooftop party','a wrong number','jury duty','the diner','a union meeting','the bus'],mega:['an app','the building chat','an evacuation','a bike lane argument','a work call with the camera left on','the dog run','a support group','the flood shelter'],cyber:['a debt queue','a shared dream lease','the noodle bar','a lift failure','the undernet','a memory swap','a rooftop during the black rain'],collapse:['the water line','the fire','a salvage run','the road','the last radio','the seed store']};
 
 function found(W){
   const r=W.R,t=1584.27;W.y=1584;W.famous=[];
-  const tn=r.k(TOWNN);W.townV=tn[0];W.town=tn[1];
+  const tn=makeTown(r);W.townV=tn[0];W.town=tn[1];
   const marks=r.sh([1,2,3,4,5,6,7,8]),used=new Set();let mi=0;
   const sur=k=>{let s;do s=r.k(HOUSEN[k]);while(used.has(s));used.add(s);return s};
   const all=[];
@@ -46,11 +45,11 @@ function siteNear(W){return site(W,1,0,W.y,1,{empty:1,jit:9})}
 /* ---------- pairing off ---------- */
 function union(W,a,b,t,k,e){const u={id:W.N.length,a:a.id,b:b.id,t,k,end:Infinity,how:'',e:e?e.id:0};W.N.push(u);a.sp.push(u.id);b.sp.push(u.id);W.un.push(u);return u}
 function wed(W,a,b,t,o={}){
-  const r=W.R,k=eraK(W,t),same=a.g===b.g,kind=same&&t<2004?'companions':(k==='mega'||k==='cyber')&&r()<.35?'partners':'wed';
+  const r=W.R,k=kb(eraK(W,t)),ct=can(W,t),same=a.g===b.g,kind=same&&ct<2004?'companions':(k==='mega'||k==='cyber')&&r()<.35?'partners':'wed';
   if(a.g==='f'&&!same){const c=a;a=b;b=c}if(a.keep&&!b.keep&&b.g==='m'&&a.g==='f'){/* a house keeps its name through a daughter */}
   const e=ev(W,'wed',t,{a,b},{x:{kind,met:o.met||r.k(MET[k]||MET.village)},w:o.w||2,c:o.c});const u=union(W,a,b,t,kind,e);e.x.u=u.id;
   bond(W,a,b,'love',9,t,e);
-  if(!same){const takes=t<1974?1:t<2016?.5:.2;if(b.hs&&(b.keep||keepsName(W,b))&&r()<.8)b.knm=1;else if(r()<takes&&!(b.keep&&b.hs)&&b.l!==a.l){(b.nh=b.nh||[[b.b,b.l]]).push([t,a.l]);b.l=a.l;b.mn=1}}
+  if(!same){const takes=ct<1974?1:ct<2016?.5:.2;if(b.hs&&(b.keep||keepsName(W,b))&&r()<.8)b.knm=1;else if(r()<takes&&!(b.keep&&b.hs)&&b.l!==a.l){(b.nh=b.nh||[[b.b,b.l]]).push([t,a.l]);b.l=a.l;b.mn=1}}
   const ha=a.hh,hb=b.hh,ownsA=ha&&(a.keep||!ha.ms.some(q=>q.id===a.ma||q.id===a.pa)),ownsB=hb&&(b.keep||!hb.ms.some(q=>q.id===b.ma||q.id===b.pa));
   const kidsOf=p=>p.hh?p.hh.ms.filter(q=>(q.ma===p.id||q.pa===p.id)&&t-q.b<17):[];
   if(ownsA&&ha.u&&!(ownsB&&b.keep)){for(const c of kidsOf(b))joinHH(W,c,ha,t);joinHH(W,b,ha,t)}
@@ -75,8 +74,8 @@ function pairings(W,t0){
       if(best&&bs>-1.4){done.add(p.id);done.add(best.id);const t=y+.1+r()*.85;wed(W,p,best,t)}}};
   go(F,M,pw);go(S,S,pw*.5)}
 function births(W){
-  const r=W.R,y=W.y,k=eraK(W,y),P0={village:.33,town:.31,smallcity:.24,city:.125,mega:.075,cyber:.05,collapse:.24}[k]||.2,mx={village:9,town:8,smallcity:6,city:4,mega:3,cyber:2,collapse:3}[k]||4;
-  const act=[];for(const u of W.un){if(u.end<Infinity)continue;act.push(u);const a=W.P[u.a],b=W.P[u.b];if(!here(a)||!here(b)||a.cam)continue;const f=a.g==='f'?a:b;if(a.g===b.g){if(y>1978&&f.ch.length<2&&y-f.b<46&&r()<.035){adopt(W,a,b,y+r())}continue}
+  const r=W.R,y=W.y,k=kb(eraK(W,y)),cy=can(W,y),P0={village:.33,town:.31,smallcity:.24,city:.125,mega:.075,cyber:.05,collapse:.24}[k]||.2,mx={village:9,town:8,smallcity:6,city:4,mega:3,cyber:2,collapse:3}[k]||4;
+  const act=[];for(const u of W.un){if(u.end<Infinity)continue;act.push(u);const a=W.P[u.a],b=W.P[u.b];if(!here(a)||!here(b)||a.cam)continue;const f=a.g==='f'?a:b;if(a.g===b.g){if(cy>1978&&f.ch.length<2&&y-f.b<46&&r()<.035){adopt(W,a,b,y+r())}continue}
     const ag=y-f.b;if(ag<18||ag>43)continue;const n=f.ch.length;if(n>=mx)continue;const last=n?W.P[f.ch[n-1]].b:0;if(y-last<1.3)continue;
     let q=P0*(ag>36?.45:1)*(n===0?1.35:n>=2&&(k==='city'||k==='mega'||k==='cyber')?.35:1);if((a.keep||b.keep)&&n<2)q=Math.max(q,.34);
     if(r()>=q)continue;const t=y+.05+r()*.9;if(t>=f.d0)continue;
@@ -84,9 +83,9 @@ function births(W){
     const c=baby(W,f,pa,t,{ra});const e=ev(W,'born',t,{a:c,ma:f,pa},{w:1,x:{nf:c.nf||0}});c.be=e.id;
     if(ra){const s=ev(W,'secretchild',t+.002,{a:f,b:ra,c,d:pa},{s:1,kn:[f],w:6,c:f.lov.e});f.lov.c=c.id;c.osec=s.id;if(r()<.45)s.kn.push(ra.id)}
     if(r()<.012&&n<mx-1){const c2=baby(W,f,pa,t+.0008);const e2=ev(W,'born',t+.0008,{a:c2,ma:f,pa},{w:3,x:{twin:c.id}});c2.be=e2.id;c.tw=c2.id;c2.tw=c.id}
-    if(y<1935&&r()<(y<1828?.013:.006)&&!f.keep){kill(W,f,t+.006,'childbed',{w:4,c:e})}}
+    if(cy<1935&&r()<(cy<1828?.013:.006)&&!f.keep){kill(W,f,t+.006,'childbed',{w:4,c:e})}}
   W.un=act}
-function adopt(W,a,b,t,o={}){const r=W.R,g=r()<.5?'f':'m',fk=folkFor(r,W.y),p=person(W,{f:firstName(r,g,W.y-3,fk),l:a.l,g,b:t-r()*6,tr:newTraits(r),look:newLook(r,null,null,fk),cl:a.cl,folk:fk,hs:a.hs||b.hs});
+function adopt(W,a,b,t,o={}){const r=W.R,cy=can(W,W.y),g=r()<.5?'f':'m',fk=folkFor(r,cy),p=person(W,{f:firstName(r,g,cy-3,fk),l:a.l,g,b:t-r()*6,tr:newTraits(r),look:newLook(r,null,null,fk),cl:a.cl,folk:fk,hs:a.hs||b.hs});
   a.ch.push(p.id);b.ch.push(p.id);p.ma=a.g==='f'?a.id:b.id;p.pa=a.g==='f'?b.id:a.id;p.ad=1;p.d0=p.b+lifespan(W,r,p.b,2)+8;p.lit=1;p.arr=t;enter(W,p,t);joinHH(W,p,a.hh,t);ev(W,'adopted',t,{a:p,ma:a,pa:b},{w:3});return p}
 
 /* ---------- coming and going ---------- */
@@ -95,29 +94,29 @@ const FROM={village:['over the hills','the low farms','the coast','a village tha
 const WHY={village:['a hard winter','debts','a quarrel','land'],town:['work','a bad harvest','an uncle\'s letter','a warrant'],smallcity:['work at the mill','hunger','a letter from a cousin','conscription'],city:['work','a war','a cousin\'s couch','a scholarship','a divorce','the music'],mega:['the water','work','an algorithm','the fires','a resettlement lottery'],cyber:['a labor contract','a bad debt','the flood','a new identity'],collapse:['hunger','the smoke','a rumor of clean water']};
 const KEEPS={village:['pot','knife','shawl'],town:['bible','clock','spoon'],smallcity:['icon','fiddle','shawl','pot'],city:['photograph','radio','shawl','icon'],mega:['phone','photograph','pot'],cyber:['chip','photograph'],collapse:['jar','knife']};
 function newcomers(W,n,o={}){
-  const r=W.R,y=W.y,k=eraK(W,y);let left=n;
-  while(left>0){const t=y+.05+r()*.9,fk=folkFor(r,y),q=r(),ps=[];
+  const r=W.R,y=W.y,cy=can(W,y),k=eraK(W,y);let left=n;
+  while(left>0){const t=y+.05+r()*.9,fk=folkFor(r,cy),q=r(),ps=[];
     if(q<.4||left<2){ps.push(arrival(W,t,{folk:fk}))}
     else{const l=r.k(fk[6]),A=arrival(W,t,{folk:fk,g:'m',l,age:r.r(22,37)}),B=arrival(W,t,{folk:fk,g:'f',l,age:r.r(20,35)});ps.push(A,B);union(W,A,B,t-r()*4,'wed',null);bond(W,A,B,'love',8,t);
-      if(q>.7){const m=1+r.i(3);for(let i=0;i<m;i++){const ag=r()*Math.min(12,y-B.b-18);if(ag<.2)continue;const c=person(W,{f:firstName(r,'x',Math.floor(y-ag),fk),l,g:'m',b:t-ag,ma:B,pa:A,tr:newTraits(r,A,B),look:newLook(r,A,B),cl:A.cl,folk:fk});
-        c.g=sexOf(c.f,fk,y);c.d0=Math.max(t+2,c.b+lifespan(W,r,c.b,A.cl));c.lit=litAt(W,c,r);c.arr=t;enter(W,c,t);ps.push(c)}}}
+      if(q>.7){const m=1+r.i(3);for(let i=0;i<m;i++){const ag=r()*Math.min(12,y-B.b-18);if(ag<.2)continue;const c=person(W,{f:firstName(r,'x',Math.floor(cy-ag),fk),l,g:'m',b:t-ag,ma:B,pa:A,tr:newTraits(r,A,B),look:newLook(r,A,B),cl:A.cl,folk:fk});
+        c.g=sexOf(c.f,fk,cy);c.d0=Math.max(t+2,c.b+lifespan(W,r,c.b,A.cl));c.lit=litAt(W,c,r);c.arr=t;enter(W,c,t);ps.push(c)}}}
     household(W,ps,t);const e=ev(W,'arrived',t,{a:ps[0],b:ps[1]||null,all:ps.length>2?ps.slice(2):null},{w:1.5,x:{from:r.k(FROM[k]||FROM.village),why:r.k(WHY[k]||WHY.village),folk:fk[0]}});
     for(const p of ps){p.are=e.id;p.from=e.x.from}
     if(r()<.11){const kk=r.k(KEEPS[k]||KEEPS.village);thing(W,kk,KEEPN[kk]||kk,t-3,null,{to:ps[0],x:{from:e.x.from},tie:1})}
     left-=ps.length}}
 const KEEPN={pot:'iron pot',knife:'bone-handled knife',shawl:'red shawl',bible:'family Bible',clock:'mantel clock',spoon:'christening spoon',icon:'painted icon',fiddle:'fiddle',photograph:'photograph of a house',radio:'radio',phone:'cracked phone',chip:'memory chip',jar:'jar of buttons'};
 const sexCache=new Map();function sexOf(f,fk,y){let s=sexCache.get(f);if(s)return s;s='m';for(const x of FN)if(x[2].includes(f)&&!x[1].includes(f))s='f';if(fk&&fk[5]&&fk[5].includes(f))s='f';if(fk&&fk[4]&&fk[4].includes(f))s='m';sexCache.set(f,s);return s}
-function leavers(W,n){const r=W.R,k=eraK(W,W.y);for(let i=0;i<n;i++){const p=cast(W,q=>!q.keep&&W.y-q.b>16&&q.d0>W.y+1&&!q.stay,14,q=>(k==='collapse'?(W.y-q.b>48?2.2:0)-(q.ch.length&&W.y-q.b<45?1.2:0):0)+(q.want&&q.want.k==='leave'?3:0)+(W.y-q.b<35?.6:0)-q.rel.length*.05-(q.runs&&q.runs.length?2:0));if(!p)return;
+function leavers(W,n){const r=W.R,k=kb(eraK(W,W.y));for(let i=0;i<n;i++){const p=cast(W,q=>!q.keep&&W.y-q.b>16&&q.d0>W.y+1&&!q.stay,14,q=>(k==='collapse'?(W.y-q.b>48?2.2:0)-(q.ch.length&&W.y-q.b<45?1.2:0):0)+(q.want&&q.want.k==='leave'?3:0)+(W.y-q.b<35?.6:0)-q.rel.length*.05-(q.runs&&q.runs.length?2:0));if(!p)return;
     const t=W.y+.1+r()*.8,sp=spouse(W,p);const why=r.k({village:['a better field','a quarrel','the coast'],town:['the coast','a soldier\'s pay','the capital'],smallcity:['the west','a job on the railway','the capital'],city:['the suburbs','a job out west','the coast','cheaper rent'],mega:['higher ground','a remote job','cheaper rent','the north'],cyber:['offshore','an outer stack','the north'],collapse:['the north','the river','the road']}[k]||['the road']);
     if(sp&&!sp.keep&&r()<.8){const kids=p.hh?p.hh.ms.filter(q=>(q.ma===p.id||q.pa===p.id||q.ma===sp.id||q.pa===sp.id)&&W.y-q.b<17&&!q.keep):[];depart(W,p,t,why,{together:1});depart(W,sp,t,why,{together:1,w:1});for(const c of kids)depart(W,c,t,why,{w:.5,takes:1});i+=kids.length+1}
     else depart(W,p,t,why)}}
-function ages(W){const r=W.R,y=W.y;
-  for(const p of W.byB.get(y-15)||[])if(here(p)&&!p.job&&(y<1912||y>2168))takeJob(W,p,y+.4);
+function ages(W){const r=W.R,y=W.y,cy=can(W,y);
+  for(const p of W.byB.get(y-15)||[])if(here(p)&&!p.job&&(cy<1912||cy>2168))takeJob(W,p,y+.4);
   for(const p of W.byB.get(y-19)||[])if(here(p)&&!p.job)takeJob(W,p,y+.4);
-  for(const p of W.byB.get(y-67)||[])if(here(p)&&p.job&&y>1935&&y<2168&&!(p.runs&&p.runs.length))setJob(W,p,'',y+.5);
+  for(const p of W.byB.get(y-67)||[])if(here(p)&&p.job&&cy>1935&&cy<2168&&!(p.runs&&p.runs.length))setJob(W,p,'',y+.5);
   for(const p of W.byB.get(y-17)||[])if(here(p)){friends(W,p,y+.3,1+r.i(3));p.want=wantOf(W,p)}
   /* the young move out: lodgings, a room, their own door */
-  const k=eraK(W,y),q={village:.02,town:.05,smallcity:.16,city:.3,mega:.24,cyber:.3,collapse:.05}[k]||0;
+  const k=kb(eraK(W,y)),q={village:.02,town:.05,smallcity:.16,city:.3,mega:.24,cyber:.3,collapse:.05}[k]||0;
   for(const d of[20,22,24])for(const p of W.byB.get(y-d)||[])if(here(p)&&!p.keep&&single(W,p)&&p.hh&&p.hh.ms.some(z=>z.id===p.ma||z.id===p.pa)&&r()<q)household(W,[p],y+.45)}
 function friends(W,p,t,n){const r=W.R;for(let i=0;i<n;i++){const A=near(W,p,8).filter(q=>Math.abs(q.b-p.b)<9&&!related(W,p,q)&&!relTo(p,q));const q=A.length&&r()<.8?r.k(A):cast(W,q=>Math.abs(q.b-p.b)<7&&q!==p,20);if(q)bond(W,p,q,'friend',2+r()*4,t)}}
 /* what somebody wants out of life; shapes which stories find them */
@@ -126,24 +125,24 @@ function wantOf(W,p){return{k:W.R.w(WANTS.map(([k,i,w])=>[k,w*(.2+p.tr[i]/50)]))
 
 /* ---------- a roof for everyone ---------- */
 function houseAll(W){
-  const r=W.R,y=W.y,k=eraK(W,y);const q=W.homeless.filter(h=>h.ms.length&&!h.u);W.homeless=[];
+  const r=W.R,y=W.y,cy=can(W,y),k=eraK(W,y);const q=W.homeless.filter(h=>h.ms.length&&!h.u);W.homeless=[];
   for(const h of q){if(!h.ms.length||h.u)continue;const t=Math.max(h.t||y,y+.02)+.02;const poor=h.ms[0].cl,n=h.ms.length;
-    let best=0,bs=-1e9;const m=Math.min(W.vac.length,14);for(let i=0;i<m;i++){const uid=W.vac[r.i(W.vac.length)],u=W.U[uid],b=W.B[u.b];if(b.y1<Infinity)continue;if(b.k==='hut'&&y>1770)continue;
+    let best=0,bs=-1e9;const m=Math.min(W.vac.length,14);for(let i=0;i<m;i++){const uid=W.vac[r.i(W.vac.length)],u=W.U[uid],b=W.B[u.b];if(b.y1<Infinity)continue;if(b.k==='hut'&&cy>1770&&kb(k)!=='collapse')continue;
       const s=r()*2-Math.abs(u.w*u.h-(n>4?2:1))*.4-(LAND.has(b.k)?1.4:0)+(b.k==='mansion'?(poor>=3?2:-3):0)-(b.y0<y-120?.5:0);if(s>bs){bs=s;best=uid}}
-    if(k==='village'||(k==='town'&&W.vac.length<3)||!best||bs<-3){let kk=r.w(HOMEK[k]);if(kk==='mansion'&&poor<3)kk='rowhouse';
+    if(k==='village'||(k==='town'&&W.vac.length<3)||!best||bs<-3){let kk=r.w(HOMEK[k]||HOMEK[kb(k)]);if(kk==='mansion'&&poor<3)kk='rowhouse';
       if(k==='village'&&best&&r()<.5){moveHH(W,h,best,Math.max(t,y+.02));continue}
-      const b=build(W,kk,Math.min(t,y+.97),k==='village'?{empty:1,by:h.ms[0]}:{own:null})||build(W,k==='collapse'||k==='village'?'hut':'rowhouse',Math.min(t,y+.97),{minAge:3});if(b&&b.us.length){moveHH(W,h,r.k(b.us),Math.min(t+.01,y+.98));continue}}
+      const b=build(W,kk,Math.min(t,y+.97),k==='village'?{empty:1,by:h.ms[0]}:{own:null})||build(W,kb(k)==='collapse'||k==='village'?'hut':'rowhouse',Math.min(t,y+.97),{minAge:3});if(b&&b.us.length){moveHH(W,h,r.k(b.us),Math.min(t+.01,y+.98));continue}}
     if(best){moveHH(W,h,best,Math.min(t,y+.98))}else W.homeless.push(h)}
   /* cottages nobody lives in fall down */
   if(k==='village'||k==='town'||k==='smallcity')for(const uid of W.vac.slice()){const u=W.U[uid],b=W.B[u.b];if(b.y1===Infinity&&!b.keep&&!LAND.has(b.k)&&b.us.length<3&&b.us.every(i=>!W.U[i].hh)&&y-b.y0>14&&r()<.09)raze(W,b,y+r()*.9,'fell down')}
 }
 /* the skyline changes even when nobody needs a room */
 const SKY={town:[['georgian',.12],['timber',.2],['farmhouse',.06]],smallcity:[['tenement',.16],['rowhouse',.2],['mansion',.04]],city:[['walkup',.16],['apartment',.2],['deco',.13],['office',.2],['slab',.045]],mega:[['tower',.3],['stack',.12],['office',.12]],cyber:[['hive',.3],['tower',.1]]};
-function skyline(W){const r=W.R,k=eraK(W,W.y);for(const[kk,q]of SKY[k]||[])if(r()<q)build(W,kk,W.y+r()*.9,{spread:kk==='deco'||kk==='office'||kk==='tower'||kk==='hive'?1.25:1,minAge:k==='mega'||k==='cyber'?30:36})}
+function skyline(W){const r=W.R,k=eraK(W,W.y);for(const[kk,q]of SKY[k]||SKY[kb(k)]||[])if(r()<q)build(W,kk,W.y+r()*.9,{spread:kk==='deco'||kk==='office'||kk==='tower'||kk==='hive'?1.25:1,minAge:k==='mega'||k==='cyber'?30:36})}
 
 /* ---------- places that belong to everyone, in the order they come ---------- */
 function plan(W){const r=W.R,H=W.house,P=k=>W.P[H[k].cur];
-  const put=(y,f)=>at(W,y+.2+r()*.6,f);
+  const put=(y,f)=>at(W,yr(W,y+.2+r()*.6),f);
   const o=(k,h,x)=>W.org[k]=org(W,k,W.y+.5,h,x);
   const own=(k,g)=>{H[k].org=g.id;g.hs=k;g.sur=H[k].sur};
   const S=(k,bk,nk,g,x={})=>construct(W,bk,0,x.n!==undefined?x.n:SPOT[nk][0],W.y+.5,{org:g,keep:1,by:g?orgCur(W,g):null,why:x.why||'to make way',...x});
@@ -180,11 +179,11 @@ function plan(W){const r=W.R,H=W.house,P=k=>W.P[H[k].cur];
   put(2104+r.n(0,6),()=>S(0,'hq3','mill',W.org.mill,{n:6,why:'to build it taller again'}))}
 
 function simYear(W){
-  const y=W.y,r=W.R,k=eraK(W,y);
+  const y=W.y,cy=can(W,y),r=W.R,k=kb(eraK(W,y));
   const s=W.sched.get(y);if(s){for(let guardN=0;s.length&&guardN<4000;guardN++){let m=0;for(let i=1;i<s.length;i++)if(s[i][0]<s[m][0]||(s[i][0]===s[m][0]&&s[i][1]<s[m][1]))m=i;const j=s.splice(m,1)[0];W.now=j[0];j[2](W,j[0])}W.sched.delete(y)}
   for(const p of W.live.slice())if(p.d0<y+1&&here(p))kill(W,p,Math.max(p.d0,y+.001),p.dc||deathCause(W,p,p.d0));
   ages(W);pairings(W);births(W);
-  if(y>1912&&y<2168)for(const u of W.un)if(u.end===Infinity&&y-u.t>2&&!W.P[u.a].cam&&r()<(y<1965?.003:.011)){const a=W.P[u.a],b=W.P[u.b];if(here(a)&&here(b)&&a.d0>y+1&&b.d0>y+1){const t=y+r()*.9;const e=ev(W,'divorced',t,{a,b},{w:3,x:{yrs:Math.floor(t-u.t),why:r.k(['the silence','money','somebody else','the hours','the same argument for the fortieth time','nothing anybody could name','a job in another city','the drinking'])}});part(W,u,t,'divorce',e)}}
+  if(cy>1912&&cy<2168)for(const u of W.un)if(u.end===Infinity&&y-u.t>2&&!W.P[u.a].cam&&r()<(cy<1965?.003:.011)){const a=W.P[u.a],b=W.P[u.b];if(here(a)&&here(b)&&a.d0>y+1&&b.d0>y+1){const t=y+r()*.9;const e=ev(W,'divorced',t,{a,b},{w:3,x:{yrs:Math.floor(t-u.t),why:r.k(['the silence','money','somebody else','the hours','the same argument for the fortieth time','nothing anybody could name','a job in another city','the drinking'])}});part(W,u,t,'divorce',e)}}
   const T=popTarget(W,y+.5),d=T-W.live.length;
   if(d>0&&y<W.EB[7])newcomers(W,Math.min(Math.ceil(d),Math.max(3,Math.ceil(T*.07))));else if(d<-2)leavers(W,Math.ceil(-d*(k==='collapse'?.8:.5)));
   else if(k==='collapse'&&r()<.12&&W.live.length>4&&W.live.length<200)newcomers(W,1);
@@ -195,7 +194,7 @@ function simYear(W){
 function*history(W){
   W.y=1584;found(W);plan(W);if(W.sagas)W.sagas(W);houseAll(W);
   const end=Math.floor(W.EB[8]);
-  for(let y=1584;y<=end+34;y++){W.y=y;if(y===end-1)ending(W,y+.72);simYear(W);W.bld.push(W.live.length);if((y&3)===3&&y<end)yield y}
+  for(let y=1584;y<=end+42;y++){W.y=y;if(y===W.EB[5])for(const p of W.P)if(p){p.s5=p.star;p.g5=p.sgs?p.sgs.length:0}if(y===end-1)ending(W,y+.72);simYear(W);W.bld.push(W.live.length);if((y&3)===3&&y<end)yield y}
   finish(W);yield end}
 /* how it ends: most go, one stays with the one who can't */
 function ending(W,t){

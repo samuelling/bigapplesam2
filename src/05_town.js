@@ -70,11 +70,11 @@ function site(W,n,row,t,dens,o={}){
         c+=5+(cut?9:0)+b.us.filter(u=>W.U[u].hh).length*1.1+(LAND.has(b.k)?40:0)-Math.min(6,(t-b.y0)/25)}}
     if(!ok)continue;c+=Math.abs(i+n/2+(o.cx||0))*(o.spread||1)+r()*(o.jit||7);if(c<bc){bc=c;best=i}}
   return best}
-function build(W,k,t,o={}){const K=BK[k],y=W.y,rows=y<1745?[0]:y<1828?(W.R()<.72?[0,1]:[1,0]):(W.R()<.55?[0,1]:[1,0]);
+function build(W,k,t,o={}){const K=BK[k],y=can(W,W.y),rows=y<1745?[0]:y<1828?(W.R()<.72?[0,1]:[1,0]):(W.R()<.55?[0,1]:[1,0]);
   for(const row of o.row!==undefined?[o.row]:rows){const n=site(W,K.cw,row,t,K.fl[1]*K.cw,o);if(n!==null)return construct(W,k,row,n,t,o)}return null}
 const HOMEK={village:[['hut',7],['longhouse',2],['cottage',1.6]],town:[['cottage',3],['farmhouse',2],['timber',4],['georgian',2]],smallcity:[['rowhouse',4],['tenement',4],['timber',1],['mansion',.35]],
   city:[['walkup',4],['apartment',4],['slab',.8],['rowhouse',.7]],mega:[['tower',3],['stack',2.4],['apartment',1]],cyber:[['hive',4],['stack',1]],collapse:[['camp',1]],after:[['camp',1]],forest:[['hut',1]]};
-function nameBuilding(W,b,t){const r=mk(hx(b.seed,5)),k=eraK(W,t);if(['hut','cottage','longhouse','farmhouse','camp','oldhouse'].includes(b.k))return;
+function nameBuilding(W,b,t){const r=mk(hx(b.seed,5)),k=kb(eraK(W,t));if(['hut','cottage','longhouse','farmhouse','camp','oldhouse'].includes(b.k))return;
   const fam=W.famous.length&&r()<.4?r.k(W.famous):null;if(fam)b.nmOf=fam.id;const s=fam?fam.l||fam.f:'';
   const plain=['Marlowe','Halcyon','Belvedere','Carlyle','Winslow','Dorchester','Aldine','Fairmount','Calloway','Ansonia','Beaumont','Lenox','Orchard','Waverly','Crossing','Riverside'];
   if(k==='town'||k==='smallcity'){b.nm=b.k==='tenement'?`${s||r.k(plain)} Buildings`:b.k==='mansion'?`${s||r.k(['Hill','Elm','Orchard'])} House`:''}
@@ -88,7 +88,7 @@ function orgName(W,g,t){const k=eraK(W,t),c=ERAC[k],s=g.sur,n=g.nm,h=orgHeadAt(W
     case'mill':return{v:`${s}'s mill`,t:`${s}'s Mill`,s:`${s} Works`,c:`${s} Industries`,m:s.toUpperCase(),y:s.toUpperCase()+'//ONE',k:'the Works'}[c]||'the mill';
     case'inn':return{v:`the ${n}`,t:`the ${n}`,s:`the ${n} Hotel`,c:`the ${n}`,m:`${n.split(' ').pop()} House`,y:`the ${n.split(' ').pop().toUpperCase()}`,k:`the ${n.split(' ').pop()}`}[c]||`the ${n}`;
     case'bakery':return{v:`${s}'s oven`,t:`${s}, Baker`,s:`${s}'s Bakery`,c:`${s}'s Bakery`,m:`${s} & Daughter`,y:`${s.toUpperCase()} VAT 1611`,k:'the oven'}[c]||`${s}'s oven`;
-    case'church':return c==='v'&&t<1612?'the chapel':c==='y'?`Antenna of ${n}`:c==='k'?'the church':n;
+    case'church':return c==='v'&&can(W,t)<1612?'the chapel':c==='y'?`Antenna of ${n}`:c==='k'?'the church':n;
     case'forge':return{v:`${s}'s forge`,t:`${s}'s Foundry`,s:`${s} Bell & Iron Foundry`,c:`${s} Garage`,m:`${s} Repair`,y:`${s} Chop Shop`,k:'the forge'}[c]||'the forge';
     case'press':{const T=W.town;return{v:'the register',t:`the ${T} Intelligencer`,s:`the ${T} Courier`,c:`the ${T} Courier`,m:'the Courier (online)',y:'the undernet Courier',k:'the wall'}[c]||'the paper'}
     case'healer':return{v:`${s}'s door`,t:`${hs}, Apothecary`,s:'the Charity Hospital',c:`${W.town} General`,m:`${W.org.mill?W.org.mill.sur:s}Care`,y:'Clinic 9',k:'the medic\'s'}[c]||'the clinic';

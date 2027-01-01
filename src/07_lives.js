@@ -9,6 +9,7 @@ const G_=(W,t,...ps)=>{for(const p of ps)if(p)guard(W,p,t+.2)};
 const okT=(t,...ps)=>ps.every(p=>p&&here(p)&&p.b<t-1&&p.d0>t);
 const grown=(p,t,a=17)=>p&&t-p.b>=a;
 const E_=(W,t)=>eraC(W,t);
+const lt_=c=>'vtscmyk'.includes(c)?c:BASEC[c]||'v';
 /* Sam, Matt and their families (16_cameo.js) only ever get the gentle stories */
 const CAMOK=new Set(['quarrel','kind','saved','taught','bet','haunted','dig','sawdeer','ill','contest','obsess','nod','buriedbox','dream','signal','wish','orphanedtool','art']);
 const pickNear=(W,p,t,f=()=>true)=>{const g=q=>q!==p&&!(W.dark&&q.cam)&&grown(q,t)&&okT(t,q)&&f(q);const A=near(W,p,12).filter(g);return A.length?W.R.k(A):cast(W,g,24)};
@@ -40,10 +41,10 @@ story('kind',{v:9,t:8,s:9,c:9,m:7,y:6,k:12},(W,p,t,r,e_)=>{
 });
 story('theft',{v:4,t:5,s:5,c:4,m:3,y:5,k:6},(W,p,t,r,e_)=>{
   if(p.tr[HON]>58&&r()<.8)return;const q=pickNear(W,p,t,x=>x.cl>p.cl||x.obj.length>0);if(!q||q.hh===p.hh||!okT(t,p,q))return;
-  const ob=q.obj.length&&r()<.7?W.O[r.k(q.obj)]:null;const what=ob?'':r.k({v:['a ham','a purse','a hen','seed barley'],t:['a silver spoon','a purse','a bolt of cloth','a goose'],s:['the rent money','a watch','a brooch','a bicycle'],c:['the cash box','a coat','a radio','a wedding ring'],m:['a bicycle','a package','a phone','a password'],y:['a face','six hours of battery','a memory','a kidney deposit'],k:['a tin of peaches','a blanket','the good knife']}[e_]);
+  const ob=q.obj.length&&r()<.7?W.O[r.k(q.obj)]:null;const what=ob?'':G1(W,'loot',t);
   const e=ev(W,'stole',t,{a:p,b:q},{o:ob,x:{what},w:4,s:1,kn:[p]});learn(p,e);if(ob)give(W,ob,p,'stolen',t,{e});
   const c=pickNear(W,q,t,x=>x!==p&&x.hh!==q.hh&&(x.arr||x.cl<=1));
-  if(c&&r()<.62){const e2=ev(W,'blamed',t+.02+r()*.1,{a:q,b:c,k:p},{o:ob,x:{what},w:4,c:e});bond(W,q,c,'enemy',5,t,e2);if(r()<.4&&!c.keep)at(W,t+.3+r(),(W,t2)=>{if(okT(t2,c))depart(W,c,t2,'the accusation',{c:e2,w:3})});else if(c.org)setJob(W,c,r.k(JOBS[ERAK[eraIx(W,t)]]||JOBS.village)[0],t+.1,null)}
+  if(c&&r()<.62){const e2=ev(W,'blamed',t+.02+r()*.1,{a:q,b:c,k:p},{o:ob,x:{what},w:4,c:e});bond(W,q,c,'enemy',5,t,e2);if(r()<.4&&!c.keep)at(W,t+.3+r(),(W,t2)=>{if(okT(t2,c))depart(W,c,t2,'the accusation',{c:e2,w:3})});else if(c.org)setJob(W,c,r.k(JOBS[eraK(W,t)]||JOBS.village)[0],t+.1,null)}
   const q2=r();if(q2<.22)at(W,t+1+r()*25,(W,t2)=>{if(okT(t2,p,q))ev(W,'gaveback',t2,{a:p,b:q},{o:ob,x:{what,yrs:Math.floor(t2-t)},w:3,s:1,kn:[p],c:e});if(ob&&okT(t2,q)&&ob.at&&ob.at.p===p.id)give(W,ob,q,'returned at night',t2)});
   else if(q2<.42&&ob)at(W,t+.5+r()*3,(W,t2)=>{const u=homeU(W,p);if(okT(t2,p)&&u&&ob.at&&ob.at.p===p.id){const e3=ev(W,'hidit',t2,{a:p},{o:ob,w:3,s:1,kn:[p],c:e});ob.src=e3.id;hide(W,ob,W.B[u.b].lot,t2,'wall',p,{e:e3})}});
   else if(q2<.6&&ob&&e_!=='v'&&e_!=='k')at(W,t+.2+r(),(W,t2)=>{if(!okT(t2,p)||!ob.at||ob.at.p!==p.id)return;const n=cast(W,x=>grown(x,t2)&&x!==p&&x!==q&&x.cl>=1&&okT(t2,x),30);if(n){const e3=ev(W,'fenced',t2,{a:p,b:n},{o:ob,w:2.5,c:e});give(W,ob,n,'bought, no questions asked',t2,{e:e3})}});
@@ -58,7 +59,7 @@ story('affair',{v:2.6,t:3.6,s:3.6,c:4,m:3,y:2.6,k:1.5},(W,p,t,r,e_)=>{
     const e2=ev(W,'caught',t2,{a:s,b:p,c:q},{x:{how:r.i(6)},w:5,c:e});e.pub=t2;learn(s,e);end();
     const u=W.N.find(n=>n&&n.end===Infinity&&((n.a===p.id&&n.b===s.id)||(n.b===p.id&&n.a===s.id)));const z2=r();
     if(z2<.34)ev(W,'forgave',t2+.3+r()*2,{a:s,b:p},{w:3,c:e2});
-    else if(z2<.62&&u){const e3=ev(W,t2>1912?'divorced':'livedapart',t2+.2+r()*.6,{a:s,b:p},{x:{why:'somebody else',yrs:Math.floor(t2-u.t)},w:4,c:e2});part(W,u,t2+.8,'apart',e3)}
+    else if(z2<.62&&u){const e3=ev(W,can(W,t2)>1912?'divorced':'livedapart',t2+.2+r()*.6,{a:s,b:p},{x:{why:'somebody else',yrs:Math.floor(t2-u.t)},w:4,c:e2});part(W,u,t2+.8,'apart',e3)}
     else if(z2<.8&&!p.keep&&!q.keep&&u){const e3=ev(W,'ranoff',t2+.05,{a:p,b:q,c:s},{w:5,c:e2});depart(W,p,t2+.05,'love',{c:e3});if(here(q))depart(W,q,t2+.05,'love',{c:e3});const L=[];}
     else{const e3=ev(W,'fight',t2+.01,{a:s,b:q},{x:{over:p.id},w:4,c:e2});bond(W,s,q,'enemy',9,t2,e3);W.grudge=W.grudge||[];W.grudge.push({a:s.id,b:q.id,e:e3.id})}});
 });
@@ -83,7 +84,7 @@ const orgCurOr=(W,k)=>W.org[k]?orgCur(W,W.org[k]):null;
 story('ranaway',{v:2,t:2.6,s:3.2,c:3.4,m:2,y:2,k:1},(W,p0,t,r,e_)=>{
   const p=cast(W,x=>t-x.b>14.5&&t-x.b<20&&!x.keep&&single(W,x)&&okT(t,x)&&(x.ma||x.pa)&&(here(W.P[x.ma])||here(W.P[x.pa])),40,x=>x.tr[CUR]/60+x.tr[TEMP]/80);if(!p)return;
   const ma=here(W.P[p.ma])?W.P[p.ma]:null,pa=here(W.P[p.pa])?W.P[p.pa]:null;const e=ev(W,'ranaway',t,{a:p,b:ma||pa,c:ma&&pa?pa:null},{x:{note:r.i(8)},w:5});depart(W,p,t+.001,'running away',{c:e,w:1});p.away={t,e:e.id};
-  const z=r();if(z<.33)at(W,t+2+r()*16,(W,t2)=>comeHome(W,p,t2,e));else if(z<.62&&W.y>1700)at(W,t+1+r()*12,(W,t2)=>{const q=[ma,pa].find(x=>x&&okT(t2,x));if(q)ev(W,'postcard',t2,{a:p,b:q},{x:{line:r.i(8),yrs:Math.round(t2-t)},w:3,c:e})});
+  const z=r();if(z<.33)at(W,t+2+r()*16,(W,t2)=>comeHome(W,p,t2,e));else if(z<.62&&can(W,W.y)>1700)at(W,t+1+r()*12,(W,t2)=>{const q=[ma,pa].find(x=>x&&okT(t2,x));if(q)ev(W,'postcard',t2,{a:p,b:q},{x:{line:r.i(8),yrs:Math.round(t2-t)},w:3,c:e})});
 });
 function comeHome(W,p,t,e0){if(p.d<Infinity||here(p))return;const r=W.R;p.back=t;p.left=0;p.d0=Math.max(p.d0,t+4+r()*20);enter(W,p,t);const par=[W.P[p.ma],W.P[p.pa]].find(x=>x&&here(x));if(par&&par.hh)joinHH(W,p,par.hh,t);else household(W,[p],t);
   const sib=folkOf(W,p,t,10)[0];ev(W,'camehome',t,{a:p,b:par||sib||null},{x:{yrs:Math.floor(t-(p.away?p.away.t:t-5)),late:par?0:1},w:5,c:e0});takeJob(W,p,t+.1)}
@@ -96,7 +97,7 @@ story('shop',{t:2.6,s:3.4,c:3.6,m:3,y:2.4,k:1.6},(W,p,t,r,e_)=>{
   at(W,t+2+r()*30,(W,t2)=>{if(g.end===Infinity){const h=orgCur(W,g);g.end=t2;if(h&&here(h)){ev(W,'closed',t2,{a:h},{g,w:2,x:{nm,yrs:Math.floor(t2-t)},c:e});h.runs=(h.runs||[]).filter(i=>i!==g.id);takeJob(W,h,t2+.1)}}});
 });
 function shopName(W,p,what,r,e_){const w=what.replace(/^an? /,'');const A={t:[`${p.l}'s`,`the Sign of the ${r.k(['Goose','Compass','Three Candles','Blue Hat','Fox'])}`],s:[`${p.l}'s ${cap(w)}`,`${p.l} & Co.`,`The Elite ${cap(w)}`],c:[`${p.f}'s`,`${r.k(['Lucky','Crossing','Sunny','Majestic','Corner','Ace'])} ${cap(w)}`,`${p.l}'s ${cap(w)}`],
-  m:[r.k(['Moss & Co','Good Bones','Second Life','Soft Launch','Big Feelings','Small Hours','Dirt','Okay Bakery Next Door']),`${p.f} & Friends`],y:[`${p.f}'s No. ${r.n(2,40)}`,r.k(['LOW HUM','Last Exit','Warm Light','NO ADS','Slow Copy'])],k:[`${p.f}'s ${w}`]}[e_]||[`${p.l}'s`];return r.k(A)}
+  m:[r.k(['Moss & Co','Good Bones','Second Life','Soft Launch','Big Feelings','Small Hours','Dirt','Okay Bakery Next Door']),`${p.f} & Friends`],y:[`${p.f}'s No. ${r.n(2,40)}`,r.k(['LOW HUM','Last Exit','Warm Light','NO ADS','Slow Copy'])],k:[`${p.f}'s ${w}`]}[lt_(e_)]||[`${p.l}'s`];return r.k(A)}
 const ARTS={v:['a carving','a song'],t:['a fiddle tune','a sampler','a ballad','a portrait'],s:['a novel','a waltz','a painting','a photograph'],c:['a song','a novel','a mural','a play','a zine','a short film'],m:['a mural','a game','a podcast','a song','a comic'],y:['a dream','a banned song','a ghost portrait','a wall piece'],k:['a song','a wall painting','a story']};
 story('art',{v:1.8,t:2.6,s:3.2,c:4,m:3,y:3,k:3},(W,p,t,r,e_)=>{
   if(p.tr[WIT]+p.tr[CUR]<95&&r()<.7)return;const what=r.k(ARTS[e_]),q=friendOf(W,p,t)||pickNear(W,p,t);if(!q||!okT(t,p,q))return;
@@ -140,7 +141,7 @@ story('jilted',{v:.8,t:1.2,s:1.4,c:1.2,m:.8,y:.5},(W,p,t,r)=>{if(!single(W,p)||t
 story('nod',{t:1.6,s:3,c:4,m:3.6,y:3,k:.6},(W,p,t,r)=>{const q=pickNear(W,p,t,x=>x.hh!==p.hh&&!relTo(p,x));if(!q||!okT(t,p,q)||p.nod||q.nod)return;p.nod=q.id;q.nod=p.id;const e=ev(W,'nod',t,{a:p,b:q},{x:{na:r.i(12),nb:r.i(12)},w:2.5});bond(W,p,q,'nod',4,t,e);at(W,Math.min(p.d0,q.d0)+.1,(W,t2)=>{const s=here(p)&&p.d===Infinity?p:here(q)&&q.d===Infinity?q:null,g=s===p?q:p;if(s&&!here(g)&&t2-t>2)ev(W,'nodgone',t2,{a:s,b:g},{x:{yrs:Math.floor(t2-t),na:s===p?e.x.na:e.x.nb,nb:s===p?e.x.nb:e.x.na},w:3.5,c:e})})});
 story('mail',{t:1.2,s:2.4,c:3,m:3,y:2},(W,p,t,r)=>{const q=pickNear(W,p,t,x=>x.hh!==p.hh);if(!q||!okT(t,p,q))return;const sec=(q.sec||[]).map(i=>W.E[i]).filter(e=>e.s&&!e.pub&&!e.kn.includes(p.id));const x=sec.length&&r()<.6?r.k(sec):null;const e=ev(W,'mail',t,{a:p,b:q},{x:{got:x?x.id:0,what:r.i(7)},w:x?4:2,s:1,kn:[p]});if(x)learn(p,x)});
 story('buriedbox',{v:.8,t:1.4,s:2,c:2.4,m:1,k:1.2},(W,p0,t,r)=>{const p=cast(W,x=>t-x.b>6.5&&t-x.b<12&&okT(t,x),40);if(!p)return;const q=cast(W,x=>t-x.b>6&&t-x.b<13&&x!==p&&okT(t,x)&&x.hh!==p.hh,60,x=>homeB(W,x)===homeB(W,p)?1:0);if(!q)return;const b=homeB(W,p);if(!b)return;
-  const e=ev(W,'buriedbox',t,{a:p,b:q},{x:{oath:r.i(6)},w:2.5});bond(W,p,q,'best',6,t,e);const ob=thing(W,'box',r.k(['tin box','jam jar','cigar box','lunch pail'].slice(t<1860?1:0)),t,p,{});ob.src=e.id;ob.x.oath=e.x.oath;ob.hold=0;hide(W,ob,b.lot,t,'buried',p,{e});
+  const e=ev(W,'buriedbox',t,{a:p,b:q},{x:{oath:r.i(6)},w:2.5});bond(W,p,q,'best',6,t,e);const ob=thing(W,'box',r.k(['tin box','jam jar','cigar box','lunch pail'].slice(can(W,t)<1860?1:0)),t,p,{});ob.src=e.id;ob.x.oath=e.x.oath;ob.hold=0;hide(W,ob,b.lot,t,'buried',p,{e});
   ob.onFind=(W,f,t2,e2)=>{const m=W.N.some(n=>n&&((n.a===p.id&&n.b===q.id)||(n.b===p.id&&n.a===q.id)));e2.x.wed=m?1:0;e2.x.box=1}});
 story('dream',{v:2,t:1.6,s:2,c:2,m:1.6,y:3,k:3},(W,p,t,r)=>{const b=homeB(W,p);if(!b)return;const L=W.lots[b.lot].ev||[];const c=L.filter(i=>{const e=W.E[i];return t-e.t>30&&e.w>=4&&(e.r.a||e.r.b)});if(!c.length)return;const e0=W.E[r.k(c)];ev(W,'dream',t,{a:p,g:W.P[e0.r.a||e0.r.b]},{x:{of:e0.id,yrs:Math.floor(t-e0.t)},w:3,c:e0})});
 story('informed',{v:.9,t:.8,s:.7,c:1,m:.9,y:2.4,k:.6},(W,p,t,r)=>{const q=pickNear(W,p,t);if(!q||!okT(t,p,q)||q.keep)return;const e=ev(W,'informed',t,{a:p,b:q},{x:{of:r.i(6)},w:4,s:1,kn:[p]});learn(p,e);const z=r();if(z<.4)depart(W,q,t+.1,'the authorities',{c:e,w:3});else{ev(W,'questioned',t+.05,{a:q},{x:{of:e.x.of},w:2.5,c:e});if(q.org&&!(q.runs&&q.runs.length))takeJob(W,q,t+.3)}});
@@ -160,7 +161,7 @@ const kill0=kill;kill=function(W,p,t,cause,o){if(here(p)&&p.sec&&p.sec.length)de
   if(e&&W.R()<.25){const s=p.ch.map(i=>W.P[i]).filter(q=>here(q)&&t-q.b>13);if(s.length>1&&p.obj&&e.w<9&&W.R()<.4){const c=W.R.ks(s,2);const e2=ev(W,'willquarrel',t+.1,{a:c[0],b:c[1],c:p},{x:{over:W.R.i(6)},w:2.5,c:e});bond(W,c[0],c[1],'enemy',5,t,e2);if(W.R()<.4)at(W,t+5+W.R()*20,(W,t2)=>{if(okT(t2,c[0],c[1])){const e3=ev(W,'madeup',t2,{a:c[0],b:c[1]},{x:{topic:'will',why:W.R.k(['illness','funeral','tired']),yrs:Math.floor(t2-t)},w:3,c:e2});bond(W,c[0],c[1],'friend',5,t2,e3)}})}}
   return e};
 /* ---------- echoes: something two families did once, happening again without anyone knowing ---------- */
-function echoes(W){const r=W.R,D=W.debts||[],y=W.y;if(!D.length)return;const n=y<1912?.16:.3;if(r()>n)return;
+function echoes(W){const r=W.R,D=W.debts||[],y=W.y;if(!D.length)return;const n=can(W,y)<1912?.16:.3;if(r()>n)return;
   for(let k=0;k<26;k++){const d=D[r.i(D.length)],e0=W.E[d.e];if(y-e0.t<32||d.used)continue;const A=descIn(W,W.P[d.a],q=>y-q.b>3&&q.d0>y+1),B=descIn(W,W.P[d.b],q=>y-q.b>16&&y-q.b<66&&q.d0>y+1);if(!A||!B||A===B||A.hh===B.hh||related(W,A,B))continue;d.used=1;const t=y+.1+r()*.8;
     if(d.k==='saved'){const e=ev(W,'saved',t,{a:B,b:A},{x:{hz:r.k(HAZ[eraC(W,t)]||HAZ.v),echo:e0.id,yrs:Math.floor(t-e0.t)},w:6,c:e0});guard(W,A,t+15);bond(W,B,A,'saved',9,t,e);A.star+=2;B.star+=2;(W.echo=W.echo||[]).push(e.id)}
     else{const e=ev(W,'kind',t,{a:B,b:A},{x:{act:e0.x.act==='read'&&A.lit?'food':e0.x.act,echo:e0.id,yrs:Math.floor(t-e0.t)},w:4,c:e0});bond(W,B,A,'friend',5,t,e);(W.echo=W.echo||[]).push(e.id)}return}}

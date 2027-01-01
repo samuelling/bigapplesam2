@@ -33,10 +33,12 @@ function cameo(W){
   const one=(nm,key,g,t,age,l,job)=>{const p=person(W,{f:nm,l,g,b:t-age,tr:{sam:[74,16,14,88,82,36,42,66],emma:[82,22,44,86,80,30,20,74],emmy:[62,40,48,76,84,24,38,66],maya:[80,24,40,86,86,34,28,58],everett:[70,46,62,80,92,18,8,94],matt:[70,26,40,84,92,18,30,90],jenn:[80,24,38,86,70,26,20,76]}[key],look:{...CLOOK[key]},cl:2,folk:FOLK[0]});
     p.cam=key;p.keep=2;p.nowed=1;p.or=0;p.lit=1;p.star=1;p.arr=t;p.dc='old age';enter(W,p,t);p.job='';if(job)setJob(W,p,job,t,null);p.want={k:'quiet',t};W.cams.push(p);return p};
   const home=(h,t,near0)=>{/* the nearest empty rooms to the tree */W.homeless=W.homeless.filter(x=>x!==h);let b=0,bs=1e9;for(const u of W.vac){const q=W.B[W.U[u].b];if(q.y1<Infinity||LAND.has(q.k))continue;const d=Math.abs(q.n+q.cw/2-near0)+(q.row?3:0)+Math.abs(W.U[u].w*W.U[u].h-(h.ms.length>3?2:1))*1.5+W.U[u].f*.02;if(d<bs){bs=d;b=u}}
-    if((!b||bs>9)&&W.y<1745){const q=build(W,W.y<1640?'hut':'cottage',t,{empty:1,cx:-near0,spread:3,jit:1});if(q)b=q.us[0]}
+    if((!b||bs>9)&&can(W,W.y)<1745){const q=build(W,can(W,W.y)<1640?'hut':'cottage',t,{empty:1,cx:-near0,spread:3,jit:1});if(q)b=q.us[0]}
     if(b)moveHH(W,h,b,t);else{h.t=t;W.homeless.push(h)}};
   const sc=(t,k,ro,o={})=>{const e=sev(W,f,'cam',t,ro,{sw:.5,w:o.w||3,c:o.c,lot:o.lot,x:{k}});return e};
-  CAMEO.forEach((C,i)=>{const[a0,d0,sl,sj,ml,mj,ej,jj]=C,A=i?a0+r.r(-2,2):a0,D=i===9?W.EB[8]+40:d0+r.r(-3,3),X={};
+  /* which of his lives fit into this cycle's years: the first, the homepage one and the last always do */
+  const plan=[];CAMEO.forEach((C,i)=>{const A=i?yr(W,C[0]+r.r(-2,2)):C[0],must=i===0||i===6||i===9;let D=i===9?W.EB[8]+60:Math.max(yr(W,C[1]+r.r(-3,3)),A+54+r()*8);let p=plan[plan.length-1],a=A;if(p&&A<p.D+3){if(!must)return;if(p.D+4<yr(W,i===6?1996:2230))a=p.D+4;else{if(p.i)plan.pop();else p.D=A-3}}plan.push({i,C,A:a,D:Math.max(D,a+54)})});
+  plan.forEach(({i,C,A,D})=>{const[a0,d0,sl,sj,ml,mj,ej,jj]=C,X={};
     put(A,t=>{const p=X.sam=one('Sam','sam','m',t,46,sl,sj);p.sam=i+1;p.d0=3000;p.or=0;if(i===0)p.b=t-46;W.sams.push(p);X.h1=household(W,[p],t);home(X.h1,t+.01,-3);sev(W,s,'cam',t,{a:p},{w:i?4:6,c:0,lot:lotAt(W,0,-1).i,x:{k:'sam'}})});
     const tE=A+(i===0?7.4:5+r()*3);
     put(tE,t=>{const p=X.emma=one('Emma','emma','f',t,r.r(27,33),'',ej);p.d0=Math.min(D-4-r()*3,p.b+96);sc(t,'emma',{a:X.sam,b:p},{w:6,lot:lotAt(W,0,-1).i});joinHH(W,p,X.h1,t);p.are=ev(W,'arrived',t-.001,{a:p},{w:.5,x:{from:'up the river',why:'no reason she could think of',folk:'hill'}}).id;
@@ -53,7 +55,7 @@ function cameo(W){
   })}
 /* the day one of them dies gets its own line */
 const kill1=kill;kill=function(W,p,t,cause,o={}){if(!p.cam)return kill1(W,p,t,cause,o);if(!here(p))return null;const e=kill1(W,p,t,'old age',{...o,w:5,c:0,s:0});if(e){e.ty='cam';e.x={k:'died_'+p.cam,cause:'old age'};const f=W.sg.again;if(f){f.ev.push(e.id);e.sg=f.id}}return e};
-const newWorld1=newWorld;newWorld=function(seed,cyc,prev){const W=newWorld1(seed,cyc,prev);const S=W.sagas;W.sagas=W=>{S(W);cameo(W)};return W};
+const newWorld1=newWorld;newWorld=function(seed,cyc,prev,opt){const W=newWorld1(seed,cyc,prev,opt);const S=W.sagas;W.sagas=W=>{S(W);cameo(W)};return W};
 DK.cam='k';
 
 BANK(String.raw`

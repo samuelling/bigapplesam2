@@ -11,8 +11,8 @@ const LOTN=40,LOTW=20,CELL=16,FLH=8;     // 40 lots each side of the middle; a r
 /* fixed places along the river: the green and its tree, the church and its yard, the inn, the mill by the creek */
 const SPOT={green:[-2,0],yard:[-11,-9],church:[-8,-6],hall:[-5,-4],inn:[2,3],hold:[5,5],mill:[8,9],creek:[10,12]};
 
-let newWorld=function(seed,cyc,prev){
-  const W={seed,cyc,prev:prev||null,EB:eraBounds(seed),P:[null],E:[null],O:[null],G:[null],B:[null],U:[null],N:[null],D:[null],H:[null],
+let newWorld=function(seed,cyc,prev,opt){
+  const W={seed,cyc,prev:prev||null,...makePath(seed,opt),P:[null],E:[null],O:[null],G:[null],B:[null],U:[null],N:[null],D:[null],H:[null],
     lots:[],live:[],EY:new Map(),yr:new Map(),sched:new Map(),vac:[],homeless:[],house:{},org:{},saga:[],meme:{},un:[],R:mk(hx(seed,101)),y:1584,byB:new Map(),flags:{},bld:[]};
   for(const row of[0,1])for(let i=-LOTN;i<LOTN;i++)W.lots.push({i:W.lots.length,row,n:i,x:i*LOTW,b:0,st:[],hid:[],rsv:''});
   for(const k in SPOT)for(let n=SPOT[k][0];n<=SPOT[k][1];n++)lotAt(W,0,n).rsv=k;
@@ -59,11 +59,11 @@ function newLook(r,a,b,folk,sib){
   const f=folk||FOLK[0];return{sk:r.n(f[7][0],f[7][1]),hr:f[7][0]>2?0:r.n(f[8][0],f[8][1]),ey:f[7][0]>2?0:r.i(4),bd:r.i(3),mg:0,mk:0,s:r.i(1e6)}}
 /* how long someone born now would live if nothing happened to them */
 function lifespan(W,r,b,cl){const k=eraK(W,Math.max(b,1584));
-  const [kid,lo,hi]={village:[.15,30,76],town:[.14,32,80],smallcity:[.1,36,84],city:[.022,50,94],mega:[.004,58,99],cyber:[.02,46,92],collapse:[.15,24,68],after:[.2,20,60],forest:[.15,30,76]}[k];
+  const [kid,lo,hi]={village:[.15,30,76],town:[.14,32,80],smallcity:[.1,36,84],city:[.022,50,94],mega:[.004,58,99],cyber:[.02,46,92],collapse:[.15,24,68],after:[.2,20,60],forest:[.15,30,76]}[kb(k)];
   if(r()<kid*(cl>2?.6:1.1))return r()*r()*9+.02;
   let L=lo+(hi-lo)*(.18+.82*r.b()*1.28);if(r()<.05)L=17+r()*24;if(k==='cyber'&&cl>=3)L+=16;return Math.min(L,hi+14)}
 function baby(W,ma,pa,t,o={}){
-  const r=W.R,y=Math.floor(t),g=r()<.5?'f':'m',real=o.ra||pa,fk=(pa&&pa.folk)||(ma&&ma.folk);
+  const r=W.R,y=Math.floor(can(W,t)),g=r()<.5?'f':'m',real=o.ra||pa,fk=(pa&&pa.folk)||(ma&&ma.folk);
   const sibs=new Set(ma?ma.ch.map(i=>W.P[i].f):[]);
   let f=o.f;if(!f){f=firstName(r,g,y,r()<.5?(ma&&ma.folk):(pa&&pa.folk),sibs);
     /* children named for grandparents and for people the town remembers */
@@ -76,9 +76,9 @@ function baby(W,ma,pa,t,o={}){
   p.d0=t+lifespan(W,r,t,p.cl);p.lit=litAt(W,p,r);enter(W,p,t);
   const hh=(ma&&here(ma)&&ma.hh)||(pa&&here(pa)&&pa.hh);if(hh)joinHH(W,p,hh,t);
   return p}
-function litAt(W,p,r){const y=p.b+10,q=y<1690?[.06,.16,.45,.9,1][p.cl]:y<1828?[.28,.45,.75,.98,1][p.cl]:y<1912?.88:y<2168?.99:.5;return r()<q*(p.g==='f'&&y<1800?.72:1)?1:0}
+function litAt(W,p,r){const y=can(W,p.b+10),q=y<1690?[.06,.16,.45,.9,1][p.cl]:y<1828?[.28,.45,.75,.98,1][p.cl]:y<1912?.88:y<2168?.99:.5;return r()<q*(p.g==='f'&&y<1800?.72:1)?1:0}
 function arrival(W,t,o={}){                    // someone from outside
-  const r=W.R,y=Math.floor(t),fk=o.folk||folkFor(r,y),g=o.g||(r()<.5?'f':'m'),a=o.age||r.r(18,34);
+  const r=W.R,y=Math.floor(can(W,t)),fk=o.folk||folkFor(r,y),g=o.g||(r()<.5?'f':'m'),a=o.age||r.r(18,34);
   const p=person(W,{f:o.f||firstName(r,g,Math.floor(y-a),fk),l:o.l!==undefined?o.l:r.k(fk[6]),g,b:t-a,tr:newTraits(r),look:newLook(r,null,null,fk),cl:o.cl!==undefined?o.cl:r.w([[0,3],[1,5],[2,3],[3,.8],[4,.1]]),folk:fk,hs:o.hs||''});
   p.d0=Math.max(t+4+r()*14,p.b+lifespan(W,r,p.b,2));while(p.d0<t+3)p.d0+=9;
   p.lit=litAt(W,p,r);p.arr=t;enter(W,p,t);if(a>=15)takeJob(W,p,t);return p}
@@ -178,7 +178,7 @@ function orgPass(W,g,t){if(!g||g.end<Infinity)return;const cur=g.heads[g.heads.l
   else{g.end=t+.1;ev(W,'closed',t+.1,{a:old},{g,w:2})}}
 function setJob(W,p,j,t,g){const c=p.jobs[p.jobs.length-1];if(c&&c[2]===Infinity)c[2]=t;if(p.org&&(!g||g.id!==p.org)){const og=W.G[p.org];if(og){const i=og.st.indexOf(p.id);if(i>=0)og.st.splice(i,1)}}
   p.job=j;p.org=g?g.id:0;if(g&&!g.st.includes(p.id))g.st.push(p.id);if(j)p.jobs.push([j,t,Infinity,p.org])}
-function takeJob(W,p,t){const r=W.R,k=eraK(W,t),A=JOBS[k==='after'?'collapse':k==='forest'?'village':k];
+function takeJob(W,p,t){const r=W.R,k=eraK(W,t),A=JOBS[k==='after'?'collapse':k==='forest'?'village':k]||JOBS[kb(k)];
   if(k==='village'&&r()<.45){const q=W.P[p.g==='f'?p.ma:p.pa]||null;if(q&&q.job&&A.some(x=>x[0]===q.job)){const x=A.find(x=>x[0]===q.job);const g=x[3]&&W.org[x[3]]?W.org[x[3]]:null;return setJob(W,p,q.job,t,g)}}
   const j=r.w(A.map(x=>[x,x[2]*[1,.55,.2,.06,.02][Math.abs(x[1]-p.cl)]*(p.tr[AMB]>66&&x[1]>p.cl?2:1)]));
   let g=null;if(j[3]){g=W.org[j[3]]||null;if(g&&g.end<Infinity)g=null}
