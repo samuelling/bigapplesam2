@@ -39,6 +39,30 @@ Windows 3.1 chrome, pixel rooms 16x12, CW 24, CH 20), with everything in it chan
 - All files share one scope, so names must be unique, and must not hide the browser's (an engine function called
   `history` once broke the address bar). CSS class names are shared too: scope anything short.
 - Never draw the canvas into itself in a loop; `mirror()` in `44_land.js` copies it once.
+- Anything put into a `style="..."` must not have a double quote in it, or the rest of the style is lost without a word.
+  Font names take single quotes. (Until Jan 1, 2027 no journal showed its handwriting because of this.) `test/pages.js`
+  looks for it.
+
+## The old graphics cards
+
+`LOW` is the card when it is CGA, EGA or VGA, and null for SVGA, which must stay exactly as it is without all this.
+`few()` means sixteen colors or fewer.
+
+- **The picture** (`40_a_card.js`). It is drawn small (about 64,000 dots, whatever shape the screen is), then every dot
+  is swapped for one of the card's colors or a pattern of two (`dipData`), and the browser blows it up. `DPR` is then less
+  than 1, so a size given in `n*DPR` can come to less than a dot; `fillRect` on the small canvas rounds to whole dots and
+  never draws less than one.
+- The scene zooms in steps (`STEPS`) and moves by whole dots, so that windows stay the same size. `cam` is what is on the
+  screen; `SUB` holds what was rounded off and gives it back before the next move.
+- CGA's colors are chosen by kind, warm, cool or neither (`solve4`), EGA's by eye (`solve`), VGA's 256 from what is in the
+  picture (`vgaPick`). Small things, rooms, people and leaves get plain colors (`inkOf`, `fewWall`, `fewLook`, `fewLeaf`),
+  because a pattern needs room. `CGAERA` says which set CGA uses in which age.
+- **The windows** (`40_b_skin.js`). `page/style.css` is read and written out again for the card, so a new rule there needs
+  nothing here: every ink, paper and line is translated. `skinHand` is for what a rule can't work out. Colors inside a
+  page's own HTML go through `skinPage`, and pictures through `dipCanvas`.
+- **The lettering** (`tools/fonts.py`, `page/fonts.css`): unscii, spaced by width. A character that isn't in `KEEP` shows
+  in some other font, so add it there.
+- `?card=cga` (or ega, vga, svga) in the address picks one for a look.
 
 ## Tests (Node, no browser)
 
@@ -55,7 +79,9 @@ Windows 3.1 chrome, pixel rooms 16x12, CW 24, CH 20), with everything in it chan
 | `test/cycle.js seed future n` | the forest comes back, and what is found in it |
 | `test/paths.js`, `test/pop.js`, `test/threads.js` | futures run, population curve, threads |
 
-`NODE_PATH=... node test/address.js` needs Playwright: links, reloads, and links out of a second valley.
+These two need Playwright (`NODE_PATH=...`): `test/address.js` for links, reloads, and links out of a second valley, and
+`test/cards.js` for the old graphics cards: how many colors are really on the screen, in every age and on every kind of
+page, and whether zooming, dragging, clicking and the G key still do what they should.
 
 ## The address
 

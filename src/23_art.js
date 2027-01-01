@@ -9,7 +9,7 @@ const pen=(ctx)=>({r(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.
   oval(cx,cy,rx,ry,c){ctx.fillStyle=c;for(let y=Math.floor(cy-ry);y<=cy+ry;y++){const q=(y-cy)/ry;if(q*q>1)continue;const w=Math.sqrt(1-q*q)*rx;const a=Math.round(cx-w),b=Math.round(cx+w);ctx.fillRect(a,y,Math.max(1,b-a),1)}},
   line(x0,y0,x1,y1,c){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);ctx.fillStyle=c;for(let i=0;i<=n;i++)ctx.fillRect(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),1,1)}});
 /* the things about a face that don't change */
-function faceOf(p,t){const L=lookNow(p,t),c=eraC(G||{EB:[0],EK:['city']},t),a=t-p.b,q=k=>h1(p.look.s,k,71),m=p.g==='m',kid=a<13;
+function faceOf(p,t){const L=lookNow(p,t,1),c=eraC(G||{EB:[0],EK:['city']},t),a=t-p.b,q=k=>h1(p.look.s,k,71),m=p.g==='m',kid=a<13;
   const bp={v:.55,t:.04,s:.5,c:.14,m:.34,y:.12,k:.6,g:.34,h:.5,w:.5,z:.1,e:.34,x:.1,f:.5}[c]||.1,sp={s:.34,c:.14,t:.02}[c]||.06;
   const style=kid?(L.longHair?['long','pony','bangs','curly'][Math.floor(q(1)*4)]:['short','spiky','bangs','short'][Math.floor(q(1)*4)]):L.longHair?('vts'.includes(c)?['bun','bun','long','curly'][Math.floor(q(1)*4)]:['long','long','pony','bun','curly','bangs'][Math.floor(q(1)*6)]):m&&a>44&&q(2)<.38?'bald':t>0&&c==='t'&&m&&p.cl>=2?'wig':['short','side','short','curly','buzz','side'][Math.floor(q(3)*6)];
   return{...L,style,hat:L.hat,glasses:(c!=='v'&&c!=='f')&&q(4)<(a>55?.42:.15),beard:m&&a>21&&q(5)<bp&&!p.cam,stache:m&&a>22&&q(6)<sp,ear:p.g==='f'&&!kid&&q(7)<.4,freck:q(8)<.14,eye:['#1e1a1a','#2a4a8a','#3a6a3a','#5a3a1a','#1e1a1a'][Math.floor(q(9)*5)],old:a>62,age:a,era:c,g:p.g,scar:p.scar}}
@@ -49,9 +49,11 @@ const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 const STYLE={v:'wood',t:'sil',s:'sepia',1:'bw',2:'faded',3:'cga',4:'gif',5:'dig',m:'soft',y:'holo',k:'coal',g:'print',h:'print',w:'cyan',z:'clean',e:'faded',x:'clean',f:'wood'};
 /* put it through the process of the age */
 function develop(ctx,w,h,st,r,o={}){const im=ctx.getImageData(0,0,w,h),d=im.data;const duo=(a,b)=>{const A=rgb(a),B=rgb(b);for(let i=0;i<d.length;i+=4){let l=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255;l=clamp((l-.5)*1.15+.5+(r()-.5)*.05,0,1);for(let k=0;k<3;k++)d[i+k]=A[k]+(B[k]-A[k])*l}};
-  switch(st){case'wood':{const ink=[38,28,20],pa=[226,212,180];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,l=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255,on=l<.2||l<.42&&(x+y)%3===0||l<.6&&(x+y)%5===0&&y%2===0;const c=on?ink:pa;for(let k=0;k<3;k++)d[i+k]=c[k]+(r()-.5)*10}break}
+  /* where one thing ends and another begins, which is what somebody with a knife or a bit of charcoal would put down first */
+  const edge=()=>{const E=new Uint8Array(w*h),f=(i,j)=>Math.abs(d[i]-d[j])+Math.abs(d[i+1]-d[j+1])+Math.abs(d[i+2]-d[j+2])>58;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(x<w-1&&f(i,i+4)||y<h-1&&f(i,i+w*4))E[y*w+x]=1}return E};
+  switch(st){case'wood':{const ink=[38,28,20],pa=[226,212,180],E=edge();for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,l=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255,on=E[y*w+x]||l<.2||l<.42&&(x+y)%3===0||l<.6&&(x+y)%5===0&&y%2===0;const c=on?ink:pa;for(let k=0;k<3;k++)d[i+k]=c[k]+(r()-.5)*10}break}
     case'sepia':duo('#2a1a10','#ecdcbc');break;case'bw':duo('#16161a','#eceae4');break;case'cyan':duo('#0c2a52','#e4eef4');break;
-    case'coal':{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,l=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255,on=l<BAYER[(y%4)*4+x%4]/22+.12||l<.5&&r()<.3;d[i]=on?34:0;d[i+1]=on?32:0;d[i+2]=on?34:0;d[i+3]=on?225:0}break}
+    case'coal':{const E=edge();for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,l=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255,on=E[y*w+x]&&r()<.85||l<BAYER[(y%4)*4+x%4]/22+.12||l<.5&&r()<.3;d[i]=on?34:0;d[i+1]=on?32:0;d[i+2]=on?34:0;d[i+3]=on?225:0}break}
     case'cga':{const C=[[0,0,0],[85,255,255],[255,85,255],[255,255,255]];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,b=(BAYER[(y%4)*4+x%4]/16-.5)*90;let m=1e9,q=C[0];for(const c of C){const z=(d[i]+b-c[0])**2*.6+(d[i+1]+b-c[1])**2+(d[i+2]+b-c[2])**2*.5;if(z<m){m=z;q=c}}for(let k=0;k<3;k++)d[i+k]=q[k]}break}
     case'gif':for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,b=(BAYER[(y%4)*4+x%4]/16-.47)*44;for(let k=0;k<3;k++)d[i+k]=Math.round(clamp(d[i+k]+b,0,255)/51)*51}break;
     case'faded':{const T=o.tint||[[1.06,.98,.86,14],[.96,1,1.05,10],[1.08,.94,.9,18]][Math.floor(r()*3)];for(let i=0;i<d.length;i+=4){const g=(r()-.5)*14;for(let k=0;k<3;k++)d[i+k]=clamp(d[i+k]*.86*T[k]+T[3]+g+10,0,255)}break}
@@ -68,8 +70,8 @@ function likeness(p,t,o={}){if(typeof document==='undefined')return'';const m=me
   const c=canvasOf(w,h),x=c.getContext('2d'),P=pen(x),r=mk(hx(p.id,Math.floor(t),77)),L=faceOf(p,t),k=Math.min(w,h)*.23;
   if(st==='sil'){x.fillStyle='#efe6d0';x.fillRect(0,0,w,h);const I='#1a1614',cx=w*.48,top=h*.16;/* a profile, looking left */
     P.oval(cx,top+k*1.05,k*.9,k*1.12,I);P.r(cx-k*1.12,top+k*1.1,k*.4,k*.28,I);P.px(cx-k*1.2,top+k*1.2,I);P.r(cx-k*.95,top+k*1.55,k*.3,k*.2,I);P.r(cx-k*.8,top+k*1.95,k*.5,k*.22,I);P.r(cx-k*.25,top+k*1.8,k*.7,k*.9,I);P.oval(cx+k*.1,top+k*3.6,k*1.9,k*1.3,I);if(L.longHair||L.style==='wig')P.oval(cx+k*.75,top+k*.9,k*.55,k*.6,I);if(L.style==='wig'||p.g==='m'&&L.age>14)P.r(cx+k*.7,top+k*1.5,k*.3,k*1.1,I);if(p.g==='f'&&L.age>14)P.oval(cx+k*.3,top+k*.1,k*.8,k*.5,I);if(L.hat&&p.g==='m')P.r(cx-k*1.3,top+k*.15,k*2.5,k*.2,I);if(p.g==='m')P.oval(cx-k*.6,top+k*2.5,k*.35,k*.3,I)}
-  else{const sc=o.sc||{s:'parlour',y:'neon',g:'garden',z:'white',x:'white',k:'wall',w:'roof',h:'garden'}[m]||'studio';if(st==='coal'){x.fillStyle='#ffffff';x.fillRect(0,0,w,h)}else if(st==='wood'){x.fillStyle='#e8dcc0';x.fillRect(0,0,w,h)}else back(P,r,sc,w,h,t);bust(P,w/2,h*.2,k,L,{smile:'45mge'.includes(m)?1+(r()<.5):1,blink:r()<.05});develop(x,w,h,st,r)}
-  u=c.toDataURL();ARTC.set(key,u);if(ARTC.size>900)ARTC.clear();return u}
+  else{const sc=o.sc||{s:'parlour',y:'neon',g:'garden',z:'white',x:'white',k:'wall',w:'roof',h:'garden'}[m]||'studio';if(st==='coal'){x.fillStyle='#ffffff';x.fillRect(0,0,w,h)}else if(st==='wood'){x.fillStyle='#ffffff';x.fillRect(0,0,w,h)}else back(P,r,sc,w,h,t);bust(P,w/2,h*.2,k,L,{smile:'45mge'.includes(m)?1+(r()<.5):1,blink:r()<.05});develop(x,w,h,st,r)}
+  u=dipCanvas(c,st).toDataURL();ARTC.set(key,u);if(ARTC.size>900)ARTC.clear();return u}
 /* several people and a day */
 function snapshot(who,t,o={}){if(typeof document==='undefined'||!who.length)return'';const m=med(G,t),st=o.st||STYLE[m],w=o.w||112,h=o.h||84,key=['S',who.map(p=>p.id).join('.'),Math.floor(t*20),st,o.sc||'',w].join('|');let u=ARTC.get(key);if(u)return u;
   const c=canvasOf(w,h),x=c.getContext('2d'),P=pen(x),r=mk(hx(who[0].id,Math.floor(t*50),78));back(P,r,o.sc||r.k(['room','street','tree']),w,h,t);const A=who.slice(0,6),n=A.length,big=n===1?h*.16:n===2?h*.135:n>=5?h*.085:h*.105,gap=w/(n+1);
@@ -78,6 +80,6 @@ function snapshot(who,t,o={}){if(typeof document==='undefined'||!who.length)retu
   if(o.cake){P.r(w*.36,h*.78,w*.28,h*.22,'#f4d0dc');P.r(w*.36,h*.78,w*.28,3,'#ffffff');for(let i=0;i<Math.min(9,o.cake);i++)P.r(w*.39+i*w*.027,h*.72,1,h*.06,'#70b0e8')}
   if(o.dog){const q=w*.84;P.oval(q,h*.86,7,6,o.dog);P.oval(q-5,h*.84,2,5,shade(o.dog,-.3));P.oval(q+5,h*.84,2,5,shade(o.dog,-.3));P.px(q-2,h*.84,'#000');P.px(q+2,h*.84,'#000');P.r(q-1,h*.89,2,1,'#000')}
   develop(x,w,h,st,r);if('45'.includes(m)){const[y,mo,d]=ymd(t),s=`'${String(y).slice(-2)} ${mo+1} ${d}`;let cx=w-3-s.length*4;for(const ch of s){if(ch>='0'&&ch<='9'){const g=DIG3[+ch];for(let i=0;i<15;i++)if(g[i]==='1')P.px(cx+i%3,h-8+Math.floor(i/3),'#ff9020')}else if(ch==="'")P.px(cx+1,h-8,'#ff9020');cx+=4}if(r()<.14)P.oval(-2,h-6,17,20,'#c87868')}
-  u=c.toDataURL();ARTC.set(key,u);return u}
+  u=dipCanvas(c,st).toDataURL();ARTC.set(key,u);return u}
 /* somebody's mark: what you made if you could not write */
 function markOf(p){const r=mk(hx(p.id,79)),k=r.i(9);const s=['<path d="M5 5L27 27M27 5L5 27"/>','<path d="M16 4V28M6 13H26"/>','<path d="M6 26L16 5L26 26M10 18H22"/>','<circle cx="16" cy="16" r="10"/><path d="M16 6V26"/>','<path d="M5 9H27M5 16H27M5 23H20"/>','<path d="M7 27V6L25 27V6"/>','<path d="M16 28V12M16 12L7 4M16 12L25 4"/>','<path d="M4 16Q10 4 16 16T28 16"/>','<path d="M8 6V26H24M8 15H19"/>'][k];return`<svg class="mk" viewBox="0 0 32 32" style="transform:rotate(${r.i(24)-12}deg)">${s}</svg>`}

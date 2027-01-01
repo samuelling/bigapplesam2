@@ -15,6 +15,7 @@ Play it at [linglab.org/bigapplesam2](https://linglab.org/bigapplesam2/), or ope
 - **What they never knew.** Pencil notes in the margin say what the writer didn't find out. "What they didn't know" at the bottom of the window turns them off.
 - **Six futures from one past.** Everything up to the end of the city stays the same, word for word. After that it can go Neon, Garden, Ash, Tide, Clockwork or Enough, from **Another future…**
 - **Four paces.** Slow, steady, quick, or sudden, where one invention can squeeze a century into a decade.
+- **Four graphics cards.** CGA, EGA, VGA and SVGA, at the bottom of the control panel. SVGA is every dot your screen has. The other three draw the whole valley in about 320 by 200 dots, with 4, 16 or 256 colors and no more, and the windows, the papers and the lettering keep to the same colors. CGA only had a few fixed sets of colors, so the set changes with the age: red, green and yellow until the city comes, then cyan and magenta.
 - **Somebody you may know.** Sam is always by the apple tree and never gets any older. Emma, Emmy, Maya, Everett, Matt, Jenn and two cats come again in every age.
 
 ## Getting around
@@ -28,6 +29,7 @@ Play it at [linglab.org/bigapplesam2](https://linglab.org/bigapplesam2/), or ope
 | W, P | Let the camera choose; look in on someone |
 | R | The papers: stories still going, people, the churchyard, the year's news |
 | M | Sound |
+| G | The next graphics card |
 | Esc | Back out |
 
 The address holds the valley, the future, the pace, the year and the open page, so **Copy link** sends somebody to exactly what you are reading: `#5.neon.steady.1999/p6088`.
@@ -43,4 +45,4 @@ The page is built from numbered files that share one scope:
 - `src/5x` runs the page
 - `page/` holds the HTML and CSS
 
-After a change, run `python3 tools/build.py`, which writes `index.html`, and commit both. [NOTES.md](NOTES.md) has the details and the tests.
+After a change, run `python3 tools/build.py`, which writes `index.html`, and commit both. The lettering for the old cards is made by `tools/fonts.py` from [unscii](https://github.com/viznut/unscii), bitmaps by Ville-Matias Heikkilä (viznut) that are in the public domain. [NOTES.md](NOTES.md) has the details and the tests.

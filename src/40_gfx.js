@@ -7,7 +7,9 @@ const RW=16,RH=12,CW=24,CH=20;
 const hash=hx,hr=h1,mod=(a,n)=>((a%n)+n)%n;
 function shade(h,k){const n=parseInt(h.slice(1),16);const f=v=>Math.max(0,Math.min(255,Math.round(k>=0?v+(255-v)*k:v*(1+k))));return'#'+((1<<24)|(f((n>>16)&255)<<16)|(f((n>>8)&255)<<8)|f(n&255)).toString(16).slice(1)}
 const PC=new Map();
-function P(h){let v=PC.get(h);if(v===undefined){const n=parseInt(h.slice(1),16);v=(0xff000000|((n&255)<<16)|(n&0xff00)|((n>>16)&255))>>>0;PC.set(h,v)}return v}
+/* while a room is drawn in few colors, everything in it is one solid color, and never the color of the wall behind it */
+let WALLI=-1;
+function P(h){if(WALLI>=0)return PAL32[inkOf(h,WALLI)];let v=PC.get(h);if(v===undefined){const n=parseInt(h.slice(1),16);v=(0xff000000|((n&255)<<16)|(n&0xff00)|((n>>16)&255))>>>0;PC.set(h,v)}return v}
 const LHC=new Map();
 function LH(a,b,t){t=Math.round(t*32)/32;if(t<=0)return a;if(t>=1)return b;const k=a+b+t;let v=LHC.get(k);if(v)return v;const A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16),f=s=>Math.round(((A>>s)&255)+(((B>>s)&255)-((A>>s)&255))*t);v='#'+((1<<24)|(f(16)<<16)|(f(8)<<8)|f(0)).toString(16).slice(1);if(LHC.size>9000)LHC.clear();LHC.set(k,v);return v}
 const rgb=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255]};
@@ -34,7 +36,7 @@ function pp(x,y,c){if(x<KX0||x>=KX1||y<KY0||y>=KY1)return;if(SIL){bl(x,y,70,28,4
 function ps(sx,sy,c){const x=Math.floor(sx/S),y=Math.floor(sy/S);if(x<KX0||x>=KX1||y<KY0||y>=KY1)return;const i=(sy-BY*S)*BWs+(sx-BX*S);if(SIL){blRaw(i,70,28,40,.55);return}B32[i]=c}
 function fs(sx,sy,sw,sh,c){const x0=Math.max(sx,KX0*S),y0=Math.max(sy,KY0*S),x1=Math.min(sx+sw,KX1*S),y1=Math.min(sy+sh,KY1*S);if(x0>=x1||y0>=y1)return;
   for(let yy=y0;yy<y1;yy++){const o=(yy-BY*S)*BWs-BX*S;B32.fill(c,o+x0,o+x1)}}
-const PSC=new Map();function PS(h,k){const key=h+k;let v=PSC.get(key);if(v===undefined){v=P(shade(h,k));PSC.set(key,v)}return v}
+const PSC=new Map();function PS(h,k){if(WALLI>=0)return P(shade(h,k));const key=h+k;let v=PSC.get(key);if(v===undefined){v=P(shade(h,k));PSC.set(key,v)}return v}
 function bev(x,y,w,h,c){if(w<=0||h<=0)return;fs(x*S,y*S,w*S,1,PS(c,.16));fs(x*S,(y+h)*S-1,w*S,1,PS(c,-.24));if(h*S>2)fs((x+w)*S-1,y*S+1,1,h*S-2,PS(c,-.1))}
 /* half-pixel write, used for close-up people when the buffer is at double resolution */
 function ph(hx,hy,c){const x=hx>>1,y=hy>>1;if(x<KX0||x>=KX1||y<KY0||y>=KY1)return;const i=(hy-BY*2)*BWs+(hx-BX*2);if(SIL){blRaw(i,70,28,40,.55);return}B32[i]=c}
@@ -48,14 +50,17 @@ function lit(x,y,w,h,mr,mg,mb){const x0=Math.max(x,KX0),y0=Math.max(y,KY0),x1=Ma
    written once, with R2, and works for both. */
 let R2=null,FAR=false,LOD=1;
 const R2buf=(x,y,w,h,c,a)=>{x=Math.round(x);y=Math.round(y);w=Math.max(1,Math.round(w));h=Math.max(1,Math.round(h));if(a===undefined||a>=1){fr(x,y,w,h,P(c));return}if(a<=.01)return;const[r,g,b]=rgb(c);const x0=Math.max(x,KX0),y0=Math.max(y,KY0),x1=Math.min(x+w,KX1),y1=Math.min(y+h,KY1);for(let yy=y0;yy<y1;yy++)for(let xx=x0;xx<x1;xx++)bl(xx,yy,r,g,b,a)};
-const R2ov=(x,y,w,h,c,a)=>{const s=cam.s,x0=Math.round((x-cam.x)*s),y0=Math.round((y-cam.y)*s),x1=Math.round((x+w-cam.x)*s),y1=Math.round((y+h-cam.y)*s);if(x1<0||x0>VW||y1<0||y0>VH)return;if(a!==undefined&&a<1)ctx.globalAlpha=a<0?0:a;ctx.fillStyle=c;ctx.fillRect(x0,y0,Math.max(1,x1-x0),Math.max(1,y1-y0));if(a!==undefined&&a<1)ctx.globalAlpha=1};
+const R2ov=(x,y,w,h,c,a)=>{const s=cam.s,x0=Math.round((x-cam.x)*s),y0=Math.round((y-cam.y)*s),x1=Math.round((x+w-cam.x)*s),y1=Math.round((y+h-cam.y)*s);if(x1<0||x0>VW||y1<0||y0>VH)return;if(few()&&(a===undefined||a>=.5)&&x1-x0<5&&y1-y0<5&&(x1-x0)*(y1-y0)<12){c=pal[inkOf(c)];a=1}if(a!==undefined&&a<1)ctx.globalAlpha=a<0?0:a;ctx.fillStyle=c;ctx.fillRect(x0,y0,Math.max(1,x1-x0),Math.max(1,y1-y0));if(a!==undefined&&a<1)ctx.globalAlpha=1};
 /* little pictures: drawn once from strings or code, then stamped */
 function sprite(w,h,f){const px=new Uint32Array(w*h);const put=(x,y,c,ww=1,hh=1)=>{x=Math.round(x);y=Math.round(y);for(let yy=y;yy<y+hh;yy++)for(let xx=x;xx<x+ww;xx++)if(xx>=0&&yy>=0&&xx<w&&yy<h)px[yy*w+xx]=c?P(c):0};const get=(x,y)=>x>=0&&y>=0&&x<w&&y<h?px[y*w+x]:0;f(put,get);return{w,h,px,cv:null}}
 function sprCv(sp){if(sp.cv)return sp.cv;const c=document.createElement('canvas');c.width=sp.w;c.height=sp.h;const g=c.getContext('2d'),im=g.createImageData(sp.w,sp.h);new Uint32Array(im.data.buffer).set(sp.px);g.putImageData(im,0,0);return sp.cv=c}
 function stamp(sp,x,y,a){if(FAR){const s=cam.s,x0=Math.round((x-cam.x)*s),y0=Math.round((y-cam.y)*s),x1=Math.round((x+sp.w-cam.x)*s),y1=Math.round((y+sp.h-cam.y)*s);if(x1<0||x0>VW||y1<0||y0>VH)return;if(a!==undefined)ctx.globalAlpha=a;ctx.drawImage(sprCv(sp),x0,y0,x1-x0,y1-y0);if(a!==undefined)ctx.globalAlpha=1;return}
   x=Math.round(x);y=Math.round(y);const x0=Math.max(0,KX0-x),x1=Math.min(sp.w,KX1-x),y0=Math.max(0,KY0-y),y1=Math.min(sp.h,KY1-y);if(x0>=x1||y0>=y1)return;
   for(let yy=y0;yy<y1;yy++){const row=yy*sp.w;for(let xx=x0;xx<x1;xx++){const c=sp.px[row+xx];if(!c)continue;if(a!==undefined&&a<1){bl(x+xx,y+yy,c&255,(c>>8)&255,(c>>16)&255,a);continue}if(S===1)B32[(y+yy-BY)*BW+x+xx-BX]=c;else{const o=(y+yy-BY)*S*BWs+(x+xx-BX)*S;for(let j=0;j<S;j++)B32.fill(c,o+j*BWs,o+j*BWs+S)}}}}
-function glowAt(x,y,r,c,a){if(FAR){const s=cam.s,X=(x-cam.x)*s,Y=(y-cam.y)*s,R=r*s;if(X<-R||X>VW+R||Y<-R||Y>VH+R||R<1.5)return;const g=ctx.createRadialGradient(X,Y,0,X,Y,R),[q,w,e]=rgb(c);g.addColorStop(0,`rgba(${q},${w},${e},${a})`);g.addColorStop(1,`rgba(${q},${w},${e},0)`);ctx.fillStyle=g;ctx.fillRect(X-R,Y-R,R*2,R*2);return}
+/* in few colors the light around a lamp is a ring of dots that thins out */
+function glowFew(x,y,r,c,a){const q=Math.min(1,a*3.4);if(FAR){const s=cam.s,X=Math.round((x-cam.x)*s),Y=Math.round((y-cam.y)*s),n=Math.min(18,Math.round(r*s));if(n<2||X<-n||X>VW+n||Y<-n||Y>VH+n)return;ctx.fillStyle=pal[inkOf(c,0)];for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const d=(i*i+j*j)/(n*n);if(d<1&&q*(1-d)*11>D44[((j&3)<<2)|(i&3)])ctx.fillRect(X+i,Y+j,1,1)}return}
+  const k=PAL32[inkOf(c,0)],X=Math.round(x)*S,Y=Math.round(y)*S,n=Math.round(r*S);for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const d=(i*i+j*j)/(n*n);if(d<1&&q*(1-d)*11>D44[((j&3)<<2)|(i&3)])ps(X+i,Y+j,k)}}
+function glowAt(x,y,r,c,a){if(few())return glowFew(x,y,r,c,a);if(FAR){const s=cam.s,X=(x-cam.x)*s,Y=(y-cam.y)*s,R=r*s;if(X<-R||X>VW+R||Y<-R||Y>VH+R||R<1.5)return;const g=ctx.createRadialGradient(X,Y,0,X,Y,R),[q,w,e]=rgb(c);g.addColorStop(0,`rgba(${q},${w},${e},${a})`);g.addColorStop(1,`rgba(${q},${w},${e},0)`);ctx.fillStyle=g;ctx.fillRect(X-R,Y-R,R*2,R*2);return}
   const[q,w,e]=rgb(c),rr=r*r;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const d=dx*dx+dy*dy;if(d<rr)bl(Math.round(x+dx),Math.round(y+dy),q,w,e,a*(1-d/rr))}}
 
 function drawPerson0(p,X,oy,pose,face,f8,row,o){
@@ -65,22 +70,22 @@ function drawPerson0(p,X,oy,pose,face,f8,row,o){
 }
 /* close-up renderer: each world pixel becomes 2x2, with a rounded head, an eye, shaded arms, hands and low shoes */
 function renderHi(p,acc,inf,face,pose){
-  const Sk=P(p.cS),Hc=P(p.cH),T=P(p.cT),Pn=P(p.cP),F=P(p.cF),Ht=p.hat?P(p.hat):0;
-  if(!p._ta)p._ta=P(shade(p.cT,-.24));const Ta=p._ta;
+  const Sk=P(p.cS),Hc=P(p.cH),T=P(p.cT),Pn=P(p.cP),F=P(p.cF),Ht=p.hat?P(p.hat):0;const tk=few(),PT=tk?[0,Sk,Hc,T,Pn,F,Ht,P(p.cK||p.cP)]:null,kS=tk?1:Sk,kH=tk?2:Hc,kT=tk?3:T,kP=tk?4:Pn,kF=tk?5:F,kC=tk?6:Ht;
+  if(few())p._ta=T;else if(!p._ta)p._ta=P(shade(p.cT,-.24));const Ta=p._ta;
   const hx=inf.hxw,hy=inf.hy,hasHead=hx!==undefined;
   let tx0=1e9,tx1=-1e9,ty0=1e9,ty1=-1e9;
-  for(let i=0;i<acc.length;i+=3)if(acc[i+2]===T){const x=acc[i],y=acc[i+1];if(x<tx0)tx0=x;if(x>tx1)tx1=x;if(y<ty0)ty0=y;if(y>ty1)ty1=y}
+  for(let i=0;i<acc.length;i+=3)if(acc[i+2]===kT){const x=acc[i],y=acc[i+1];if(x<tx0)tx0=x;if(x>tx1)tx1=x;if(y<ty0)ty0=y;if(y>ty1)ty1=y}
   const hasT=tx1>=tx0&&tx1-tx0<=3,hands=pose!=='pushup'&&pose!=='lieSofa';
   for(let i=0;i<acc.length;i+=3){
-    const x=acc[i],y=acc[i+1],c=acc[i+2];
-    if(hasHead&&y>=hy&&y<=hy+1&&x>=hx&&x<=hx+1&&(c===Hc||c===Sk||c===Ht))continue;
+    const x=acc[i],y=acc[i+1],c=acc[i+2],cc=tk?PT[c]:c;
+    if(hasHead&&y>=hy&&y<=hy+1&&x>=hx&&x<=hx+1&&(c===kH||c===kS||c===kC))continue;
     const X2=x*2,Y2=y*2;
-    if(c===F&&F!==Pn){ph(X2,Y2,Pn);ph(X2+1,Y2,Pn);ph(X2,Y2+1,F);ph(X2+1,Y2+1,F);continue}
-    if(c===T&&hasT){const L=x===tx0,R=x===tx1,top=y===ty0,bot=y===ty1;
+    if(c===kF&&kF!==kP){ph(X2,Y2,Pn);ph(X2+1,Y2,Pn);ph(X2,Y2+1,F);ph(X2+1,Y2+1,F);continue}
+    if(c===kT&&hasT){const L=x===tx0,R=x===tx1,top=y===ty0,bot=y===ty1;
       for(let sy=0;sy<2;sy++)for(let sx=0;sx<2;sx++){const edge=(L&&sx===0)||(R&&sx===1);
         if(top&&sy===0&&edge)continue;let col=T;if(edge)col=Ta;if(bot&&sy===1&&edge&&hands)col=Sk;ph(X2+sx,Y2+sy,col)}continue}
-    if(c===Sk&&hasT&&(x<tx0||x>tx1)){const sx=x<tx0?1:0;ph(X2+sx,Y2,Sk);ph(X2+sx,Y2+1,Sk);continue}
-    ph(X2,Y2,c);ph(X2+1,Y2,c);ph(X2,Y2+1,c);ph(X2+1,Y2+1,c);
+    if(c===kS&&hasT&&(x<tx0||x>tx1)){const sx=x<tx0?1:0;ph(X2+sx,Y2,Sk);ph(X2+sx,Y2+1,Sk);continue}
+    ph(X2,Y2,cc);ph(X2+1,Y2,cc);ph(X2,Y2+1,cc);ph(X2+1,Y2+1,cc);
   }
   if(hasHead){const X2=hx*2,Y2=hy*2,A=Ht||Hc,E=inf.closed?P(shade(p.cS,-.35)):P('#1e1a1a');
     const back=p.longHair&&!Ht?Hc:0;
@@ -92,28 +97,28 @@ function renderHi(p,acc,inf,face,pose){
 /* SVGA close-ups: each world pixel becomes 3x3, with a proper little head and face */
 const SMILE=new Set(['ha','heart','sparkle','note','idea']),FROWN=new Set(['tear','sigh','anger','sweat']);
 function renderHi3(p,acc,inf,face,pose,o){
-  const Sk=P(p.cS),Hc=P(p.cH),T=P(p.cT),Pn=P(p.cP),F=P(p.cF),Ht=p.hat?P(p.hat):0;
-  const Ta=PS(p.cT,-.22),Tc=PS(p.cT,-.1),Pd=PS(p.cP,-.25),SkD=PS(p.cS,-.22);
+  const Sk=P(p.cS),Hc=P(p.cH),T=P(p.cT),Pn=P(p.cP),F=P(p.cF),Ht=p.hat?P(p.hat):0;const tk=few(),PT=tk?[0,Sk,Hc,T,Pn,F,Ht,P(p.cK||p.cP)]:null,kS=tk?1:Sk,kH=tk?2:Hc,kT=tk?3:T,kP=tk?4:Pn,kF=tk?5:F,kC=tk?6:Ht;
+  const Fw=tk,Ta=Fw?T:PS(p.cT,-.22),Tc=Fw?T:PS(p.cT,-.1),Pd=Fw?Pn:PS(p.cP,-.25),SkD=Fw?Sk:PS(p.cS,-.22);
   const hx=inf.hxw,hy=inf.hy,hasHead=hx!==undefined;
   let tx0=1e9,tx1=-1e9,ty0=1e9,ty1=-1e9;
-  for(let i=0;i<acc.length;i+=3)if(acc[i+2]===T){const x=acc[i],y=acc[i+1];if(x<tx0)tx0=x;if(x>tx1)tx1=x;if(y<ty0)ty0=y;if(y>ty1)ty1=y}
+  for(let i=0;i<acc.length;i+=3)if(acc[i+2]===kT){const x=acc[i],y=acc[i+1];if(x<tx0)tx0=x;if(x>tx1)tx1=x;if(y<ty0)ty0=y;if(y>ty1)ty1=y}
   const upright=pose!=='lieSofa'&&pose!=='pushup'&&pose!=='lie';
   const hasT=upright&&tx1>=tx0&&tx1-tx0<=3,hands=upright,mid=(tx0+tx1)/2;
   for(let i=0;i<acc.length;i+=3){
-    const x=acc[i],y=acc[i+1],c=acc[i+2];
-    if(hasHead&&y>=hy&&y<=hy+1&&x>=hx&&x<=hx+1&&(c===Hc||c===Sk||c===Ht))continue;
+    const x=acc[i],y=acc[i+1],c=acc[i+2],cc=tk?PT[c]:c;
+    if(hasHead&&y>=hy&&y<=hy+1&&x>=hx&&x<=hx+1&&(c===kH||c===kS||c===kC))continue;
     const X3=x*3,Y3=y*3;
-    if(c===T&&hasT){const L=x===tx0,Rr=x===tx1,top=y===ty0,bot=y===ty1;
+    if(c===kT&&hasT){const L=x===tx0,Rr=x===tx1,top=y===ty0,bot=y===ty1;
       for(let sy=0;sy<3;sy++)for(let sx=0;sx<3;sx++){const out=(L&&sx===0)||(Rr&&sx===2);
         if(top&&sy===0&&out)continue;let col=T;
         if(out)col=(bot&&sy===2&&hands)?Sk:Ta;
         else if(((L&&sx===1)||(Rr&&sx===1))&&!top)col=Tc;
         if(top&&sy===0&&!L&&!Rr&&sx===1)col=Sk;
         ps(X3+sx,Y3+sy,col)}continue}
-    if(c===F&&F!==Pn){for(let sx=0;sx<3;sx++){ps(X3+sx,Y3,Pn);ps(X3+sx,Y3+1,F);ps(X3+sx,Y3+2,F)}ps(X3+(face>0?3:-1),Y3+2,F);continue}
-    if(c===Pn&&upright){for(let sy=0;sy<3;sy++)for(let sx=0;sx<3;sx++){const inner=(x<mid&&sx===2)||(x>mid&&sx===0);ps(X3+sx,Y3+sy,inner?Pd:Pn)}continue}
-    if(c===Sk&&hasT&&(x<tx0||x>tx1||y<ty0)){for(let sy=0;sy<3;sy++)for(let sx=0;sx<3;sx++){if((sx!==1)&&(sy!==1))continue;ps(X3+sx,Y3+sy,Sk)}continue}
-    for(let sy=0;sy<3;sy++)for(let sx=0;sx<3;sx++)ps(X3+sx,Y3+sy,c);
+    if(c===kF&&kF!==kP){for(let sx=0;sx<3;sx++){ps(X3+sx,Y3,Pn);ps(X3+sx,Y3+1,F);ps(X3+sx,Y3+2,F)}ps(X3+(face>0?3:-1),Y3+2,F);continue}
+    if(c===kP&&upright){for(let sy=0;sy<3;sy++)for(let sx=0;sx<3;sx++){const inner=(x<mid&&sx===2)||(x>mid&&sx===0);ps(X3+sx,Y3+sy,inner?Pd:Pn)}continue}
+    if(c===kS&&hasT&&(x<tx0||x>tx1||y<ty0)){for(let sy=0;sy<3;sy++)for(let sx=0;sx<3;sx++){if((sx!==1)&&(sy!==1))continue;ps(X3+sx,Y3+sy,Sk)}continue}
+    for(let sy=0;sy<3;sy++)for(let sx=0;sx<3;sx++)ps(X3+sx,Y3+sy,cc);
   }
   if(!hasHead)return;
   const X3=hx*3,Y3=hy*3,A=Ht||Hc,emo=o&&o.emo,closed=inf.closed||(o&&o.blink);
@@ -126,11 +131,11 @@ function renderHi3(p,acc,inf,face,pose,o){
   if(Ht){ps(X3+(face>0?6:-1),Y3+1,Ht);ps(X3+(face>0?7:-2),Y3+1,Ht)}
 }
 function drawPersonCore(p,X,oy,pose,face,f8,row,o){
-  const kid=p.small!==undefined?p.small:p.kid,ll=kid?1:2,tl=kid?2:3,S=P(p.cS),Hc=P(p.cH),T=P(p.cT),Pn=P(p.cP),F=P(p.cF);
+  const kid=p.small!==undefined?p.small:p.kid,ll=kid?1:2,tl=kid?2:3,tk=HIACC&&few(),S=tk?1:P(p.cS),Hc=tk?2:P(p.cH),T=tk?3:P(p.cT),Pn=tk?4:P(p.cP),F=tk?5:P(p.cF),Hh=p.hat?(tk?6:P(p.hat)):0;
   const yo=(o&&o.yo)||0;
   const put=(dx,dy,c)=>{if(HIACC)HIACC.push(X+dx,oy+dy+yo,c);else pp(X+dx,oy+dy+yo,c)};
   const hx=face>0?0:-1;
-  const head=top=>{const hc=p.hat?P(p.hat):Hc;put(hx,top,hc);put(hx+1,top,hc);put(hx,top+1,S);put(hx+1,top+1,S);
+  const head=top=>{const hc=Hh||Hc;put(hx,top,hc);put(hx+1,top,hc);put(hx,top+1,S);put(hx+1,top+1,S);
     if(p.hat)put(face>0?hx+2:hx-1,top,hc);
     if(p.longHair&&!p.hat){const bk=face>0?hx:hx+1;put(bk,top+1,Hc);put(bk,top+2,Hc)}};
   const torso=(top,n)=>{for(let y=top;y<top+n;y++){put(-1,y,T);put(0,y,T);put(1,y,T)}if(p.belly)put(2*face,top+n-1,T)};
@@ -151,12 +156,12 @@ function drawPersonCore(p,X,oy,pose,face,f8,row,o){
       let sx=0;if(pose==='slow')sx=(f8>>2)%2;
       const legTop=11-ll,tTop=legTop-tl+dy;
       const put2=(dx,dyy,c)=>put(dx+sx,dyy,c);
-      const hx2=hx+sx;put2(hx,tTop-2,p.hat?P(p.hat):Hc);put2(hx+1,tTop-2,p.hat?P(p.hat):Hc);put2(hx,tTop-1,S);put2(hx+1,tTop-1,S);
-      if(p.longHair&&!p.hat){const bk=face>0?hx:hx+1;put2(bk,tTop-1,Hc);put2(bk,tTop,Hc)}if(p.hat)put2(face>0?hx+2:hx-1,tTop-2,P(p.hat));
+      const hx2=hx+sx;put2(hx,tTop-2,Hh||Hc);put2(hx+1,tTop-2,Hh||Hc);put2(hx,tTop-1,S);put2(hx+1,tTop-1,S);
+      if(p.longHair&&!p.hat){const bk=face>0?hx:hx+1;put2(bk,tTop-1,Hc);put2(bk,tTop,Hc)}if(p.hat)put2(face>0?hx+2:hx-1,tTop-2,Hh);
       for(let y=tTop;y<tTop+tl;y++){put2(-1,y,T);put2(0,y,T);put2(1,y,T)}if(p.belly)put2(2*face,tTop+tl-1,T);
       let lc=[-1,1];if(pose==='walk'&&f8%2)lc=[0];
       if((pose==='jack'&&f8%2)||(pose==='yoga'&&f8%8>=4))lc=[-2,2];
-      if(p.skirt){const K=P(p.cK);put2(-1,legTop+dy,K);put2(0,legTop+dy,K);put2(1,legTop+dy,K);for(let y=legTop+dy+1;y<=10+dy;y++)for(const cx of lc)put2(cx,y,y===10+dy&&!kid?F:S)}
+      if(p.skirt){const K=tk?7:P(p.cK);put2(-1,legTop+dy,K);put2(0,legTop+dy,K);put2(1,legTop+dy,K);for(let y=legTop+dy+1;y<=10+dy;y++)for(const cx of lc)put2(cx,y,y===10+dy&&!kid?F:S)}
       else for(let y=legTop+dy;y<=10+dy;y++){const c=(y===10+dy&&!kid)?F:Pn;for(const cx of lc)put2(cx,y,c)}
       if(pose==='jack'&&f8%2){put2(-2,tTop-1,S);put2(2,tTop-1,S)}
       else if(pose==='dance'){put2(f8%4<2?-2:2,tTop-1,S)}

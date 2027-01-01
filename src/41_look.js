@@ -20,12 +20,17 @@ const NEONHAIR=['#ff3ad8','#3af0ff','#b4ff3a','#f4f4ff','#ff8a2a','#8a5aff'];
 /* the families keep a little of themselves in every age */
 const CAMWEAR={sam:{t:'#3a4a5a',hat:{v:'#6a5a3a',t:'#26221e',s:'#2a241e'}},emma:{t:'#7a3a4a',long:1},emmy:{t:'#5a4a8a',long:1},maya:{t:'#3a8a6a',long:1},everett:{t:'#d85a2a'},matt:{t:'#2a6a7a'},jenn:{t:'#a86a3a',long:1}};
 const LOOKS=new Map();
-function lookNow(p,t){const c=eraS(t),a=t-p.b,key=p.id*64+('vtscmykfghwzex'.indexOf(c)+1)+(a>58?16:0)+(a<13?32:0);let L=LOOKS.get(key);if(L){L.small=a<11;L.tiny=a<4;return L}
+/* nobody is five dots of brown: on the old cards a face is one color, hair another, and clothes two more */
+function fewLook(L,p){const h=k=>hx(p.look.s,p.id,k,77);if(LOW.colors===4){L.cS=pal[2];L.cH=L.cH[1]>'a'?pal[3]:pal[0];L.cT=pal[[1,1,0,3][h(1)%4]];L.cP=pal[L.cT===pal[0]?1:0];L.cF=pal[0];L.cK=pal[L.cT===pal[1]?0:1];if(L.hat)L.hat=pal[L.cT===pal[1]?0:1];if(L.visor||L.android)L.cS=pal[L.android?1:2];return}
+  L.cS=pal[L.android?11:p.look.sk<4?12:p.look.sk<7?6:8];const q=(c,...no)=>{let i=inkOf(c,inkOf(L.cS));if(no.includes(pal[i]))i=[9,2,14,5,3,15][h(no.length)%6];return pal[i]};L.cH=q(L.cH,L.cS);L.cT=q(L.cT,L.cS,L.cH);L.cP=q(L.cP,L.cS,L.cT);L.cF=pal[inkOf(L.cF)];L.cK=q(L.cK,L.cS,L.cT);if(L.hat)L.hat=q(L.hat,L.cS)}
+/* tru: for a portrait, which has room (and, past CGA, colors enough) for how somebody really looks */
+function lookNow(p,t,tru){const c=eraS(t),a=t-p.b,key=(p.id*64+('vtscmykfghwzex'.indexOf(c)+1)+(a>58?16:0)+(a<13?32:0))*(tru&&few()&&LOW.colors>4?-1:1);let L=LOOKS.get(key);if(L){L.small=a<11;L.tiny=a<4;return L}
   const E=WEAR[c]||WEAR.c,h=k=>hx(p.look.s,p.id,k,c.charCodeAt(0)),pk=(A,k)=>A[h(k)%A.length],q=k=>h(k)/4294967296,fem=p.g==='f',ck=p.cam;
   L={id:p.id,cS:SKINS[clamp(p.look.sk,0,8)],cH:a>58&&q(1)<.8?pk(GREYS,2):HAIRS[clamp(p.look.hr,0,6)],cT:pk(E.t,3),cP:pk(E.p,4),cF:pk(E.f,5),cK:pk(E.k,6),skirt:fem&&a>4&&q(7)<E.sk,longHair:fem?h1(p.look.s,8)<.8:h1(p.look.s,8)<.08,kid:a<13,small:a<11,tiny:a<4};
   if(q(9)<E.hq&&a>5)L.hat=pk(E.hat,10);
   if(c==='y'&&!ck){if(a>12&&q(11)<.07){L.cS='#b8c4d4';L.cH='#7a8696';L.android=1}else if(q(12)<.36)L.cH=pk(NEONHAIR,13);if(q(14)<.14)L.visor=1}
   if(ck){const k=CAMWEAR[ck];L.cT=c==='v'||c==='s'?shade(k.t,-.15):k.t;L.longHair=!!k.long;L.hat=k.hat&&k.hat[c]||null;if(ck==='emma'&&'vts'.includes(c))L.skirt=true;L.visor=0;L.android=0}
+  if(few()&&!(tru&&LOW.colors>4))fewLook(L,p);
   LOOKS.set(key,L);if(LOOKS.size>6000)LOOKS.clear();return L}
 function drawPerson(L,X,oy,pose,face,f8,row,o){const inf=drawPerson0(L,X,oy,pose,face,f8,row,o);
   if((L.visor||L.android)&&inf&&inf.hxw!==undefined&&!SIL){const c=P('#3af0ff'),ey=inf.hy+1;if(L.visor){pp(inf.hxw,ey,c);pp(inf.hxw+1,ey,c)}else pp(face>0?inf.hxw+1:inf.hxw,ey,c);for(let k=-1;k<=2;k++)bl(inf.hxw+k,ey,58,240,255,.18)}return inf}

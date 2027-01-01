@@ -6,6 +6,7 @@ js = '\n'.join(p.read_text() for p in sorted((root / 'src').glob('*.js')))
 html = (root / 'page' / 'index.html').read_text()
 css = (root / 'page' / 'style.css').read_text() if (root / 'page' / 'style.css').exists() else ''
 assert '</script' not in js, 'a script tag inside the script'
-out = html.replace('/*CSS*/', css).replace('/*JS*/', lambda m: js) if False else html.replace('/*CSS*/', css, 1).replace('/*JS*/', js, 1)
+fonts = (root / 'page' / 'fonts.css').read_text()
+out = html.replace('/*CSS*/', css, 1).replace('/*FONTS*/', fonts, 1).replace('/*JS*/', js, 1)
 (root / 'index.html').write_text(out)
 print('index.html', round(len(out.encode()) / 1024), 'KB')
