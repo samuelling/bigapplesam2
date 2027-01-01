@@ -1,0 +1,5 @@
+const E=require('./lib')(['newWorld','history','eraK','popTarget','BK'],19);
+const seed=+process.argv[2]||7;const t0=Date.now();const W=E.newWorld(seed,1);const rows=[];for(const y of E.history(W)){if((y+1)%40===0){const by={};for(const b of W.B)if(b&&b.y1===Infinity)by[b.k]=(by[b.k]||0)+1;const hh=W.H.filter(h=>h&&h.ms.length).length;
+ rows.push([y,E.eraK(W,y),'pop',W.live.length,'target',Math.round(E.popTarget(W,y)),'hh',hh,'homeless',W.homeless.length,'vac',W.vac.length,'over50',W.live.filter(p=>y-p.b>50).length,'kids',W.live.filter(p=>y-p.b<15).length,JSON.stringify(by)].join(' '))}}
+console.log(rows.join('\n'));console.log('ms',Date.now()-t0,'people',W.P.length,'events',W.E.length,'buildings',W.B.length,'units',W.U.length,'objects',W.O.length,'orgs',W.G.length);
+for(const k in W.house){const h=W.house[k];console.log(k,h.sur,'heads',h.heads.length,h.heads.slice(0,5).map(x=>W.P[x[0]].f+' '+W.P[x[0]].l+' '+Math.floor(x[1])).join('; '),'...',h.heads.slice(-2).map(x=>W.P[x[0]].f+' '+W.P[x[0]].l+' '+Math.floor(x[1])).join('; '))}
