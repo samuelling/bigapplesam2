@@ -7,7 +7,7 @@
 for(const k of'deathbed affair caught blamed alias unmasked ranaway postcard camehome mail orphan died born left arrived toldchild toldhim pined buriedbox hidit foundling leftbaby divorced ended oldgrudge cheated housepass owed paidup letoff flit evicted haunted nod nodgone bet madeart recognized dream vow vowkept vowbroke wish informed questioned taught lent closed sorry rumor signal obsess obsessed willquarrel ill gaveback takesover towar fromwar refused jilted fight ranoff fenced dismissed livedapart stole spite madeup court sentenced'.split(' '))if(TX[k])for(const q in TX[k])if(q==='s'||q.startsWith('s.'))delete TX[k][q];
 /* which version of an event it was, when one number doesn't say */
 DK.mail=e=>e.x.got?'got':e.x.what;DK.unmasked='mercy';DK.camehome='late';DK.lent=e=>e.x.what;DK.toldhim='yes';
-DK.left=e=>{const w=e.x.why||'';return/^running/.test(w)?'away':/debt/.test(w)?'debt':/accus/.test(w)?'said':/author|warrant/.test(w)?'law':/^love/.test(w)?'love':/^the wedding/.test(w)?'wedding':/found out/.test(w)?'found':/quarrel/.test(w)?'quarrel':/prison|convict/.test(w)?'prison':/nobody knows/.test(w)?'none':/^the road/.test(w)?'road':/^the river$/.test(w)?'river':'to'};
+DK.left=e=>{const w=e.x.why||'';return/^running/.test(w)?'away':/debt/.test(w)?'debt':/accus/.test(w)?'said':/author|warrant/.test(w)?'law':/^love/.test(w)?'love':/^the wedding/.test(w)?'wedding':/found out/.test(w)?'found':/quarrel/.test(w)?'quarrel':/prison|convict/.test(w)?'prison':/nobody knows/.test(w)?'none':/^the road/.test(w)?'road':/^the river$/.test(w)?'river':/^up the river/.test(w)?'up':'to'};
 DK.died=e=>{const c=e.x.cause||'',p=CAPW&&CAPW.P[e.r.a];return/^killed by/.test(c)?'killed':/^saving/.test(c)?'saving':/^found by/.test(c)?'found':p&&e.t-p.b<3?'small':'plain'};
 BANK(String.raw`
 =deathbed
@@ -159,6 +159,8 @@ s.road {a} took to the road.
 s.road {a} took to the road, with what {a.he} could carry.
 s.road {a} locked the door, and then thought about it, and unlocked it, and took to the road.
 s.river {a} left by the river.
+s.up {a} went up the river.
+s.up {a} went up the river in a small boat, and nobody saw the boat come back.
 s.river {a} went down the river with [a dog|a lamp|two chairs], and did not look back until the bend.
 s.river There was room for one more in the boat, and {a} was one more.
 s.to {a} gave away the plates, and left for {x.why}.

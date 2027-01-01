@@ -103,7 +103,7 @@ function bark(W,r){const C=[];for(const u of W.N)if(u&&u.t>yr(W,1600)&&u.t<W.EB[
 
 /* ---------- things from the last time around ---------- */
 function relics(W,r){const P=W.prev;if(!P||!P.relics||!P.relics.length)return;const s=saga(W,'relic','Things in the ground',{});
-  const ys=[1586,1603,1629,1668,1719,1794,1862,1909,1961,1999,2052,2119,2188];P.relics.slice(0,ys.length).forEach((q,i)=>{const t=yr(W,ys[i]+r.r(-2,5));const A=peopleAt(W,t,p=>t-p.b>8);if(!A.length)return;const a=A.reduce((x,y)=>starAt(W,y,t)*.1+h1(y.id,i+50)>starAt(W,x,t)*.1+h1(x.id,i+50)?y:x);const ob=thing(W,'relic',q.as,t,null,{to:a,tie:1,saga:'relic',x:{real:q}});sev(W,s,'relic',t,{a},{w:5,c:s.ev.length?undefined:0,o:ob,x:{i,k:q.k}})})}
+  const ys=[1586,1603,1629,1668,1719,1794,1862,1909,1961,1999,2052,2119,2188];P.relics.slice(0,ys.length).forEach((q,i)=>{const t=yr(W,ys[i]+r.r(-2,5));const A=peopleAt(W,t,p=>t-p.b>8);if(!A.length)return;const a=A.reduce((x,y)=>starAt(W,y,t)*.1+h1(y.id,i+50)>starAt(W,x,t)*.1+h1(x.id,i+50)?y:x);const ob=thing(W,'relic',q.as,t,null,{to:a,tie:1,saga:'relic',x:{real:q}});if(ob.ch[0])ob.ch[0][2]='dug it up';sev(W,s,'relic',t,{a},{w:5,c:s.ev.length?undefined:0,o:ob,x:{i,k:q.k}})})}
 /* what this cycle leaves in the ground for the next */
 function leftovers(W){const o=[];const add=(k,as,was,t,who)=>o.push({k,as,was,t:Math.floor(t),who:who||'',town:W.town});const E=(f,ty,g)=>{for(const s of W.saga)if(s.fam===f)for(const i of s.ev){const e=W.E[i];if(e.ty===ty&&(!g||g(s)))return e}return null};const nm=i=>full(W.P[i]);
   const st=E('hero','monument',s=>s.x.form==='statue');if(st)add('foot','a stone foot as long as a man\'s arm','the left foot of the statue on the green',st.t,nm(st.r.a));

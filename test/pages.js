@@ -1,7 +1,7 @@
 // renders a lot of pages in Node and looks for holes:  node test/pages.js <seeds> <path> [n]
-const E=require('./lib')(['newWorld','history','pageOf','plain','shelf','med','eraC','inTown','hx','ghostSay','ghostOf','PATHS','setG:(w,t,a)=>{G=w;T=t;AHEAD=a}'],59);
+const E=require('./lib')(['newWorld','annals','pageOf','plain','shelf','med','eraC','inTown','hx','ghostSay','ghostOf','PATHS','setG:(w,t,a)=>{G=w;T=t;AHEAD=a}'],59);
 const[,,seeds='7',paths='neon',n='400']=process.argv;let tot=0,ms=0,worst=[0,''];const bad={};
-for(const seed of seeds.split(','))for(const path of paths.split(',')){const W=E.newWorld(+seed,1,null,{path});for(const y of E.history(W));const end=W.EB[9];
+for(const seed of seeds.split(','))for(const path of paths.split(',')){const W=E.newWorld(+seed,1,null,{path});for(const y of E.annals(W));const end=W.EB[9];
  const chk=(id,t)=>{E.setG(W,t,0);const a=process.hrtime.bigint();let p;try{p=E.pageOf(W,id)}catch(e){const k=id.replace(/\d+/g,'#')+' '+String(e.stack).split('\n').slice(0,3).join(' | ');(bad[k]=bad[k]||[]).push(id+'@'+Math.floor(t));return}const d=Number(process.hrtime.bigint()-a)/1e6;tot++;ms+=d;if(d>worst[0])worst=[d,id+'@'+Math.floor(t)+' '+path];if(!p){(bad['null '+id.replace(/\d+/g,'#')]=bad['null '+id.replace(/\d+/g,'#')]||[]).push(id);return}
   const s=p.body.replace(/<[^>]*>/g,'\n');const m=/undefined|NaN|\[object|\{[a-z.]+\}|Invalid Date|\bnull\b| ,|\u0001|\u0002|\u0003|&amp;amp;|\?>|somebody's somebody/.exec(s);if(m){const k=(p.cls||'')+' '+(/class="doc ([^"]*)"/.exec(p.body)||[])[1]+' '+m[0];(bad[k]=bad[k]||[]).push(id+'@'+Math.floor(t)+': …'+s.slice(Math.max(0,m.index-70),m.index+70).replace(/\n+/g,' ')+'…')}return p};
  const P=W.P.filter(p=>p&&!p.out&&p.d-p.b>14);for(let i=0;i<+n;i++){const p=P[E.hx(i,+seed,7)%P.length];const t=p.b+(p.d-p.b)*(.4+.7*((i%10)/10));const pg=chk('p'+p.id,t);if(pg&&i%3===0){for(const tb of[...pg.body.matchAll(/data-go="(p\d+\.\w+)"/g)].slice(0,8))chk(tb[1],t)}}

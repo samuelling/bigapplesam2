@@ -1,7 +1,7 @@
 // every event in a cycle, said by everyone who could say something about it: looks for holes in the text
-const E=require('./lib')(['newWorld','history','TX','linesFor','speak','capt','plain','med','full','PATHS','choose','fill','hx','mk'],39);
+const E=require('./lib')(['newWorld','annals','TX','linesFor','speak','capt','plain','med','full','PATHS','choose','fill','hx','mk'],39);
 const[,,seed0='7',path='neon',show='']=process.argv;const bad={},miss={},seen=new Set();let n=0;
-for(const seed of seed0.split(',')){const W=E.newWorld(+seed,1,null,{path});for(const y of E.history(W));
+for(const seed of seed0.split(',')){const W=E.newWorld(+seed,1,null,{path});for(const y of E.annals(W));
 for(const e of W.E){if(!e)continue;if(!E.TX[e.ty]){miss[e.ty]=(miss[e.ty]||0)+1;continue}
  const out=[];const tr=(who,s)=>{if(s==null)return;n++;s=E.plain(s);out.push([who,s]);if(/undefined|NaN|\[object|[{}\[\]]|\?>|null|  |\.\.[^.]|,,| ,|@|~|\bsomebody's somebody|a a |the the |, \.|’/.test(s)){const k=e.ty+'/'+who;(bad[k]=bad[k]||new Set()).add(s.slice(0,230))}};
  tr('s',E.capt(W,e));const r=E.mk(E.hx(e.id,99));

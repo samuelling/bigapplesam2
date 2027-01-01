@@ -191,7 +191,7 @@ function simYear(W){
   lives(W);if(W.stories)W.stories(W);
 }
 /* run a whole cycle, a few years at a time so the page can keep drawing */
-function*history(W){
+function*annals(W){
   W.y=1584;found(W);plan(W);if(W.sagas)W.sagas(W);houseAll(W);
   const end=Math.floor(W.EB[8]);
   for(let y=1584;y<=end+42;y++){W.y=y;if(y===W.EB[5]-1)for(const p of W.P)if(p){p.s5=p.star;p.g5=p.sgs?p.sgs.length:0}if(y===end-1)ending(W,y+.72);simYear(W);W.bld.push(W.live.length);if((y&3)===3&&y<end)yield y}

@@ -1,7 +1,7 @@
 // are two valleys two different histories? threads, turning points and plain sentences compared, with the names taken out
-const E=require('./lib')(['newWorld','history','capt','plain','full'],59);
+const E=require('./lib')(['newWorld','annals','capt','plain','full'],59);
 const seeds=(process.argv[2]||'5,7,12,21,3,1999,88,404').split(',').map(Number),show=process.argv[3]!=='q';const R=[];
-for(const s of seeds){const W=E.newWorld(s,1,null,{path:'neon',pace:'steady'});for(const y of E.history(W));const names=new Set();for(const p of W.P)if(p)for(const w of E.full(p).split(/[ -]/))names.add(w);
+for(const s of seeds){const W=E.newWorld(s,1,null,{path:'neon',pace:'steady'});for(const y of E.annals(W));const names=new Set();for(const p of W.P)if(p)for(const w of E.full(p).split(/[ -]/))names.add(w);
  const mask=t=>t.split(/(\W+)/).map(w=>names.has(w)||w===W.town?'#':w).join('').replace(/\d+/g,'0');
  const sg=W.saga.filter(g=>g.ev&&g.ev.length);const titles=sg.map(g=>g.title||g.fam);const big=W.E.filter(e=>e&&(e.w||0)>=7).sort((a,b)=>a.t-b.t);
  const lines=new Set(big.map(e=>mask(E.plain(E.capt(W,e)))));R.push({s,W,fam:new Set(sg.map(g=>g.fam)),titles,lines,big,sig:big.map(e=>e.ty+'@'+Math.round(e.t))});

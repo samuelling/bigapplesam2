@@ -204,4 +204,4 @@ function succeed(W,k,t){const h=W.house[k],old=W.P[h.cur],c=h.heads[h.heads.leng
   if(h.home!==undefined&&W.B[h.home]&&W.B[h.home].y1===Infinity){const u=W.U[W.B[h.home].us[0]];if(u&&n.hh&&n.hh.u!==u.id){const move=()=>{if(!here(n)||!n.hh)return;if(u.hh&&u.hh!==n.hh){for(const q of n.hh.ms.slice())joinHH(W,q,u.hh,t+.05)}else if(!u.hh)moveHH(W,n.hh,u.id,t+.05)};if(k==='orchard'||W.R()<.5)move()}}}
 function descIn(W,p,f){/* any living descendant in town, nearest generation first */let q=[p.id];const seen=new Set(q);for(let g=0;g<40&&q.length;g++){const n=[];for(const i of q)for(const c of W.P[i].ch)if(!seen.has(c)){seen.add(c);n.push(c);const x=W.P[c];if(here(x)&&(!f||f(x)))return x}q=n}return null}
 function descAll(W,p,f,cap=400){const o=[];let q=[p.id];const seen=new Set(q);for(let g=1;g<40&&q.length;g++){const n=[];for(const i of q)for(const c of W.P[i].ch)if(!seen.has(c)){seen.add(c);n.push(c);const x=W.P[c];if(!f||f(x))o.push([x,g]);if(o.length>=cap)return o}q=n}return o}
-const guard=(W,p,t)=>{if(p&&p.d0<t)p.d0=t+W.R()*9};
+const guard=(W,p,t)=>{if(p&&p.cam)return;if(p&&p.d0<t)p.d0=t+W.R()*9};
