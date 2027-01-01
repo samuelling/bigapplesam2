@@ -73,6 +73,13 @@ in leaf in January at the faster speeds. That is on purpose.
 - **Zoomed out comes first.** `DIR.hold` keeps the camera there for 16 seconds after a valley opens. Between stories it stays out
   for about 9. It sets off `SPD*2.5` years before the thing happens and is there just in time.
 - A caption is a subtitle in a close-up, and goes up into the sky in the wide view (`capPlace`).
+- **A zoom is a movement.** The old cards used to show only the distances in `STEPS`, which made a flight from the skyline to a room six
+  pictures in a row. Now `STEPS` is only where the camera may stand still; in between it draws every distance there is. Three things
+  move it: `flyTo` (straight in or out, or up and over to somebody far away), `zoomAt` (the wheel, the keys and two fingers, on a
+  spring, see `stepZoom`), and the slow drift in `stepCam`. All three go by the frames that are drawn.
+- **Lights turn into rooms.** Far and near are two ways of drawing. `NK` fades one into the other while the camera moves (`nearNow`).
+  The first rooms a browser draws are slow, so it takes some practice looks while the valley stands still (`practise`).
+- `test/zoom.js` watches every frame of some zooms: no jumps, no turning back, and a proper place to rest at the end.
 
 ## As a Mac screen saver
 
@@ -82,6 +89,8 @@ there builds it, tries it on macOS 15 and 26, and on `main` signs it and has App
 `mac2` artifact.
 
 - `SAVER` is what the Mac asked for, and null on the web. There is no window, pointer, sound or network.
+- It draws 30 frames a second, and every one the screen can show while the camera moves. The browser's own frames come first; the Mac's
+  `BAS2_TICK` only counts when there are none.
 - A screen saver's page can be taken for hidden, and then animation frames stop and timers all but stop. So nothing may wait for
   `setTimeout` or `requestAnimationFrame`: use `after(seconds, f)`, which goes by the page's own frames.
 - It goes on from the year it had got to (`BAS2_STATE`), and starts with the last picture of the valley (see the top of the file).
@@ -96,8 +105,9 @@ there builds it, tries it on macOS 15 and 26, and on `main` signs it and has App
   is swapped for one of the card's colors or a pattern of two (`dipData`), and the browser blows it up. `DPR` is then less
   than 1, so a size given in `n*DPR` can come to less than a dot; `fillRect` on the small canvas rounds to whole dots and
   never draws less than one.
-- The scene zooms in steps (`STEPS`) and moves by whole dots, so that windows stay the same size. `cam` is what is on the
-  screen; `SUB` holds what was rounded off and gives it back before the next move.
+- The scene stands still only at the distances in `STEPS`, and on whole dots, so that windows come out the same size. `cam` is what is
+  on the screen; `SUB` holds what was rounded off and gives it back before the next move. The patterns of dots go along with the
+  picture when it slides and stay put while it zooms (`dipFrom`).
 - CGA's colors are chosen by kind, warm, cool or neither (`solve4`), EGA's by eye (`solve`), VGA's 256 from what is in the
   picture (`vgaPick`). Small things, rooms, people and leaves get plain colors (`inkOf`, `fewWall`, `fewLook`, `fewLeaf`),
   because a pattern needs room. `CGAERA` says which set CGA uses in which age.

@@ -9828,7 +9828,7 @@ function dipData(D,w,h,ox=0,oy=0){const n=w*h;if(CARD.k==='vga'){if(vBad>0&&NOW-
 let scr=null,scrX=null,loCv=null,loX=null;
 /* four and sixteen colors need some things drawn differently; 256 is enough for everything */
 const few=()=>LOW!==null&&LOW.colors<=16;
-function setCard(k){const q=cam.s/DPR,mx=cam.x+VW/2/cam.s,my=cam.y+VH/2/cam.s;SUB.on=0;fly=null;PICC.clear();TSPR.clear();TMIX.clear();LOOKS.clear();ARTC.clear();TILEC.clear();tlBg=null;tlDirty=1;CARD=CARDS[k]||CARDS.svga;LOW=CARD.dots?CARD:null;palK='';vgaReset();VW=0;if(LOW){if(!loCv){loCv=document.createElement('canvas');loX=loCv.getContext('2d',{willReadFrequently:true});const f0=loX.fillRect.bind(loX);loX.fillRect=(x,y,w,h)=>{if(!(w>0&&h>0))return;const a=Math.round(x),b=Math.round(y);f0(a,b,Math.max(1,Math.round(x+w)-a),Math.max(1,Math.round(y+h)-b))}}cv=loCv;ctx=loX}else{cv=scr;ctx=scrX}resize();if(G){if(AUTO){const a=autoCam(T);cam.s=a.s;cam.x=a.x;cam.y=a.y}else{/* looking at somebody: still looking at them */cam.s=clamp(q*DPR,sMin,sMax);cam.x=mx-VW/2/cam.s;cam.y=my-VH/2/cam.s}clampCam()}bufF=-1;bufBox=null;skinOn();if(READING)READ_.fresh();if(!$('dlg').hidden)dlgClose()}
+function setCard(k){const q=cam.s/DPR,mx=cam.x+VW/2/cam.s,my=cam.y+VH/2/cam.s;SUB.on=0;fly=null;ZG=null;PICC.clear();TSPR.clear();TMIX.clear();LOOKS.clear();ARTC.clear();TILEC.clear();tlBg=null;tlDirty=1;CARD=CARDS[k]||CARDS.svga;LOW=CARD.dots?CARD:null;palK='';vgaReset();VW=0;if(LOW){if(!loCv){loCv=document.createElement('canvas');loX=loCv.getContext('2d',{willReadFrequently:true});const f0=loX.fillRect.bind(loX);loX.fillRect=(x,y,w,h)=>{if(!(w>0&&h>0))return;const a=Math.round(x),b=Math.round(y);f0(a,b,Math.max(1,Math.round(x+w)-a),Math.max(1,Math.round(y+h)-b))}}cv=loCv;ctx=loX}else{cv=scr;ctx=scrX}resize();if(G){if(AUTO){const a=autoCam(T);cam.s=a.s;cam.x=a.x;cam.y=a.y}else{/* looking at somebody: still looking at them */cam.s=clamp(q*DPR,sMin,sMax);if(LOW)cam.s=stepFor(cam.s);cam.x=mx-VW/2/cam.s;cam.y=my-VH/2/cam.s}clampCam()}bufF=-1;bufBox=null;skinOn();if(READING)READ_.fresh();if(!$('dlg').hidden)dlgClose()}
 /* the colors for this frame: CGA changes its set with the age, and everything on the screen changes with it */
 let PALNEW=0;
 function framePal(t){if(LOW.k==='cga'){const c=G?CGAERA[eraS(t)]||'pink':'green';if(usePal('cga'+c,CGAP[c]))PALNEW=1}else if(LOW.k==='ega'&&usePal('ega',RGBI))PALNEW=1}
@@ -9836,8 +9836,11 @@ function syncPal(t,quiet){framePal(t);if(!PALNEW)return;PALNEW=0;PICC.clear();AR
 /* changing it by hand: the monitor goes dark for a moment, the way they did */
 function pickCard(k,quiet){if(!CARDS[k])return;const go=()=>{setCard(k);store('gfx',k);cardMarks()};if(quiet||reduce){go();return}document.body.classList.add('sw');setTimeout(()=>{go();setTimeout(()=>document.body.classList.remove('sw'),110)},60)}
 const cardMarks=()=>document.querySelectorAll('[data-card]').forEach(b=>{if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',b.dataset.card===CARD.k?'true':'false')});
+/* where the patterns of dots begin: they go along with the picture when it slides, and stay where they are while it zooms, or they would swarm */
+const DIP={s:0,x:0,y:0,X:0,Y:0};
+function dipFrom(){const s=cam.s,x=Math.round(cam.x*s),y=Math.round(cam.y*s);if(s===DIP.s){DIP.X+=x-DIP.x;DIP.Y+=y-DIP.y}DIP.s=s;DIP.x=x;DIP.y=y}
 /* hand the finished picture to the screen */
-function showLow(){const im=loX.getImageData(0,0,VW,VH);const m=v=>((Math.round(v)%4)+4)%4;const D=new Uint32Array(im.data.buffer);dipData(D,VW,VH,m(cam.x*cam.s),m(cam.y*cam.s));if(SAVER)saverDots(D,NOW);scrX.putImageData(im,0,0)}
+function showLow(){const im=loX.getImageData(0,0,VW,VH);const D=new Uint32Array(im.data.buffer);dipFrom();dipData(D,VW,VH,DIP.X&3,DIP.Y&3);if(SAVER)saverDots(D,NOW);scrX.putImageData(im,0,0)}
 
 /* ============================================================
    The windows and the papers, on an old card.
@@ -10743,18 +10746,23 @@ function drawWeather(t,now){const c=eraS(t);if(c==='y'&&!reduce){const a=clamp((
 let cv,ctx,DPR=1,VW=0,VH=0;const cam={x:-200,y:-120,s:3};let camT=null,sMin=.4,sMax=30,AUTO=1,bufF=-1,bufBox=null,frameN=0;
 function resize(){const d=window.devicePixelRatio||1;let w,h;
   if(LOW){PIXEL=Math.max(Math.round(Math.max(2,Math.sqrt(innerWidth*innerHeight/LOW.dots))*d),1)/d;DPR=1/PIXEL;w=Math.ceil(innerWidth/PIXEL);h=Math.ceil(innerHeight/PIXEL)}else{PIXEL=1;DPR=Math.min(2,d);w=Math.round(innerWidth*DPR);h=Math.round(innerHeight*DPR)}
-  if(w===VW&&h===VH)return;VW=w;VH=h;cv.width=VW;cv.height=VH;if(cv!==scr){scr.width=VW;scr.height=VH}scr.style.width=LOW?VW*PIXEL+'px':'';scr.style.height=LOW?VH*PIXEL+'px':'';ctx.imageSmoothingEnabled=false;sMin=LOW?1/6:Math.max(.2,Math.min(VW/2300,VH*.8/1090));sMax=Math.max(24*DPR,Math.min(VW,VH)*.5/RW);bufF=-1;bufBox=null}
+  if(w===VW&&h===VH)return;VW=w;VH=h;cv.width=VW;cv.height=VH;if(cv!==scr){scr.width=VW;scr.height=VH}scr.style.width=LOW?VW*PIXEL+'px':'';scr.style.height=LOW?VH*PIXEL+'px':'';ctx.imageSmoothingEnabled=false;sMin=LOW?1/6:Math.max(.2,Math.min(VW/2300,VH*.8/1090));sMax=Math.max(24*DPR,Math.min(VW,VH)*.5/RW);if(LOW)sMax=STEPS.filter((k,i)=>!i||k<=sMax*1.001).pop();bufF=-1;bufBox=null}
 function clampCam(){cam.s=clamp(cam.s,sMin,sMax);clampPos()}
 function clampPos(){const vw=VW/cam.s,vh=VH/cam.s;cam.x=vw>2240?-vw/2:clamp(cam.x,-1120,1120-vw);const maxY=FOOT-vh,minY=-1500;cam.y=clamp(cam.y,Math.min(minY,maxY),maxY)}
 /* how much of the world there is to see this year */
 let EXT={x0:-120,x1:120,top:40},extAt=-1e9;
 function extent(t){if(Math.abs(t-extAt)<.4)return EXT;extAt=t;let x0=-70,x1=70,top=46;const W=G;if(t>=W.EB[1])for(const b of W.B){if(!b||b.y0>t||b.y1<=t||t>W.EB[7]&&floorsAt(b,t)<3)continue;if(b.x<x0)x0=b.x;if(b.x+b.w>x1)x1=b.x+b.w;const h=floorsAt(b,t)*CH+(b.row?HILL:0)+(b.k==='hq1'||b.k==='hq3'?90:b.k==='church'?72:26);if(h>top)top=h}if(t>W.EB[7]){const q=clamp((t-W.EB[7])/(W.EB[8]-W.EB[7]),0,1);x0=lerp(x0,-230,q*.0);x1=lerp(x1,230,q*.0)}
   if(t<W.EB[1]||t>W.EB[8]+2){x0=-240;x1=240;top=Math.max(60,top)}EXT={x0,x1,top};return EXT}
-/* On the old cards the picture zooms in steps that keep every window the same size, and moves by whole dots. What is on the screen is
-   in cam; what was rounded off waits here, and is given back before the next move. */
-const STEPS=[1/6,.25,.5,.75,1,2,3,6,9,12,18,24],SUB={on:0,r:1,x:0,y:0,ax:.5,ay:.5,i:0,a:0};
-function unsnap(){if(!SUB.on)return;SUB.on=0;const s=clamp(cam.s*SUB.r,sMin,sMax),ax=SUB.ax*VW,ay=SUB.ay*VH;cam.x+=ax/cam.s-ax/s+SUB.x;cam.y+=ay/cam.s-ay/s+SUB.y;cam.s=s}
-function snapCam(){if(!LOW)return;const s=cam.s;let i=0;while(i<STEPS.length-1&&STEPS[i+1]<=sMax*1.001&&s>Math.sqrt(STEPS[i]*STEPS[i+1]))i++;if(Math.abs(i-SUB.i)===1&&Math.abs(Math.log(s/Math.sqrt(STEPS[i]*STEPS[SUB.i])))<.04)i=SUB.i;SUB.i=i;const k=STEPS[i],ax=SUB.ax*VW,ay=SUB.ay*VH,x=cam.x+ax/s-ax/k,y=cam.y+ay/s-ay/k;cam.s=k;cam.x=x;cam.y=y;clampPos();cam.x=Math.round(cam.x*k)/k;cam.y=Math.round(cam.y*k)/k;SUB.on=1;SUB.r=s/k;SUB.x=x-cam.x;SUB.y=y-cam.y}
+/* ---------- standing still, and moving ----------
+   On the old cards the picture stands still only at distances where every window comes out the same size (STEPS), and on whole dots.
+   On the way from one to another it is drawn at every distance in between, so a zoom is a movement and not a few pictures in a row.
+   cam is where the camera is, and what is on the screen; what was rounded off while it stands still waits in SUB. */
+const STEPS=[1/6,.25,.5,.75,1,2,3,6,9,12,18,24],SUB={on:0,x:0,y:0,a:0};
+/* where to stop: the nearest step, or the next one in the direction it is going */
+function stepFor(s,dir=0){let i=0;while(i<STEPS.length-1&&STEPS[i+1]<=sMax&&STEPS[i+1]<=s*1.0001)i++;const a=STEPS[i],b=STEPS[i+1];if(s<=a||!b||b>sMax)return a;return Math.log(s/a)/Math.log(b/a)>(dir>0?.12:dir<0?.88:.5)?b:a}
+const onStep=s=>!LOW||STEPS.includes(s),zooming=()=>!!ZG||!!fly&&fly.z||!onStep(cam.s);
+function unsnap(){if(!SUB.on)return;SUB.on=0;cam.x+=SUB.x;cam.y+=SUB.y}
+function snapCam(){if(!LOW||zooming())return;const k=cam.s,x=cam.x,y=cam.y;cam.x=Math.round(x*k)/k;cam.y=Math.round(y*k)/k;SUB.on=1;SUB.x=x-cam.x;SUB.y=y-cam.y}
 /* the step for the whole view: the biggest one that (nearly) fits */
 function wideStep(s){let i=0;while(i<STEPS.length-1&&STEPS[i+1]<=s*1.2)i++;if(i===SUB.a+1&&STEPS[i]>s*1.14)i=SUB.a;SUB.a=i;return STEPS[i]}
 /* Zoomed out: the whole valley from side to side, never less than WIDE of it, and the street on the bottom edge of the screen. */
@@ -10762,30 +10770,61 @@ const WIDE=1280;
 function autoCam(t){const e=extent(t),w=Math.max(clamp(VW/DPR*1.1,720,WIDE),e.x1-e.x0+68),fit=Math.min(VW/w,VH*(LOW?.83:.92)/(e.top+FOOT)),s=LOW?wideStep(fit):clamp(fit,sMin,sMax);let cx=t<G.EB[3]?lerp(APX+30,(e.x0+e.x1)/2,clamp(popNow(t)/500,0,1)):(e.x0+e.x1)/2;
   /* when it doesn't all fit, drift along the street and back */
   const room=Math.max(0,(e.x1-e.x0)/2-VW/s/2+20);if(room>0)cx+=Math.sin(NOW*.021)*Math.min(room,600)*(t<G.EB[1]+40?.3:.85);return{s,x:cx-VW/s/2,y:FOOT-VH/s}}
+/* ---------- flying somewhere ----------
+   A zoom goes straight: the edges of the picture travel in straight lines from where they are to where they will be, so it never goes by
+   way of the empty sky. To somebody far off at the same distance it goes up and over, like a hop, and not past every house on the way.
+   It goes by the frames that are drawn, so a slow one makes it late but never makes it jump. */
 let fly=null;
-const ease=e=>e<.5?4*e*e*e:1-Math.pow(-2*e+2,3)/2;
-function flyTo(wx,wy,s1,dur=1.3){SUB.ax=SUB.ay=.5;fly={c0:{x:cam.x+VW/2/cam.s,y:cam.y+VH/2/cam.s},c1:{x:wx,y:wy},s0:cam.s,s1:clamp(s1,sMin,sMax),t0:NOW,dur:reduce?.01:dur}}
-/* how far the middle of the picture has to be on its way when the scale has got to s: so that it is one straight zoom, and never goes
-   by way of the empty sky */
-const zoomW=(s,a,b,k)=>Math.abs(Math.log(b/a))<.05?k:clamp((1/s-1/a)/(1/b-1/a),0,1);
-function stepCam(dt,t){if(CUT.size&&(AUTO||cam.s/DPR<2.4)&&!fly){CUT.clear();bufF=-1}if(AUTO&&!fly){const a=autoCam(t);if(Math.abs(Math.log(a.s/cam.s))>.5)flyTo(a.x+VW/2/a.s,a.y+VH/2/a.s,a.s,2.2)}
-  if(fly){const e=Math.min(1,(NOW-fly.t0)/fly.dur),k=ease(e),s=Math.exp(Math.log(fly.s0)+(Math.log(fly.s1)-Math.log(fly.s0))*k),w=zoomW(s,fly.s0,fly.s1,k);cam.s=s;cam.x=fly.c0.x+(fly.c1.x-fly.c0.x)*w-VW/2/s;cam.y=fly.c0.y+(fly.c1.y-fly.c0.y)*w-VH/2/s;clampCam();if(e>=1)fly=null;return}
-  if(AUTO){SUB.ax=SUB.ay=.5;const a=autoCam(t),k=1-Math.exp(-dt*(SPDNOW>6?2.4:.9)),s0=cam.s,s=Math.exp(Math.log(s0)+(Math.log(a.s)-Math.log(s0))*k),w=zoomW(s,s0,a.s,k),cx=cam.x+VW/2/s0,cy=cam.y+VH/2/s0;cam.s=s;cam.x=cx+(a.x+VW/2/a.s-cx)*w-VW/2/s;cam.y=cy+(a.y+VH/2/a.s-cy)*w-VH/2/s;clampCam()}}
-function zoomAt(f,sx,sy){SUB.ax=sx/VW;SUB.ay=sy/VH;const wx=cam.x+sx/cam.s,wy=cam.y+sy/cam.s;cam.s=clamp(cam.s*f,sMin,sMax);cam.x=wx-sx/cam.s;cam.y=wy-sy/cam.s;clampCam()}
+/* where the camera stops if it is to look at x, y from this close: inside the valley, and on whole dots */
+function stopAt(x,y,s){const o={...cam};cam.s=s;cam.x=x-VW/2/s;cam.y=y-VH/2/s;clampPos();const r={s,x:LOW?Math.round(cam.x*s)/s:cam.x,y:LOW?Math.round(cam.y*s)/s:cam.y};Object.assign(cam,o);return r}
+function flyTo(wx,wy,s1,dur=1.3){ZG=null;s1=clamp(s1,sMin,sMax);if(LOW)s1=stepFor(s1);const A={...cam},B=stopAt(wx,wy,s1),q=Math.abs(Math.log(s1/A.s)),far=Math.hypot((B.x+VW/2/s1-A.x-VW/2/A.s)*s1/VW,(B.y+VH/2/s1-A.y-VH/2/A.s)*s1/VH),hop=q<.3&&far>.9?Math.min(Math.log(1+(far-.9)*.9),Math.max(0,Math.log(Math.min(A.s,s1)/sMin))):0;
+  fly={A,B,c1:{x:wx,y:wy},s1,hop,z:q>1e-9||hop>0,p:0,dur:reduce?.01:Math.max(dur,q*.72,hop?.9+hop*.8:0)}}
+function stepFly(dt){const{A,B,hop}=fly;fly.p+=Math.min(dt,.04)/fly.dur;if(fly.p>=1){Object.assign(cam,B);fly=null;return}const k=smooth(fly.p);
+  if(!hop&&Math.abs(Math.log(B.s/A.s))>.05){const s=A.s*Math.pow(B.s/A.s,k),w=(1/s-1/A.s)/(1/B.s-1/A.s);cam.s=s;cam.x=lerp(A.x,B.x,w);cam.y=lerp(A.y,B.y,w);return}
+  const s=fly.z?A.s*Math.pow(B.s/A.s,k)*Math.exp(-hop*4*k*(1-k)):A.s;cam.s=s;cam.x=lerp(A.x+VW/2/A.s,B.x+VW/2/B.s,k)-VW/2/s;cam.y=lerp(A.y+VH/2/A.s,B.y+VH/2/B.s,k)-VH/2/s;clampPos()}
+/* ---------- zooming by hand ----------
+   The wheel and the keys say how far, and the camera goes there as if on a spring: it never starts, stops or turns round all at once. Two
+   fingers have it in their hands. On an old card it ends at a distance it can stand still at, the next one in the direction it was going:
+   at once for a notch of a mouse wheel, and out of the tail of a swipe. What is under the pointer stays under the pointer. */
+let ZG=null,FINGERS=0;
+function zoomAt(f,sx,sy,held){fly=null;const l=Math.log(f),a=Math.abs(l),o=ZG,dir=a>.002?Math.sign(l):o?o.dir:0,same=o&&!o.rest&&o.dir===dir,s=clamp((same?(dir<0?Math.min:Math.max)(o.s,cam.s):cam.s)*f,sMin,sMax),top=same?Math.max(o.top*.97,a):a,tail=same&&a<top*.35?o.tail+1:0;
+  ZG={s,to:LOW&&!held&&(a>.1||tail>3)?stepFor(s,dir):s,v:o?o.v:0,w:a>.1?16:28,top,tail,sx,sy,wx:cam.x+sx/cam.s,wy:cam.y+sy/cam.s,at:NOW,dir,rest:0};if(held||reduce)stepZoom(0,1)}
+function stepZoom(dt,now_){const z=ZG;if(LOW&&!z.rest&&FINGERS<2&&NOW-z.at>.13){z.rest=1;z.to=stepFor(z.s,z.dir)}
+  /* so that it ends on whole dots */if(LOW&&onStep(z.to)){const k=z.to;z.wx=Math.round((z.wx-z.sx/k)*k)/k+z.sx/k;z.wy=Math.round((z.wy-z.sy/k)*k)/k+z.sy/k}
+  const d=Math.log(cam.s/z.to),w=z.to===z.s&&!z.rest?z.w:11.5,c=z.v+w*d,e=Math.exp(-w*dt);let d1=(d+c*dt)*e;z.v=(z.v-w*c*dt)*e;const m=5.5*dt;if(Math.abs(d1-d)>m&&!now_){d1=d+Math.sign(d1-d)*m;z.v=clamp(z.v,-5.5,5.5)}
+  if(now_||Math.abs(d1)<.006&&Math.abs(z.v)<.6){cam.s=z.to;z.v=0}else cam.s=z.to*Math.exp(d1);cam.x=z.wx-z.sx/cam.s;cam.y=z.wy-z.sy/cam.s;clampPos();if(cam.s===z.to&&(z.rest||!LOW))ZG=null}
+function stepCam(dt,t){if(CUT.size&&(fly&&AUTO?!isNear():!fly&&(AUTO||cam.s/DPR<2.4))){CUT.clear();bufF=-1}if(AUTO)ZG=null;
+  if(!ZG&&LOW&&!AUTO&&!fly&&!onStep(cam.s)){zoomAt(1,VW/2,VH/2);if(ZG){ZG.rest=1;ZG.to=stepFor(cam.s)}}if(ZG){stepZoom(dt,reduce);return}
+  if(AUTO&&!fly){const a=autoCam(t),q=Math.abs(Math.log(a.s/cam.s));if(q>(LOW?1e-9:.5))flyTo(a.x+VW/2/a.s,a.y+VH/2/a.s,a.s,q>.5?2.2:1.3)}
+  if(fly){stepFly(dt);return}
+  if(AUTO){const a=autoCam(t),k=1-Math.exp(-dt*(SPDNOW>6?2.4:.9)),s0=cam.s,s=a.s===s0?s0:s0*Math.pow(a.s/s0,k),w=Math.abs(Math.log(a.s/s0))<.05?k:clamp((1/s-1/s0)/(1/a.s-1/s0),0,1),cx=cam.x+VW/2/s0,cy=cam.y+VH/2/s0;cam.s=s;cam.x=cx+(a.x+VW/2/a.s-cx)*w-VW/2/s;cam.y=cy+(a.y+VH/2/a.s-cy)*w-VH/2/s;clampCam()}}
 /* houses in front of the room being looked at are drawn as outlines, so you can see past them */
 const CUT=new Set();
 function drawGhostB(b,t){const v=floorsAt(b,t);if(v<=0)return;const h=v*CH,c=P('#3a3e54'),d=P('#23263a');fr(b.x,-h-2,b.w,1,c);fr(b.x,-h-2,1,h+2,c);fr(b.x+b.w-1,-h-2,1,h+2,c);for(let f=1;f<v;f++)for(let x=b.x+3;x<b.x+b.w-2;x+=6)fr(x,-f*CH,2,1,d)}
 function outdoors(t,now,f8){ /* back to front */
-  const B=G.B,x0=cam.x-40,x1=cam.x+VW/cam.s+40;const row=r=>{for(const b of B){if(!b||b.row!==r||b.y0>t||b.y1<=t||b.x+b.w<x0||b.x>x1)continue;if(r===0&&!FAR&&CUT.has(b.id)){drawGhostB(b,t);continue}drawB(b,t,now,f8)}};
+  const B=G.B,x0=cam.x-40,x1=cam.x+VW/cam.s+40;const row=r=>{for(const b of B){if(!b||b.row!==r||b.y0>t||b.y1<=t||b.x+b.w<x0||b.x>x1)continue;if(r===0&&CUT.has(b.id)&&(!FAR||NK>.5)){if(!FAR)drawGhostB(b,t);continue}drawB(b,t,now,f8)}};
   if(FAR||S){drawHill(t,now);onHill(()=>{drawForest(0,t,now);row(1);drawForest(3,t,now)})}drawForest(1,t,now);drawApple(t,now);row(0);drawGround(t,now);drawLamps(t,now);drawWild(t,now);drawTraffic(t,now);drawWalkers(t,now)}
 /* close enough to see into the rooms: on the old cards, when a dot of the picture is at most one dot of the world */
 const isNear=()=>LOW?cam.s>=.97:cam.s/DPR>=1.35;
+/* From far away a window is a light, from close by it is a room. NK says how much of a room: while the camera moves the one fades into
+   the other, and when it stands still it is one of the two. Rooms are a lot to draw when there are hundreds of them, so with SVGA they
+   come a little later on the way in, and go sooner on the way out. */
+let NK=0,nkS=0,nkT=0;
+function nearNow(now){const u=LOW?1:DPR,s=cam.s/u,to=(fly?fly.s1:ZG?ZG.to:0)/u,r=LOW?.97:1.35,on=s>=(!to||to>=r&&NK>0&&s>=r?r:to<r?(LOW?1.35:2.8):LOW?.8:2),dt=clamp(now-nkT,0,.05);
+  if(!to&&cam.s!==nkS)NK=on?1:0;else if(!LOW&&to&&!on&&s<1.6)NK=0;else NK=clamp(NK+(on?dt:-dt)/.26,0,1);nkS=cam.s;nkT=now;return NK}
+/* is anything on the move that should be drawn as often as the screen can show it? */
+const moving=()=>!!fly||!!ZG||NK>0&&NK<1;
+let bufMs=0,bufAt=0;
 function ensureBuf(t,now,f8){const z=LOW?cam.s*3:cam.s/DPR,want=z>=9?3:z>=5?2:1,vw=VW/cam.s,vh=Math.min(VH/cam.s,SHORE+3-cam.y);if(vh<=0)return false;
-  const inside=bufBox&&want===S&&cam.x>=BX&&cam.y>=BY&&cam.x+vw<=BX+BW&&cam.y+vh<=BY+BH;if(inside&&f8===bufF)return true;
+  const inside=bufBox&&want===S&&cam.x>=BX&&cam.y>=BY&&cam.x+vw<=BX+BW&&cam.y+vh<=BY+BH;if(inside&&(f8===bufF||bufF>=0&&bufMs>5&&moving()&&now-bufAt<.5&&now>=bufAt))return true;const ms0=performance.now();
   if(!inside||BW*BH>vw*vh*2.8){const m=Math.ceil(Math.max(10,vw*.1));BX=Math.floor(cam.x)-m;BY=Math.floor(cam.y)-m;const nw=Math.ceil(vw)+2*m,nh=Math.min(Math.ceil(vh)+2*m,SHORE+2-BY);if(nw!==BW||nh!==BH||want!==S){BW=nw;BH=Math.max(2,nh);S=want;BWs=BW*S;bufImg=new ImageData(BW*S,BH*S);B32=new Uint32Array(bufImg.data.buffer);if(bufCv.width<BW*S)bufCv.width=BW*S;if(bufCv.height<BH*S)bufCv.height=BH*S;bctx=bufCv.getContext('2d')}bufBox=1}
-  B32.fill(0);clipAll();FAR=false;R2=R2buf;outdoors(t,now,f8);bctx.putImageData(bufImg,0,0);bufF=f8;return true}
+  B32.fill(0);clipAll();FAR=false;R2=R2buf;outdoors(t,now,f8);bctx.putImageData(bufImg,0,0);bufF=f8;bufAt=now;bufMs=performance.now()-ms0;return true}
+/* The first rooms a browser draws take it several times as long as the next ones, and they used to come in the middle of the first zoom.
+   So it gets a few small looks for practice while the whole valley stands still. Nobody sees them. */
+let PRACT=0;
+function practise(t,now,f8){if(PRACT>7||frameN%20||moving()||isNear()||!LIVE.length)return;const q=posOfPerson(LIVE[(PRACT*37+11)%LIVE.length],t);PRACT++;if(!q)return;const o={...cam};cam.s=LOW?[1.5,3,2.5][PRACT%3]:DPR*(PRACT%2?4.6:7);cam.x=q.x-VW/2/cam.s;cam.y=q.y-VH/2/cam.s;clampPos();bufF=-1;ensureBuf(t,now,f8);bufF=-1;bufBox=null;Object.assign(cam,o);R2=R2ov;FAR=true}
 function drawScene(t,now){frameN++;if(LOW)syncPal(t);ctx.imageSmoothingEnabled=false;const f8=Math.floor(now*9);refreshLive(t);R2=R2ov;FAR=true;drawSky(now,t);drawRidge(t,now);drawAir(t,now);
-  if(!isNear())outdoors(t,now,f8);else if(ensureBuf(t,now,f8))ctx.drawImage(bufCv,0,0,BW*S,BH*S,(BX-cam.x)*cam.s,(BY-cam.y)*cam.s,BW*cam.s,BH*cam.s);
+  const nk=nearNow(now);if(nk===0)practise(t,now,f8);if(nk<1)outdoors(t,now,f8);if(nk>0&&ensureBuf(t,now,f8)){ctx.globalAlpha=few()?Math.ceil(nk*6)/6:nk;ctx.drawImage(bufCv,0,0,BW*S,BH*S,(BX-cam.x)*cam.s,(BY-cam.y)*cam.s,BW*cam.s,BH*cam.s);ctx.globalAlpha=1}
   R2=R2ov;FAR=true;const dk=dimK();if(dk>0){const gy=(SHORE-cam.y)*cam.s;ctx.globalAlpha=.82*dk;ctx.fillStyle='#04050c';ctx.fillRect(0,0,VW,Math.max(0,gy));ctx.globalAlpha=1}
   drawForest(2,t,now);drawSea(now,t);if(seaAt(t)<-4)drawTraffic(t,now);drawFx(now,t);drawWeather(t,now);if(SAVER&&!LOW)saverFade(now);if(LOW)showLow()}
 /* ---------- what is under the pointer ---------- */
@@ -10961,23 +11000,26 @@ function peek(){const A=LIVE.filter(p=>T-p.b>9&&posOfPerson(p,T));if(!A.length){
 function hitAt(x,y){return G?pick(x*DPR,y*DPR):null}
 function clickAt(x,y){const h=hitAt(x,y);$('hint').classList.add('gone');if(!h){return}setWatch(false);const near=cam.s/DPR>3;if(h.k==='person'){if(near){READ_.open('p'+h.p.id)}else visit(h.p);return}if(h.k==='tree'){if(cam.s/DPR<2.4)flyTo(APX,-24,zoomFor(),1.2);else READ_.open('tree');return}
   if(near){READ_.open(h.u?'u'+h.u.id:'b'+h.b.id);return}AUTO=0;const wx=cam.x+x*DPR/cam.s,wy=cam.y+y*DPR/cam.s;flyTo(wx,Math.min(wy,-16),zoomFor(),1.3)}
-function hands(){const c=$('c'),P=new Map();let moved=0,pd=0,t0=0;const pt=ev=>({x:ev.clientX,y:ev.clientY});const user=()=>{if(DIR.on)setWatch(false);AUTO=0;fly=null;poke()};
-  c.addEventListener('pointerdown',ev=>{c.setPointerCapture(ev.pointerId);P.set(ev.pointerId,pt(ev));moved=0;t0=performance.now();if(P.size===2){const[a,b]=[...P.values()];pd=Math.hypot(a.x-b.x,a.y-b.y)}poke()});
-  c.addEventListener('pointermove',ev=>{if(!P.has(ev.pointerId)){if(ev.pointerType==='mouse'){hov={x:ev.clientX,y:ev.clientY};poke()}return}const q=P.get(ev.pointerId),n=pt(ev);if(P.size===1){const dx=n.x-q.x,dy=n.y-q.y;moved+=Math.abs(dx)+Math.abs(dy);if(moved>5){user();c.classList.add('drag');cam.x-=dx*DPR/cam.s;cam.y-=dy*DPR/cam.s;clampCam()}else return}P.set(ev.pointerId,n);if(P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);user();moved=99;if(pd>0)zoomAt(d/pd,(a.x+b.x)/2*DPR,(a.y+b.y)/2*DPR);pd=d}});
-  const up=ev=>{if(!P.has(ev.pointerId))return;const n=P.size;P.delete(ev.pointerId);c.classList.remove('drag');if(n===1&&moved<=5&&ev.type==='pointerup'&&performance.now()-t0<700)clickAt(ev.clientX,ev.clientY)};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+/* slide the picture by so many dots, also in the middle of a zoom */
+function slide(dx,dy){const a=dx/cam.s,b=dy/cam.s;cam.x-=a;cam.y-=b;if(ZG){ZG.wx-=a;ZG.wy-=b}clampCam()}
+function hands(){const c=$('c'),P=new Map();let moved=0,pd=0,pm=null,t0=0;const pt=ev=>({x:ev.clientX,y:ev.clientY});const user=()=>{if(DIR.on)setWatch(false);AUTO=0;fly=null;poke()};
+  c.addEventListener('pointerdown',ev=>{c.setPointerCapture(ev.pointerId);P.set(ev.pointerId,pt(ev));FINGERS=P.size;moved=0;t0=performance.now();if(P.size===2){const[a,b]=[...P.values()];pd=Math.hypot(a.x-b.x,a.y-b.y);pm={x:(a.x+b.x)/2,y:(a.y+b.y)/2}}poke()});
+  c.addEventListener('pointermove',ev=>{if(!P.has(ev.pointerId)){if(ev.pointerType==='mouse'){hov={x:ev.clientX,y:ev.clientY};poke()}return}const q=P.get(ev.pointerId),n=pt(ev);if(P.size===1){const dx=n.x-q.x,dy=n.y-q.y;moved+=Math.abs(dx)+Math.abs(dy);if(moved>5){user();c.classList.add('drag');slide(dx*DPR,dy*DPR)}else return}P.set(ev.pointerId,n);if(P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};user();moved=99;/* the picture stays under both fingers */slide((m.x-pm.x)*DPR,(m.y-pm.y)*DPR);if(pd>0&&d>0)zoomAt(d/pd,m.x*DPR,m.y*DPR,1);pd=d;pm=m}});
+  const up=ev=>{if(!P.has(ev.pointerId))return;const n=P.size;P.delete(ev.pointerId);FINGERS=P.size;c.classList.remove('drag');if(n===1&&moved<=5&&ev.type==='pointerup'&&performance.now()-t0<700)clickAt(ev.clientX,ev.clientY)};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
   c.addEventListener('wheel',ev=>{ev.preventDefault();user();const f=Math.exp(-clamp(ev.deltaY*(ev.deltaMode?16:1),-240,240)*(ev.ctrlKey?.011:.0022));zoomAt(f,ev.clientX*DPR,ev.clientY*DPR)},{passive:false});for(const g of['gesturestart','gesturechange'])document.addEventListener(g,ev=>ev.preventDefault());
   /* the strip of years */
   const tl=$('tl');let td=0,was=0;const at=ev=>{const r=tl.getBoundingClientRect();return G.EB[0]+clamp((ev.clientX-r.left)/r.width,0,1)*(G.EB[9]-G.EB[0])};tl.addEventListener('pointerdown',ev=>{if(!G)return;td=1;was=PAUSE;PAUSE=true;tl.setPointerCapture(ev.pointerId);jump(at(ev));AUTO=1;fly=null});tl.addEventListener('pointermove',ev=>{if(td){jump(at(ev));poke()}});const te=()=>{if(td){td=0;PAUSE=was;hash_()}};tl.addEventListener('pointerup',te);tl.addEventListener('pointercancel',te);tl.addEventListener('keydown',ev=>{const d={ArrowLeft:-1,ArrowRight:1,PageDown:-25,PageUp:25}[ev.key];if(d){ev.preventDefault();ev.stopPropagation();jump(T+d*(ev.shiftKey?10:1))}});
   $('pause').onclick=()=>setPause(!PAUSE);document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{setSpeed(+b.dataset.sp);store('spd',SPD)});$('watch').onclick=()=>setWatch(!DIR.on);$('peek').onclick=peek;$('out').onclick=()=>{zoomOut()};$('desk').onclick=()=>READ_.open('desk');$('fut').onclick=()=>futDialog(false);$('new').onclick=()=>futDialog(true);$('snd').onclick=()=>{sndOn(!SND);store('snd',SND)};document.querySelectorAll('button[data-card]').forEach(b=>b.onclick=()=>pickCard(b.dataset.card));$('capb').onclick=()=>{if(capId)READ_.open(capId)};$('dX').onclick=dlgClose;
   const mini=(v,q)=>{$('hud').hidden=v;$('hudIco').hidden=!v;if(!q)store('mini',v?1:0)};$('hudMin').onclick=()=>mini(true);$('hudIco').onclick=()=>mini(false);dragWin($('hud'),$('hudTb'));hands.mini=mini;
-  addEventListener('keydown',ev=>{if(ev.metaKey||ev.ctrlKey||ev.altKey)return;const k=ev.key,inp=/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName);if(k==='Escape'){if(!$('dlg').hidden)dlgClose();else if(!$('web').hidden)READ_.close();else zoomOut();return}if(inp)return;if(!$('web').hidden){if(k==='Backspace'||k==='ArrowLeft'&&ev.shiftKey){ev.preventDefault();READ_.go(-1)}return}if(!$('dlg').hidden)return;poke();if(k===' '){if(/BUTTON/.test(ev.target.tagName))return;ev.preventDefault();setPause(!PAUSE);return}const s={1:.04,2:.3,3:1.5,4:8}[k];if(s){setSpeed(s);return}switch(k.toLowerCase()){case'w':setWatch(!DIR.on);break;case'p':peek();break;case'r':READ_.open('desk');break;case'm':sndOn(!SND);break;case'g':{const A=Object.keys(CARDS);pickCard(A[(A.indexOf(CARD.k)+1)%A.length]);break}case'arrowleft':case'arrowright':case'arrowup':case'arrowdown':{ev.preventDefault();user();const d=VW*.09/cam.s;cam.x+=k==='ArrowLeft'?-d:k==='ArrowRight'?d:0;cam.y+=k==='ArrowUp'?-d:k==='ArrowDown'?d:0;clampCam();break}case'+':case'=':user();zoomAt(1.25,VW/2,VH/2);break;case'-':user();zoomAt(.8,VW/2,VH/2);break}});
+  addEventListener('keydown',ev=>{if(ev.metaKey||ev.ctrlKey||ev.altKey)return;const k=ev.key,inp=/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName);if(k==='Escape'){if(!$('dlg').hidden)dlgClose();else if(!$('web').hidden)READ_.close();else zoomOut();return}if(inp)return;if(!$('web').hidden){if(k==='Backspace'||k==='ArrowLeft'&&ev.shiftKey){ev.preventDefault();READ_.go(-1)}return}if(!$('dlg').hidden)return;poke();if(k===' '){if(/BUTTON/.test(ev.target.tagName))return;ev.preventDefault();setPause(!PAUSE);return}const s={1:.04,2:.3,3:1.5,4:8}[k];if(s){setSpeed(s);return}switch(k.toLowerCase()){case'w':setWatch(!DIR.on);break;case'p':peek();break;case'r':READ_.open('desk');break;case'm':sndOn(!SND);break;case'g':{const A=Object.keys(CARDS);pickCard(A[(A.indexOf(CARD.k)+1)%A.length]);break}case'arrowleft':case'arrowright':case'arrowup':case'arrowdown':{ev.preventDefault();user();const d=VW*.09;slide(k==='ArrowLeft'?d:k==='ArrowRight'?-d:0,k==='ArrowUp'?d:k==='ArrowDown'?-d:0);break}case'+':case'=':user();zoomAt(1.25,VW/2,VH/2);break;case'-':user();zoomAt(.8,VW/2,VH/2);break}});
   addEventListener('hashchange',()=>{const h=readHash();if(!h||!G)return;if(h.seed!==G.seed||h.path&&h.path!==G.path||h.pace&&h.pace!==G.pace||h.cyc!==(G.prev?G.cyc:1))begin(h.seed,h,h.t,()=>{if(h.page)READ_.open(h.page)});else{if(h.t&&Math.abs(h.t-T)>1.5)jump(h.t);if(h.page&&h.page!==READ_.cur)READ_.open(h.page)}});addEventListener('pagehide',save_)}
 let hov=null,hovAt=0,pokeT=0;function poke(){pokeT=NOW;document.body.classList.remove('idle')}
-/* one frame, and the loop that asks for them */
-let lastF=0,FRAMES=0;
-function frame_(ms){const now=ms/1000+saverOff,dt=clamp(now-lastF,0,.1);if(SAVER&&Math.abs(now-lastF)<.024)return;lastF=NOW=now;FRAMES++;const off=saverOff;runWaiting();if(!G||off!==saverOff)return;tick(now,dt);seasonStep(dt,T);DIR.step();unsnap();stepCam(dt,T);snapCam();drawScene(T,now);capStep();if(SAVER){saverStep();return}drawHud(now);soundStep(now);
+/* One frame, and the loop that asks for them. The screen saver draws every other one, 30 a second, and all of them while the camera
+   moves. */
+let lastF=0,FRAMES=0,rafAt=-1e9;
+function frame_(ms){const now=ms/1000+saverOff,dt=clamp(now-lastF,0,.1);if(SAVER&&now>=lastF&&now-lastF<(moving()?.012:.028))return;lastF=NOW=now;FRAMES++;const off=saverOff;runWaiting();if(!G||off!==saverOff)return;tick(now,dt);seasonStep(dt,T);DIR.step();unsnap();stepCam(dt,T);snapCam();drawScene(T,now);capStep();if(SAVER){saverStep();return}drawHud(now);soundStep(now);
   if(hov&&now-hovAt>.08){hovAt=now;const z=hitAt(hov.x,hov.y);scr.classList.toggle('hit',!!z)}if(now-pokeT>14&&DIR.on&&!READING&&$('dlg').hidden&&document.hasFocus())document.body.classList.add('idle')}
-function run_(){const loop=ms=>{requestAnimationFrame(loop);frame_(ms)};requestAnimationFrame(loop)}
+function run_(){const loop=ms=>{requestAnimationFrame(loop);rafAt=performance.now();frame_(ms)};requestAnimationFrame(loop)}
 function start(){scr=cv=$('c');scrX=ctx=cv.getContext('2d');bufCv=document.createElement('canvas');resize();if(SAVER){saverStart();return}const q=new URLSearchParams(location.search),cd=q.get('card')||store('gfx'),ck=CARDS[cd]?cd:'vga';if(ck!=='svga')setCard(ck);cardMarks();addEventListener('resize',()=>{resize();if(LOW){skinOn();tlDirty=1}});hands();readerEvents();const h=readHash(),l=last_(h),at=sess('at');if(h&&l)h.prev=l.prev;if(h&&at&&at.h===location.hash&&at.t)h.t=at.t;MARG=store('marg')===0?0:1;$('cMarg').checked=!!MARG;const sp=store('spd');if(sp)setSpeed(sp);
   const o=h?h:q.get('seed')?{seed:+q.get('seed'),path:q.get('path')||'',pace:q.get('pace')||'',t:q.get('t')?+q.get('t'):null,page:q.get('page')}:l?l:{seed:HOME.seed,path:HOME.path,pace:HOME.pace,t:null};
   begin(o.seed,o,o.t,()=>{if(q.get('speed')!==null&&q.get('speed')!==undefined){SPD=+q.get('speed')}if(q.get('watch')==='0')setWatch(false);if(q.get('z')){setWatch(false);AUTO=0;cam.s=+q.get('z')*DPR;cam.x=+(q.get('x')||0)-VW/cam.s/2;cam.y=+(q.get('y')||-60)-VH/cam.s/2;clampCam()}if(o.page)READ_.open(o.page);if(store('snd')&&!q.get('seed')){const f=()=>{sndOn(1);removeEventListener('pointerdown',f)};addEventListener('pointerdown',f)}});
@@ -10996,7 +11038,7 @@ const HOME={seed:5,path:'neon',pace:'steady'};
      display   which screen this is (each has its own valley); preview, in the little window in System Settings
      state     what BAS2_STATE said last time
    There is no window, no pointer, no sound and no network here, and nothing waits for the browser's timers (see after()): the
-   Mac calls BAS2_TICK 30 times a second. Fades are drawn in the picture, because CSS ones can stop too.
+   Mac calls BAS2_TICK 60 times a second, in case the browser takes the page for hidden and stops giving it frames. Fades are drawn in the picture, because CSS ones can stop too.
 
    Starting the page and growing the valley takes a few seconds. Rather than wait in the dark, the Mac puts up the last picture of
    the whole valley at once (an old card's picture is small enough to keep), behind the page, which is see-through until it has
@@ -11014,7 +11056,8 @@ function saverStart(){const S=SAVER,k=S.display|0;document.body.classList.add('s
   else if(h)o=k?{seed:1+hx(h.seed,k,0x5A7E)%999998,path:saverU,pace:'',t:null}:{...h,path:saverU||h.path};
   else o={seed:1+Math.floor(Math.random()*999998),path:saverU,pace:'',t:null};
   const yr=document.createElement('div');yr.id='yr';yr.hidden=!S.year;document.body.appendChild(yr);
-  window.BAS2_TICK=()=>{frame_(performance.now());return G?FRAMES:0};
+  /* the browser's own frames come exactly when the screen can show them, so the Mac's only count when there are none */
+  window.BAS2_TICK=()=>{const p=performance.now();if(p-rafAt>100)frame_(p);return G?FRAMES:0};
   window.BAS2_STATE=()=>{if(!G)return'';if(LOW&&!S.preview&&NOW-saverPicAt>9&&saverT0<NOW-2&&saverWide()&&!FXS.some(f=>/^(dark|quiet|flood|ice)$/.test(f.k))){saverPicAt=NOW;try{saverPic={i:scr.toDataURL('image/png'),n:Math.round(NOW*100)/100,z:SEAP,q:Math.round(T*100)/100,x:Math.round((cam.x+(SUB.on?SUB.x:0))*100)/100}}catch(e){}}
     return JSON.stringify({s:G.seed,f:G.path,p:G.pace,t:Math.round(T*100)/100,c:G.cyc,b:G.prev||undefined,v:saverV,u:saverU,z:Math.round((LOW&&saverPic&&saverPic.z||SEAP)*1000)/1000,...(LOW&&saverPic?{i:saverPic.i,n:saverPic.n,q:saverPic.q,x:saverPic.x,w:VW,h:VH,e:PIXEL,g:CARD.k,y:saverLabel()}:{})})};
   /* is the picture behind this page the one it goes on from? */

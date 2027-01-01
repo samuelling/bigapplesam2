@@ -9,7 +9,7 @@
      display   which screen this is (each has its own valley); preview, in the little window in System Settings
      state     what BAS2_STATE said last time
    There is no window, no pointer, no sound and no network here, and nothing waits for the browser's timers (see after()): the
-   Mac calls BAS2_TICK 30 times a second. Fades are drawn in the picture, because CSS ones can stop too.
+   Mac calls BAS2_TICK 60 times a second, in case the browser takes the page for hidden and stops giving it frames. Fades are drawn in the picture, because CSS ones can stop too.
 
    Starting the page and growing the valley takes a few seconds. Rather than wait in the dark, the Mac puts up the last picture of
    the whole valley at once (an old card's picture is small enough to keep), behind the page, which is see-through until it has
@@ -27,7 +27,8 @@ function saverStart(){const S=SAVER,k=S.display|0;document.body.classList.add('s
   else if(h)o=k?{seed:1+hx(h.seed,k,0x5A7E)%999998,path:saverU,pace:'',t:null}:{...h,path:saverU||h.path};
   else o={seed:1+Math.floor(Math.random()*999998),path:saverU,pace:'',t:null};
   const yr=document.createElement('div');yr.id='yr';yr.hidden=!S.year;document.body.appendChild(yr);
-  window.BAS2_TICK=()=>{frame_(performance.now());return G?FRAMES:0};
+  /* the browser's own frames come exactly when the screen can show them, so the Mac's only count when there are none */
+  window.BAS2_TICK=()=>{const p=performance.now();if(p-rafAt>100)frame_(p);return G?FRAMES:0};
   window.BAS2_STATE=()=>{if(!G)return'';if(LOW&&!S.preview&&NOW-saverPicAt>9&&saverT0<NOW-2&&saverWide()&&!FXS.some(f=>/^(dark|quiet|flood|ice)$/.test(f.k))){saverPicAt=NOW;try{saverPic={i:scr.toDataURL('image/png'),n:Math.round(NOW*100)/100,z:SEAP,q:Math.round(T*100)/100,x:Math.round((cam.x+(SUB.on?SUB.x:0))*100)/100}}catch(e){}}
     return JSON.stringify({s:G.seed,f:G.path,p:G.pace,t:Math.round(T*100)/100,c:G.cyc,b:G.prev||undefined,v:saverV,u:saverU,z:Math.round((LOW&&saverPic&&saverPic.z||SEAP)*1000)/1000,...(LOW&&saverPic?{i:saverPic.i,n:saverPic.n,q:saverPic.q,x:saverPic.x,w:VW,h:VH,e:PIXEL,g:CARD.k,y:saverLabel()}:{})})};
   /* is the picture behind this page the one it goes on from? */
