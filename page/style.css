@@ -15,6 +15,7 @@ body,button,label{cursor:default}
 .win .in{border:1px solid var(--ink);background:var(--paper);display:flex;flex-direction:column;min-height:0}
 .tb{display:flex;align-items:stretch;height:19px;flex:none;background:var(--title);color:var(--titleInk);border-bottom:1px solid var(--ink);user-select:none;-webkit-user-select:none;touch-action:none}
 .tt{flex:1;min-width:0;text-align:center;font-weight:bold;line-height:19px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sys,.mm{color:var(--ink)}
 .sys{position:relative;width:19px;flex:none;padding:0;border:0;border-right:1px solid var(--ink);background:var(--face)}
 .sys::after{content:"";position:absolute;left:3px;top:7px;width:11px;height:2px;background:var(--hi);border:1px solid var(--ink);box-shadow:1px 1px 0 var(--shadow)}
 .mm{position:relative;width:19px;flex:none;padding:0;border:0;border-left:1px solid var(--ink);background:var(--face);box-shadow:inset 1px 1px var(--hi),inset -1px -1px var(--shadow),inset -2px -2px var(--shadow)}
@@ -38,6 +39,9 @@ body,button,label{cursor:default}
 .ico{display:flex;flex-direction:column;align-items:center;gap:3px;width:96px;padding:0;border:0;background:none;color:#fff;font:bold 12px var(--font)}.ico svg{width:32px;height:32px}.ico:hover span,.ico:focus-visible span{background:var(--title)}.ico:focus-visible{outline:none}
 #cap{left:50%;transform:translateX(-50%);bottom:calc(22px + var(--sab));width:min(520px,calc(100vw - 32px));opacity:0;pointer-events:none}
 #cap.on{opacity:1;pointer-events:auto}
+/* as a screen saver: only the picture, the captions and the year */
+.saver{background:none}.saver #c{cursor:none}.saver #hud,.saver #icons,.saver #load,.saver #cap .mo{display:none!important}.saver *{transition:none!important;animation:none!important}
+#yr{position:fixed;left:calc(18px + var(--sal));top:calc(16px + var(--sat));color:#aab0c0;font:bold 22px/1.2 var(--font);font-variant-numeric:tabular-nums}#yr small{display:block;font:bold 12px/1.3 var(--font);color:#7a8090}
 #cap.up{top:calc(var(--cy,12px) + var(--sat));bottom:auto;left:var(--cl,12px);right:12px;width:auto;max-width:520px;margin:0 auto;transform:none}#cap.up.side{margin-right:0}
 #cap .cl{display:block;width:100%;box-sizing:border-box;border:0;background:none;text-align:left;font:13px/1.4 var(--font);color:var(--ink);padding:7px 11px 9px}
 #cap .cl:hover .mo,#cap .cl:focus-visible .mo{text-decoration:underline}#cap .cl:focus-visible{outline:1px dotted var(--ink);outline-offset:-3px}

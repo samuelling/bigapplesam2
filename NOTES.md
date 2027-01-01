@@ -74,6 +74,19 @@ in leaf in January at the faster speeds. That is on purpose.
   for about 9. It sets off `SPD*2.5` years before the thing happens and is there just in time.
 - A caption is a subtitle in a close-up, and goes up into the sky in the wide view (`capPlace`).
 
+## As a Mac screen saver
+
+`58_saver.js` is this page's side of it. The Mac's side is in `samuelling/big-apple-sam`, in `saver2/`, because that repo has the
+signing keys. **To bring the screen saver up to date, copy `index.html` to `saver2/index.html` there and push.** The workflow
+there builds it, tries it on macOS 15 and 26, and on `main` signs it and has Apple notarize it. What comes out is the run's
+`mac2` artifact.
+
+- `SAVER` is what the Mac asked for, and null on the web. There is no window, pointer, sound or network.
+- A screen saver's page can be taken for hidden, and then animation frames stop and timers all but stop. So nothing may wait for
+  `setTimeout` or `requestAnimationFrame`: use `after(seconds, f)`, which goes by the page's own frames.
+- It goes on from the year it had got to (`BAS2_STATE`), and starts with the last picture of the valley (see the top of the file).
+- `test/saver.js` runs the page the way the Mac does, with all of that switched off.
+
 ## The old graphics cards
 
 `LOW` is the card when it is CGA, EGA or VGA, and null for SVGA, which must stay exactly as it is without all this.
@@ -110,8 +123,8 @@ in leaf in January at the faster speeds. That is on purpose.
 | `test/cycle.js seed future n` | the forest comes back, and what is found in it |
 | `test/paths.js`, `test/pop.js`, `test/threads.js` | futures run, population curve, threads |
 
-These two need Playwright (`NODE_PATH=...`): `test/address.js` for links, reloads, and links out of a second valley, and
-`test/cards.js` for the old graphics cards: how many colors are really on the screen, in every age and on every kind of
+These three need Playwright (`NODE_PATH=...`): `test/address.js` for links, reloads, and links out of a second valley,
+`test/saver.js` for the Mac screen saver's side of the page (in WebKit), and `test/cards.js` for the old graphics cards: how many colors are really on the screen, in every age and on every kind of
 page, and whether zooming, dragging, clicking and the G key still do what they should.
 
 ## The address

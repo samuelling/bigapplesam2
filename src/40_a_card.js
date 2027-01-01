@@ -77,4 +77,4 @@ function syncPal(t,quiet){framePal(t);if(!PALNEW)return;PALNEW=0;PICC.clear();AR
 function pickCard(k,quiet){if(!CARDS[k])return;const go=()=>{setCard(k);store('gfx',k);cardMarks()};if(quiet||reduce){go();return}document.body.classList.add('sw');setTimeout(()=>{go();setTimeout(()=>document.body.classList.remove('sw'),110)},60)}
 const cardMarks=()=>document.querySelectorAll('[data-card]').forEach(b=>{if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',b.dataset.card===CARD.k?'true':'false')});
 /* hand the finished picture to the screen */
-function showLow(){const im=loX.getImageData(0,0,VW,VH);const m=v=>((Math.round(v)%4)+4)%4;dipData(new Uint32Array(im.data.buffer),VW,VH,m(cam.x*cam.s),m(cam.y*cam.s));scrX.putImageData(im,0,0)}
+function showLow(){const im=loX.getImageData(0,0,VW,VH);const m=v=>((Math.round(v)%4)+4)%4;const D=new Uint32Array(im.data.buffer);dipData(D,VW,VH,m(cam.x*cam.s),m(cam.y*cam.s));if(SAVER)saverDots(D,NOW);scrX.putImageData(im,0,0)}
