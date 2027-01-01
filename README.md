@@ -1,6 +1,6 @@
 # Big Apple Sam 2
 
-One valley, from forest to village to town to city to megacity, and on to whatever comes after that, and back to forest. Then it starts again, on top of what was left.
+One valley, from forest to village to town to city to megacity, and on to whatever comes after that, and back to forest. Then somebody founds the next village on top of what was left, and the years keep counting, into the 3000s and on.
 
 ![One valley, with seven hundred years going by from left to right](og.png)
 
@@ -10,6 +10,7 @@ Play it at [linglab.org/bigapplesam2](https://linglab.org/bigapplesam2/), or ope
 
 - **One history, worked out person by person.** A seed grows some seven hundred years of people: who was born to whom, where they lived, who lived above them, what they owed, what they took, and what they never said. A valley holds about 16,000 lives, and every one of them can be read.
 - **Different in every valley.** Each seed makes up its own stories. There is always something the founders did and two families who have never got on. About twenty more threads are drawn from a pool of around forty and given their own premise: a letter that arrives a century late, a recipe with one thing left out, a street that only exists on a map, a bet about a rock, a man who was only ever a blot in a register.
+- **The calendar never goes back.** In the valley it starts with, the last person leaves in 2291 and the next village is founded in 2365. Its people find a number cut in a stone and count on from there, and never learn what it is counted from. A few of the old towers still stand in their wood, and the pencil notes have links back to who lived in them.
 - **Papers that fit the age.** The forest leaves nothing. Then there are parish books, journals, letters and a town paper; then diaries, dial-up boards, homepages with guestbooks, blogs and feeds; then licensed ghosts; then writing on walls. People who couldn't write get a page of what they would have said.
 - **Everybody is in everybody else's papers.** The same quarrel, fire or wedding is told by several people who don't agree. Names, things, buildings and years are all links.
 - **What they never knew.** Pencil notes in the margin say what the writer didn't find out. "What they didn't know" at the bottom of the window turns them off.
@@ -33,7 +34,7 @@ Play it at [linglab.org/bigapplesam2](https://linglab.org/bigapplesam2/), or ope
 | G | The next graphics card |
 | Esc | Back out |
 
-The address holds the valley, the future, the pace, the year and the open page, so **Copy link** sends somebody to exactly what you are reading: `#5.neon.steady.1999/p6088`.
+The address holds the valley, the future, the pace, the year and the open page, so **Copy link** sends somebody to exactly what you are reading: `#5.neon.steady.1999/p6088`. It works for the second valley and the tenth, too.
 
 ## Changing it
 

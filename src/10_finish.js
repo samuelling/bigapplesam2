@@ -13,7 +13,7 @@ function finish(W){
   W.R=mk(hx(W.seed,909));let fk=0;const rr=()=>mk(hx(W.seed,910,++fk));   // every part has its own dice, so another future never changes the past
   for(const p of W.P)if(p){if(p.d===Infinity&&p.left){p.dx=Math.max(p.left+.2,p.d0);p.d=p.dx;p.lost=1}if(p.d===Infinity)p.d=p.d0}
   const dice=k=>mk(hx(W.seed,911,hs(k)));const F=folk(W,dice('folk')),own={haunt:haunting,rhyme,watch:watchers,dogs,proph:prophecy,beast:deerline};for(const e of W.E)if(e&&e.ty==='deer')e.x.k=beastOf(W).k;
-  for(const k of Object.keys(FOLKW))if(F.includes(k))(own[k]||FOLKT[k])(W,dice(k));W.folk=F;sams(W,rr());bark(W,rr());relics(W,rr());retitle(W);
+  for(const k of Object.keys(FOLKW))if(F.includes(k))(own[k]||FOLKT[k])(W,dice(k));W.folk=F;sams(W,rr());bark(W,rr());relics(W,rr());retitle(W);counting(W);
   for(const p of W.P)if(p)p.ev.sort((a,b)=>W.E[a].t-W.E[b].t||a-b);
   for(const a of W.EY.values())a.sort((x,y)=>W.E[x].t-W.E[y].t||x-y);
   for(const s of W.saga)s.ev.sort((a,b)=>W.E[a].t-W.E[b].t||a-b);
@@ -66,7 +66,7 @@ const star1=(W,uid,t)=>W.U[uid].occ.reduce((a,o)=>o[1]<=t&&o[2]>t?Math.max(a,sta
 
 /* ---------- one line of animals ---------- */
 const DOGN={v:sp('Biter Moll Captain Ruff Tansy Gyp Nettle Turk Bran'),t:sp('Juno Pompey Towser Sable Caesar Fan Ranger Duchess'),s:sp('Prince Nell Bounce Jip Flossie General Patch Queenie'),c:sp('Skipper Rusty Duke Peanut Sparky Ginger Lucky Checkers Biscuit Waffles'),m:sp('Mochi Pixel Oat Beans Pickle Tofu Noodle'),y:sp('Error Diesel Volt Sixer Null Gasket'),k:sp('Dog Ash Tin Bones Wolf Friend')};
-function dogs(W,r){const D=W.dogs=[];const K=r.k(PETK),s=saga(W,'dogs',K.t,{one:K.one,look:K.look,all:K.all,pk:K.k});W.petk=K.k;const tn=K.k==='tort'?r.k(TORTN):'';let own=W.leader,t=1584.3,nm=tn||(K.k==='dogs'&&W.sg.buried&&W.sg.buried.x.what==='dog'?W.sg.buried.x.dog:r.k(DOGN.v)),i=0;
+function dogs(W,r){const D=W.dogs=[];const K=r.k(PETK),s=saga(W,'dogs',K.t,{one:K.one,look:K.look,all:K.all,pk:K.k});W.petk=K.k;const tn=K.k==='tort'?r.k(TORTN):'';let own=W.leader,t=W.EB[1]+.3,nm=tn||(K.k==='dogs'&&W.sg.buried&&W.sg.buried.x.what==='dog'?W.sg.buried.x.dog:r.k(DOGN.v)),i=0;
   while(t<W.EB[8]-3&&i<140){const life=K.k==='tort'?r.r(22,48):r.r(9,14);D.push({i,t0:t-1,t1:t+life,nm,own:own?own.id:0});const e=sev(W,s,'pup',t,{a:own,b:i&&D[i-1].own&&W.P[D[i-1].own]!==own?W.P[D[i-1].own]:null},{sw:.4,w:K.k==='tort'?3:2,c:s.ev.length?undefined:0,x:{i,nm,k:K.k}});D[i].e=e.id;
     const t2=t+(K.k==='tort'?life-1:r.r(5,8.5));let n=null;if(own&&own.d>t2&&!awayAt(own,t2)){const q=r();const A=q<.42?neighborsAt(W,own,t2).filter(p=>t2-p.b>7):q<.7?own.rel.concat(own.relx||[]).filter(x=>x.t<=t2).sort((a,b)=>a.t-b.t||a.q-b.q).map(x=>W.P[x.q]).filter(p=>p.b<t2-7&&p.d>t2&&!awayAt(p,t2)&&(!p.arr||p.arr<t2)&&hadHome(p,t2)):own.ch.map(c=>W.P[c]).filter(p=>p.b<t2-6&&p.d>t2&&!awayAt(p,t2));if(A.length)n=r.k(A)}
     if(!n||n===own){const A=own&&homeAt(W,own,t2-1)?neighborsAt(W,own,lastHere(own,t2),1).filter(p=>p.d>t2&&t2-p.b>6&&!awayAt(p,t2)):[];n=A.length?r.k(A):null}
@@ -87,7 +87,7 @@ function prophecy(W,r){const t=yr(W,1618+r()*9);const A=peopleAt(W,t,p=>t-p.b>24
 
 /* ---------- Sam ---------- */
 function sams(W,r){const s=W.sg.sam||saga(W,'sam','The same man',{});
-  for(const p of W.sams||[]){const a=Math.max(1584.6,p.arr),b=Math.min(p.left||p.d,W.EB[8]+12);let i=0;
+  for(const p of W.sams||[]){const a=Math.max(W.EB[1]+.6,p.arr),b=Math.min(p.left||p.d,W.EB[8]+12);let i=0;
     for(let t=a+1;;i++){const r=mk(hx(W.seed,940,p.sam,i));t+=r.r(i?6:1,i?17:8);if(t>b-1)break;const A=peopleAt(W,t,q=>t-q.b>6&&!q.cam&&starAt(W,q,t)>1);const B=A.length?A:peopleAt(W,t,q=>t-q.b>6&&!q.cam);if(!B.length)continue;
       const q=notable(W,B,r,s,t);sev(W,s,'metsam',t,{a:q,b:p},{sw:.8,w:3,c:0,lot:lotAt(W,0,-1).i,x:{said:r.i(12),i:p.sam}})}}
   W.samCount=3+W.cyc+hx(W.seed,3)%38;
@@ -99,7 +99,7 @@ function bark(W,r){const C=[];for(const u of W.N)if(u&&u.t>yr(W,1600)&&u.t<W.EB[
   for(const e of W.E)if(e&&(e.ty==='affair'||e.ty==='pined')&&h1(e.id,32)<.03)C.push({t:e.t+.2,a:e.r.a,b:e.r.b,k:e.ty,e:e.id});
   C.sort((a,b)=>a.t-b.t);W.bark=C;
   const s=saga(W,'tree','The apple tree',{});const B=W.EB,A=(t,f)=>{const P=peopleAt(W,t,p=>t-p.b>7&&(!f||f(p)));return P.length?notable(W,P,mk(hx(W.seed,930,Math.floor(t))),s,t):null};
-  for(const[t,k,f]of[[1585.3,'planted',null],[yr(W,1601.7),'fruit',p=>yr(W,1601)-p.b<14],[B[1]+(B[2]-B[1])*.9,'split'],[B[2]+(B[3]-B[2])*.5,'graft'],[B[3]+(B[4]-B[3])*.3,'railing'],[B[4]+(B[5]-B[4])*.35,'bench'],[B[4]+(B[5]-B[4])*.72,'chained'],[B[5]+(B[6]-B[5])*.5,'sensors'],...({garden:[[B[6]+(B[7]-B[6])*.15,'council']],tide:[[B[6]+(B[7]-B[6])*.15,'raft']],clockwork:[[B[6]+(B[7]-B[6])*.3,'gardener']],enough:[[B[6]+(B[7]-B[6])*.15,'council']]}[W.path]||[[B[6]+(B[7]-B[6])*.15,'dome'],[B[7]+2.3,'dome2']]),[B[7]+33,'windfall']]){const a=A(t,f);if(a)sev(W,s,'tree',t+.6-(t%1)*.6,{a},{sw:1,w:k==='planted'||k==='dome2'?5:3.5,c:s.ev.length?undefined:0,lot:lotAt(W,0,-1).i,x:{k}})}}
+  for(const[t,k,f]of[[B[1]+1.3,'planted',null],[yr(W,1601.7),'fruit',p=>yr(W,1601)-p.b<14],[B[1]+(B[2]-B[1])*.9,'split'],[B[2]+(B[3]-B[2])*.5,'graft'],[B[3]+(B[4]-B[3])*.3,'railing'],[B[4]+(B[5]-B[4])*.35,'bench'],[B[4]+(B[5]-B[4])*.72,'chained'],[B[5]+(B[6]-B[5])*.5,'sensors'],...({garden:[[B[6]+(B[7]-B[6])*.15,'council']],tide:[[B[6]+(B[7]-B[6])*.15,'raft']],clockwork:[[B[6]+(B[7]-B[6])*.3,'gardener']],enough:[[B[6]+(B[7]-B[6])*.15,'council']]}[W.path]||[[B[6]+(B[7]-B[6])*.15,'dome'],[B[7]+2.3,'dome2']]),[B[7]+33,'windfall']]){const a=A(t,f);if(a)sev(W,s,'tree',t+.6-(t%1)*.6,{a},{sw:1,w:k==='planted'||k==='dome2'?5:3.5,c:s.ev.length?undefined:0,lot:lotAt(W,0,-1).i,x:{k}})}}
 
 /* ---------- things from the last time around ---------- */
 function relics(W,r){const P=W.prev;if(!P||!P.relics||!P.relics.length)return;const s=saga(W,'relic','Things in the ground',{});
@@ -115,8 +115,10 @@ function leftovers(W){const o=[];const add=(k,as,was,t,who)=>o.push({k,as,was,t:
   const bk=E('book','novel');if(bk)add('page','a leaf of something pale, covered in rows of ants',`the last page of ${W.saga[bk.sg].x.nm}`,bk.t,nm(bk.r.a));const mp=E('map','mapdrawn');if(mp)add('map','a skin with a picture of a river on it, and lines',`the map with ${W.saga[mp.sg].x.nm} on it`,mp.t,nm(mp.r.a));
   const ks=E('keepsake','made');if(ks&&!W.O[ks.o].gone)add('keep',aan(W.O[ks.o].nm),`something ${W.P[ks.r.a].f} made for ${W.P[ks.r.b].f}`,ks.t,nm(ks.r.a));
   add('bone','a white bone that will not burn','a plastic fork',yr(W,2024),'');add('wire','a vine made of copper, growing straight down','the riser cable of the tower',yr(W,1926),'');
-  const sn=W.sg.sin;if(sn)add('token',`two halves of a ${sn.x.tok2} that fit`,'the two halves, together again',1584,'');
+  const sn=W.sg.sin;if(sn)add('token',`two halves of a ${sn.x.tok2} that fit`,'the two halves, together again',W.EB[1],'');
   add('box','a box under the roots of an apple tree','the last box',W.E[W.lastbox?W.O[W.lastbox].ev[0]||W.lastday:W.lastday].t,nm(W.last));
-  return{seed:W.seed,cyc:W.cyc,town:W.town,path:W.path,pace:W.pace,last:nm(W.last),relics:mk(hx(W.seed,414)).sh(o)}}
+  return{seed:W.seed,cyc:W.cyc,town:W.town,path:W.path,pace:W.pace,from:W.EB[0],end:W.EB[9],born:W.EB[1],mid:Math.floor((W.EB[4]+W.EB[5])/2),gone:Math.floor(W.E[W.lastday].t),lives:W.P.length-1,ruins:stumps(W),line:W.line,last:nm(W.last),relics:mk(hx(W.seed,414)).sh(o)}}
+/* something kept by an older version of this page, when every valley began in 1500 again */
+function dated(b){if(b&&!b.end){const q=makePath(b.seed,{path:b.path,pace:b.pace});b.from=q.EB[0];b.end=q.EB[9]}return b}
 function deerline(W){const s=saga(W,'deer',beastOf(W).t,{});for(const e of W.E)if(e&&e.ty==='deer'){s.ev.push(e.id);if(!e.sg)e.sg=s.id}if(!s.ev.length)W.saga.pop()}
 const nextSeed=s=>hx(s,0x5A17)>>>0;

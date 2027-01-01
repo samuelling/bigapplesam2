@@ -670,7 +670,7 @@ s {bwas} was {x.age} years old, and came down in a morning.
 const shortNm=s=>s.replace(/^the /,'').replace(/, .*$/,'');
 const theWhat=s=>!s?'it':/^(a|an) /.test(s)?'the '+shortNm(s.replace(/^an? /,'')):/^(the|somebody|one|his|her|my) ?/.test(s)?s:'the '+s;
 /* a secret, as the end of "told Ann …" */
-function secretOf(x,id,d=0){const{W,e}=x,q=W.E[id],A=e.r.a,Bb=e.ty==='deathbed'?e.r.b:-1,me=W.P[A],none='something '+PR.he[PGN(me)]+' had never told anyone';if(!q)return none;const N=i=>i===A?PR.he[PGN(me)]:who(x,W.P[i]),His=i=>i===A?PR.his[PGN(me)]:who(x,W.P[i])+'’s',R=q.r,I=i=>i===A;
+function secretOf(x,id,d=0){const{W,e}=x,q=W.E[id],A=e.r.a,Bb=e.ty==='deathbed'?e.r.b:-1,me=W.P[A],none='something '+PR.he[PGN(me)]+' had never told anyone';if(!q)return none;const N=i=>i===A?PR.he[PGN(me)]:who(x,W.P[i]),His=i=>i===A?PR.his[PGN(me)]:who(x,W.P[i])+'\'s',R=q.r,I=i=>i===A;
   const ob=q.o&&W.O[q.o]?lk('o'+q.o,'the '+shortNm(W.O[q.o].nm)):theWhat(q.x.what),he=PR.he[PGN(me)],hb=Bb>0?PR.his[PGN(W.P[Bb])]:'',U=i=>i===Bb;
   /* it was the one in the chair all along */
   if(Bb>0&&d<2)switch(q.ty){case'stole':if(U(R.a))return`that ${he} knew who had taken ${ob}, and had always known`;break;case'informed':if(U(R.a))return`that ${he} knew who had given them ${I(R.b)?PR.his[PGN(me)]:His(R.b)} name`;break;case'alias':if(U(R.a))return`that ${he} had always known ${hb} right name`;break;case'killed':if(U(R.a))return`that ${he} had known about ${N(R.b)} from the first night`;break;case'affair':case'ended':if((U(R.a)||U(R.b))&&!I(R.a)&&!I(R.b))return`that ${he} had known about ${N(U(R.a)?R.b:R.a)} for years`;break;case'secretchild':if(U(R.c))return`who ${hb} father was: ${N(R.b)}`;break;case'leftbaby':if(U(R.c))return I(R.a)?`that she was ${hb} mother`:`who had left ${PR.him[PGN(W.P[Bb])]} on the step: ${N(R.a)}`}
@@ -681,7 +681,7 @@ function secretOf(x,id,d=0){const{W,e}=x,q=W.E[id],A=e.r.a,Bb=e.ty==='deathbed'?
     case'informed':return I(R.a)?`that it was ${PR.he[PGN(me)]} who had given them ${His(R.b)} name`:`that it was ${N(R.a)} who had given them ${His(R.b)} name`;
     case'alias':return`${His(R.a)} right name, which was ${q.x.real}`;
     case'killed':case'crime':return R.b?(I(R.a)?`what had really happened to ${N(R.b)}`:`who had killed ${N(R.b)}: ${N(R.a)}`):none;
-    case'secretchild':return R.c?`whose child ${N(R.c)} really was: ${N(R.b)}’s`.replace('he’s','his').replace('she’s','hers'):none;
+    case'secretchild':return R.c?`whose child ${N(R.c)} really was: ${I(R.b)?PGN(me)==='f'?'hers':PR.his[PGN(me)]==='their'?'theirs':'his':His(R.b)}`:none;
     case'leftbaby':return I(R.a)?`whose baby had been left at ${His(R.b)} door`:`that the baby at ${His(R.b)} door had been ${His(R.a)}`;
     case'pined':case'toldhim':return I(R.a)?`that ${N(R.a)} had loved ${N(R.b)} all along`:`that ${N(R.a)} was in love with ${N(R.b)}`;
     case'sorry':case'rumor':return`who had started the story about ${N(R.b)}: ${N(R.a)}`;
@@ -689,7 +689,7 @@ function secretOf(x,id,d=0){const{W,e}=x,q=W.E[id],A=e.r.a,Bb=e.ty==='deathbed'?
     case'mail':case'deathbed':{const inner=q.ty==='mail'?q.x.got:q.x.of;if(d>1||!inner)return q.ty==='mail'?`what had been in a letter of ${His(R.b)}`:none;const s=secretOf(x,inner,d+1);return s}
   }return none}
 /* and how they came to know it, if it was not theirs */
-function secretTail(x,id){const{W,e}=x,q=W.E[id],me=W.P[e.r.a];if(!q||secretOf(x,id).startsWith('something'))return'';if(q.ty==='mail')return` ${PR.He[PGN(me)]} had read it in somebody else’s letter.`;if(q.ty==='deathbed'&&q.r.a!==e.r.a)return` ${PR.He[PGN(me)]} had had it from ${who(x,W.P[q.r.a])}, at another bedside.`;return''}
+function secretTail(x,id){const{W,e}=x,q=W.E[id],me=W.P[e.r.a];if(!q||secretOf(x,id).startsWith('something'))return'';if(q.ty==='mail')return` ${PR.He[PGN(me)]} had read it in somebody else's letter.`;if(q.ty==='deathbed'&&q.r.a!==e.r.a)return` ${PR.He[PGN(me)]} had had it from ${who(x,W.P[q.r.a])}, at another bedside.`;return''}
 /* causes, turned into "died ___" */
 let CAPW=null;
 const HOWDIED=[[/^(saving|defending|trying|looking|carrying|going) /,''],[/^(the first night|the night)/,'on '],[/^childbed$/,'in '],[/^(the winter|the hard winter|the sickness|the cold)$/,'of '],[/^(the cradle|the year |the smallpox year|the long war|the river war|the war |the great fire|the mill fire|the fires|the flood|the big water|the surge|the debt riots|the outage|the frost fair|the long strike|the heat|a duel|a car accident|an accident|a drone collision|the ford|the bread riot|the hedge war|the last rush|the new sky|the blackout|the blizzard|the recall|the lift fall|the storm|the night |the fire summer|the black rain|the balloon|the regatta|the three days|the week )/,'in '],[/^(a cart|a car|an ox|a horse|a tree|the railway)/,'under '],[/^a lift /,'in '],[/, they said$/,'']];

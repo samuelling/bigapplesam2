@@ -122,7 +122,7 @@ n c>An unidentified person has again tampered with property belonging to {b}. {a
 =court
 s {a} took {b} to law over {topic}. {win} won, and had to go on living next door.
 s It went before the bench: {a} against {b}, over {topic}. It cost more than {topic}.
-a [vts>Went to law with {b!}. The lawyer hath a new horse.|]
+a vts>Went to law with {b!}. The lawyer hath a new horse.
 a vts>Went to law against {b!} over {topic}. The lawyer has a new horse and I have a paper.
 a c>Took {b!} to small claims over {topic}. The judge asked us both if we had any friends.
 a my>mediation with {b} about {topic}. the mediator is a program and it SIGHED

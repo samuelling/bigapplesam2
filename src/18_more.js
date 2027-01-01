@@ -158,7 +158,7 @@ w {a} and {b} are wed. [She wore the grey. He wore his father.|The fiddler was p
 w m>{a} and {b} got married on the roof. someone's drone caught the bouquet
 w k>{a} and {b}. We found a bottle for it. Nobody could read the label. It was either very good wine or something for floors.
 =left
-a [vts>I have gone. I left the key on the nail. My hand kept going back for it.|]
+a vts>I have gone. I left the key on the nail. My hand kept going back for it.
 a vts>I have left {town}. From the top of the hill it is all one roof and a little smoke. I put up my thumb, and it was gone.
 a 12>Left on the early one. Nobody saw me off, because I'd told them all the late one.
 a 345>so i moved. new place has a dishwasher. i hate how quiet it is

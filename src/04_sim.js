@@ -13,8 +13,9 @@ const SIDEW=cw=>cw===1?1:cw===2?2:4;
 const SPOT={green:[-2,0],yard:[-11,-9],church:[-8,-6],hall:[-5,-4],inn:[2,3],hold:[5,5],mill:[8,9],creek:[10,12]};
 
 let newWorld=function(seed,cyc,prev,opt){
-  const W={seed,cyc,prev:prev||null,...makePath(seed,opt),P:[null],E:[null],O:[null],G:[null],B:[null],U:[null],N:[null],D:[null],H:[null],
-    lots:[],live:[],EY:new Map(),yr:new Map(),sched:new Map(),vac:[],homeless:[],house:{},org:{},saga:[],meme:{},un:[],R:mk(hx(seed,101)),y:1584,byB:new Map(),flags:{},bld:[]};
+  const W={seed,cyc,prev:prev||null,...makePath(seed,{...opt,...(prev?{from:prev.end-1,not:prev.path}:{})}),P:[null],E:[null],O:[null],G:[null],B:[null],U:[null],N:[null],D:[null],H:[null],
+    lots:[],live:[],EY:new Map(),yr:new Map(),sched:new Map(),vac:[],homeless:[],house:{},org:{},saga:[],meme:{},un:[],R:mk(hx(seed,101)),y:0,byB:new Map(),flags:{},bld:[]};
+  W.y=W.EB[1];W.sh=W.EB[1]-1584;/* who came before, the oldest first: seed, future, pace, first year */W.line=prev?[...(prev.line||[]),[prev.seed,prev.path,prev.pace,prev.from]]:opt&&opt.line||[];/* it has been the same sky all along */W.sky=W.line.length?W.line[0][0]:seed;
   for(const row of[0,1])for(let i=-LOTN;i<LOTN;i++)W.lots.push({i:W.lots.length,row,n:i,x:i*LOTW,b:0,st:[],hid:[],rsv:''});
   for(const k in SPOT)for(let n=SPOT[k][0];n<=SPOT[k][1];n++)lotAt(W,0,n).rsv=k;
   for(let n=SPOT.creek[0];n<=SPOT.creek[1];n++)lotAt(W,1,n).rsv='creek';
@@ -69,7 +70,7 @@ function newLook(r,a,b,folk,sib){
     return{sk:clamp(Math.round((a.look.sk+bb.look.sk)/2+(r.b()-.5)*1.6),0,8),hr:r()<.44?a.look.hr:r()<.8?bb.look.hr:r.i(4),ey:r()<.5?a.look.ey:bb.look.ey,bd:r()<.6?(r()<.5?a:bb).look.bd:r.i(3),mg,mk:mkx,s:r.i(1e6)}}
   const f=folk||FOLK[0];return{sk:r.n(f[7][0],f[7][1]),hr:f[7][0]>2?0:r.n(f[8][0],f[8][1]),ey:f[7][0]>2?0:r.i(4),bd:r.i(3),mg:0,mk:0,s:r.i(1e6)}}
 /* how long someone born now would live if nothing happened to them */
-function lifespan(W,r,b,cl){const k=eraK(W,Math.max(b,1584));
+function lifespan(W,r,b,cl){const k=eraK(W,Math.max(b,W.EB[1]));
   const [kid,lo,hi]={village:[.15,30,76],town:[.14,32,80],smallcity:[.1,36,84],city:[.022,50,94],mega:[.004,58,99],cyber:[.02,46,92],collapse:[.15,24,68],after:[.2,20,60],forest:[.15,30,76]}[kb(k)];
   if(r()<kid*(cl>2?.6:1.1))return r()*r()*9+.02;
   let L=lo+(hi-lo)*(.18+.82*r.b()*1.28);if(r()<.05)L=17+r()*24;if(k==='cyber'&&cl>=3)L+=16;return Math.min(L,hi+14)}

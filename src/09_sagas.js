@@ -48,22 +48,22 @@ const SINS={left:'The girl at the stone',spring:'The woman at the spring',brothe
 FAM.sin=(W)=>{const r=W.R,B=W.EB,H=W.house,Y=(i,f)=>B[i]+(B[i+1]-B[i])*f,put=(t,f)=>at(W,t,(W,t2)=>f(t2));
   const v=r.k(Object.keys(SINS)),s=saga(W,'sin',SINS[v],{v});const ks=['mill','orchard','word','heal','hearth','forge'];const A=HD(W,r.k(ks)),heads=ks.map(k=>HD(W,k));W.leader=A;
   s.x.token=v==='brother'?'half of a cut coin':r.k(['half of a carved apple-wood token','half of a blue bead','half of a clay seal','half of a bone button','half of a small carved bird']);s.x.tok2=s.x.token.replace('half of a ','');s.x.holiday={left:'the Three Loaves',spring:'Blanket Day',brother:'the Swearing',lots:'the Fair Draw',graves:'Stone Day',seed:'Halving Day'}[v];
-  put(1584.29,t=>{let D;
+  const F=W.EB[1];put(F+.29,t=>{let D;
     if(v==='left')D=outsider(W,gen1(r,sp('Ysel Nan Merrit Petronel Sabine Linnet Aldith Wilmot')),'f',t-r.r(6,9)),D.d=t+r.r(48,66);
-    else if(v==='spring')D=outsider(W,r.k(['Old Maud','Mother Ebb','Granny Thirl','Old Wenna','Old Gisla']),'f',t-r.r(66,79)),D.d=1585.03,D.cause='the first winter';
-    else if(v==='brother'){D=outsider(W,A.f,A.g,A.b-2.4,{l:A.l});D.d=1584.24;D.cause='the road';D.tr=A.tr;s.x.real=r.k(FN[0][A.g==='f'?2:1].filter(n=>n!==A.f));A.alias=s.x.real+' '+A.l}
+    else if(v==='spring')D=outsider(W,r.k(['Old Maud','Mother Ebb','Granny Thirl','Old Wenna','Old Gisla']),'f',t-r.r(66,79)),D.d=F+1.03,D.cause='the first winter';
+    else if(v==='brother'){D=outsider(W,A.f,A.g,A.b-2.4,{l:A.l});D.d=F+.24;D.cause='the road';D.tr=A.tr;s.x.real=r.k(FN[0][A.g==='f'?2:1].filter(n=>n!==A.f));A.alias=s.x.real+' '+A.l}
     else if(v==='lots')D=outsider(W,r.k(sp('Alder Hew Osric Ingram Wystan')),'m',t-r.r(27,38),{l:r.k(sp('Loan Marl Pinder Thorn Yare'))}),D.d=t+r.r(20,34);
-    else if(v==='graves')D=outsider(W,r.k(['the Old People','the First Ones']),'m',1380),D.d=1430;
-    else D=outsider(W,r.k(sp('Edda Runa Marthe Ilse Gudrun')),'f',t-r.r(30,44)),D.d=1586.1,D.cause='the second winter';
-    s.x.d=D.id;s.x.ppl={d:D.id};sev(W,s,'sin',v==='brother'?1584.24:t,{a:A,d:D,all:heads.filter(p=>p!==A)},{s:1,kn:heads,w:9,c:0,x:{v}});
+    else if(v==='graves')D=outsider(W,r.k(['the Old People','the First Ones']),'m',F-204),D.d=F-154;
+    else D=outsider(W,r.k(sp('Edda Runa Marthe Ilse Gudrun')),'f',t-r.r(30,44)),D.d=F+2.1,D.cause='the second winter';
+    s.x.d=D.id;s.x.ppl={d:D.id};sev(W,s,'sin',v==='brother'?F+.24:t,{a:A,d:D,all:heads.filter(p=>p!==A)},{s:1,kn:heads,w:9,c:0,x:{v}});
     const e2=sev(W,s,'oath',t+.31,{a:A,all:heads.filter(p=>p!==A)},{s:1,kn:heads,w:7,x:{v}});
     const ob=thing(W,'oath','paper with seven marks on it',t+.31,HD(W,'word'),{saga:'sin'});ob.src=e2.id;ob.hold=1;s.obs.push(ob.id);hide(W,ob,lotAt(W,0,SPOT.church[0]).i,t+3.9,'buried',HD(W,'word'),{e:e2});
     const half=thing(W,'token',s.x.token,t,null,{to:HD(W,'word'),tie:1,saga:'sin'});s.obs.push(half.id)});
   if(r()<.75)put(Y(1,r.r(.12,.34)),t=>{const a=part_(W,t,p=>(p.sec||[]).includes(s.ev[0]),{min:40})||heads.find(here),b=r()<.6?HD(W,'heal'):part_(W,t,null,{min:16});if(a&&b&&a!==b)sev(W,s,'slip',t,{a,b},{w:5,s:1,kn:[b],x:{v}})});
   if(r()<.55)put(Y(1,r.r(.3,.95)),t=>{const a=part_(W,t,null,{min:6,max:11}),b=part_(W,t,null,{min:50});if(a)say(W,s,'singame',t,{a,b},{w:4,x:{v}})});
   const tS=Y(1,.45)+r()*(Y(2,.75)-Y(1,.45));
-  put(tS,t=>{const g=r()<.5?'f':'m';const p=arrival(W,t,{g,age:r.r(22,30),l:H.stray.sur,f:firstName(r,g,Math.floor(t-25),null),folk:FOLK[0],cl:1,hs:'stray'});p.look.mg=p.look.mk=H.stray.mark;p.lit=1;household(W,[p],t);p.keep=1;guard(W,p,t+30);
-    H.stray.heads.push([p.id,t,Infinity]);H.stray.cur=p.id;H.stray.first=p.id;const ob=thing(W,'token',s.x.token,1584.2,null,{to:p,tie:1,saga:'sin'});s.obs.push(ob.id);
+  put(tS,t=>{const g=r()<.5?'f':'m';const p=arrival(W,t,{g,age:r.r(22,30),l:H.stray.sur,f:firstName(r,g,Math.floor(t-25-W.sh),null),folk:FOLK[0],cl:1,hs:'stray'});p.look.mg=p.look.mk=H.stray.mark;p.lit=1;household(W,[p],t);p.keep=1;guard(W,p,t+30);
+    H.stray.heads.push([p.id,t,Infinity]);H.stray.cur=p.id;H.stray.first=p.id;const ob=thing(W,'token',s.x.token,F+.2,null,{to:p,tie:1,saga:'sin'});s.obs.push(ob.id);
     p.are=ev(W,'arrived',t,{a:p},{w:3,x:{from:'over the hills',why:'a question',folk:'hill'}}).id;p.from='over the hills';
     const w=HD(W,'word');if(!w)return;sev(W,s,'stranger',t+.2,{a:p,b:w},{x:{v}});
     if(r()<.6)sev(W,s,'hidhalf',t+.24,{a:w,b:p},{s:1,kn:[w],w:6,x:{v}});else{sev(W,s,'toldstray',t+.3,{a:w,b:p},{s:1,kn:[w,p],w:7,x:{v}});s.x.told=1}});
@@ -143,7 +143,7 @@ a pair of gloves
 `);
 FAM.wrong=(W)=>{const r=W.R,B=W.EB,s=saga(W,'wrong','',{});const t0=B[1]+(B[2]-B[1])*.35+r()*(B[4]+(B[5]-B[4])*.45-B[1]-(B[2]-B[1])*.35);const child=r()<.7;let N=null;
   at(W,t0-2.5,(W,t)=>{const y=can(W,t);N=arrival(W,t,{g:r()<.8?'m':'f',age:r.r(28,46),l:y<1830?r.k(sp('Loon Farr Scant Hollow Ashpole Marl Sedge Quarrie Blight Coldwell')):undefined,cl:0,folk:y<1830?FOLK[0]:undefined});guard(W,N,t0+1);setJob(W,N,r.k(y<1702?['charcoal burner','peddler','ropemaker','tinker']:y<1828?['peddler','fiddler','laborer','knife grinder']:y<1912?['hod carrier','organ grinder','deckhand','teamster']:['dishwasher','window washer','night porter','musician']),t);const hh=[N];
-    if(child){const d=person(W,{f:firstName(r,'f',Math.floor(t-8),N.folk),l:N.l,g:'f',b:t-r.r(5,11),pa:N.g==='m'?N:null,ma:N.g==='f'?N:null,tr:newTraits(r,N),look:newLook(r,N),cl:0,folk:N.folk});d.d0=t+48+r()*20;d.arr=t;d.lit=y>1800?1:0;enter(W,d,t);s.x.girl=d.id;hh.push(d)}
+    if(child){const d=person(W,{f:firstName(r,'f',Math.floor(t-8-W.sh),N.folk),l:N.l,g:'f',b:t-r.r(5,11),pa:N.g==='m'?N:null,ma:N.g==='f'?N:null,tr:newTraits(r,N),look:newLook(r,N),cl:0,folk:N.folk});d.d0=t+48+r()*20;d.arr=t;d.lit=y>1800?1:0;enter(W,d,t);s.x.girl=d.id;hh.push(d)}
     household(W,hh,t);N.are=ev(W,'arrived',t,{a:N,b:hh[1]||null},{w:2,x:{from:r.k(['the salt road','nobody asked where','a town that had burned','the last boat']),why:'nothing they would say',folk:N.folk[0]}}).id;s.x.n=N.id;s.title=`What ${full(N)} did not do`});
   at(W,t0,(W,t)=>{if(!N||!here(N)){s.title=s.title||'A wrong';return}const K=part_(W,t,p=>p.cl>=1&&p!==N,{min:22,max:55,live:9,s:p=>p.hs?.5:0}),V=part_(W,t,p=>p!==K&&!p.keep&&p.hh!==N.hh,{min:18,max:70,not:[K,N]}),Wt=r()<.75?part_(W,t,null,{min:12,max:50,live:20,not:[K,N,V]}):null;const c=eraC(W,t);
     const J=c==='v'||c==='t'?HD(W,r.k(['mill','orchard','word'])):(W.org.police&&orgCur(W,W.org.police))||HD(W,'mill');if(!K||!V||!J||J===K)return;const mo=r.i(MOTIVE.length);s.x.place=G1(W,'place',t);s.x.why=alt(r,MOTIVE[mo][0]);s.x.whyR=MOTIVE[mo][1];s.x.proof=G1(W,'proof',t);s.x.words=alt(r,G1(W,'lastwords',t));s.x.rite=G1(W,'rite',t);s.x.k=K.id;s.x.v=V.id;

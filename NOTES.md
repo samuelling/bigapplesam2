@@ -47,6 +47,24 @@ bit, as the windows do. When in doubt, draw the plainer thing.
   Font names take single quotes. (Until Jan 1, 2027 no journal showed its handwriting because of this.) `test/pages.js`
   looks for it.
 
+## One valley after another
+
+**The calendar never goes back.** When the forest has closed over the last city, the years go on, and somebody founds the next village in
+it, later. So the valley it starts with runs from 1500 to 2311, the second to 3091, the third to 3891, for as long as it is left
+running.
+
+- `W.EB[0]` is the year the last one ended in (`prev.end-1`), and the founders come some thirty to sixty years after that. `W.sh` is how
+  many years later than 1584 they came. The same future never comes twice running unless somebody picks it.
+- Everything inside is still written in canonical years (1584, 1828, 2016), and only what people see is in their own. So **never write a
+  year into the engine or a sentence**: `yr(W,1950)` in code, `{y=1950}` in a line. `test/calendar.js` grows the same valley a million
+  years later and looks for anything that changed besides the dates.
+- `W.line` is who came before, the oldest first. The sky belongs to the first of them, and stays.
+- `18_years.js` is what goes from one to the next. The last person cuts the year into a stone, Sam adds a small cut every winter, and the
+  next founders find it, which is how they know what year it is (the thread is called "What year it is"). They never find out of what.
+- The tallest towers on the hill leave something standing (`stumps`), which is there in the wood and behind the new village until the
+  town needs the stones (`oldStumps`). That is scenery: it must not change who lives where, or a link would open a different valley.
+- The pencil notes know better than the people do, and link back to the valley before.
+
 ## The seasons
 
 They have a clock of their own (`SEAP`, 0 to 1, in `44_land.js`), because at Steady a year is three seconds and the whole
@@ -129,17 +147,21 @@ there builds it, tries it on macOS 15 and 26, and on `main` signs it and has App
 | `test/engine.js seeds futures` | another browser would grow the same valley |
 | `test/cameo.js [seeds] [futures]` | the family is all right |
 | `test/pages.js seeds futures n` | opens pages of every kind |
-| `test/say.js seeds future` | every event has words (flags "a lot/good/second" wrongly) |
+| `test/say.js seeds future` | every event has words |
 | `test/cycle.js seed future n` | the forest comes back, and what is found in it |
+| `test/calendar.js [seeds] [future]` | the years go on from one valley to the next, and nothing in the engine minds which year it is |
 | `test/paths.js`, `test/pop.js`, `test/threads.js` | futures run, population curve, threads |
 
-These three need Playwright (`NODE_PATH=...`): `test/address.js` for links, reloads, and links out of a second valley,
+These four need Playwright (`NODE_PATH=...`): `test/address.js` for links, reloads, and links into a third valley and back out of it,
+`test/zoom.js` for the camera,
 `test/saver.js` for the Mac screen saver's side of the page (in WebKit), and `test/cards.js` for the old graphics cards: how many colors are really on the screen, in every age and on every kind of
 page, and whether zooming, dragging, clicking and the G key still do what they should.
 
 ## The address
 
-`#seed.future.pace.year/page`. A later valley adds which time around it is and which valley came before it
-(`#820527246.enough.steady.1540.2.5.garden.steady`), because that one's things are in its ground; opening such a link
-grows the earlier valley first. The year in the address isn't kept up to date as time passes (that would fill the
+`#seed.future.pace.year/page`. A later valley adds which time around it is and who came before (`linkTo`, `readHash`):
+`#820527246.enough.steady.2440.2.5.garden.steady` is the second valley in 2440, after seed 5 went Garden. That one's things are in its
+ground, so opening such a link grows the earlier valley first. From the third time on it also says what year the one before began in,
+and then the very first seed and the future and pace of each of the older ones, which is enough to go back through all of them. A year
+from before a valley began is taken for an old link, from when they all began in 1500, and moved. The year in the address isn't kept up to date as time passes (that would fill the
 browser's history); the tab remembers it instead, so a reload comes back to where it was.

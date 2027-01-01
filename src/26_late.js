@@ -119,7 +119,7 @@ DOCS.care=(W,p,s)=>{const L=lim(),used=new Set(),r=mk(hx(p.id,381)),E=entries(W,
 BANK(`
 =e.card
 any WANTED: somebody to [teach me whistling|come and agree with me|hold the other end]. {me.f}, {x.w}.
-any TO LEND: [a good pan|one tuxedo|a ladder|a tent, smells of 2031|my brother]. Ask {me.f}.
+any TO LEND: [a good pan|one tuxedo|a ladder|a tent, smells of {y=2031}|my brother]. Ask {me.f}.
 any FOUND: a [glove|key|very small boat]. It's on the nail by the door.
 any GOING SPARE: [forty pears|half a piano|an evening]. {me.f}.
 any LOST: my place in a book. If you borrowed it, what page was it on?

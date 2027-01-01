@@ -14,7 +14,7 @@ const LM={fire:[.98,.64,.36],candle:[.62,.44,.26],gas:[.9,.82,.54],oil:[.84,.66,
 const LO={fire:['#e88a3a','#d8782e'],candle:['#b87a34','#a86c2c'],gas:['#d8c070','#c8ae60'],oil:['#d8a850','#c89844'],bulb:['#ffd772','#f5c35a','#ffe7a3','#f0b84e','#f3efcf'],lamp:['#e0b058','#c8903e'],night:['#5a4250'],led:['#e8f0ff','#ffe8c0','#c8e0ff','#ffd89a'],grow:['#a050f0'],dark:['#2a5a8a'],warm:['#ffcf7a','#f0b860'],soft:['#f4ecff','#e0ecff','#fff0dc'],office:['#d6e3c8','#cfe0e8'],water:['#1f6a8a']};
 const NEON_O=['#3ae0ff','#ff4ad0','#b06aff','#ff6ab0','#4affc8'],NEON_M=[[.55,.95,1.15],[1.1,.55,1.05],[.8,.6,1.15],[1.1,.65,.9],[.55,1.05,.95]];
 /* rooms keep their old furniture for a while after the world has moved on */
-function styleEra(W,u,t){const c=eraC(W,t);if('kxhfwz'.includes(c))return c;const lag=(3+h1(u.id,51)*13)*clamp((W.EB[eraIx(W,t)+1]-W.EB[eraIx(W,t)])/90,.1,1);return eraC(W,Math.max(1584.2,t-lag))}
+function styleEra(W,u,t){const c=eraC(W,t);if('kxhfwz'.includes(c))return c;const lag=(3+h1(u.id,51)*13)*clamp((W.EB[eraIx(W,t)+1]-W.EB[eraIx(W,t)])/90,.1,1);return eraC(W,Math.max(W.EB[1]+.2,t-lag))}
 function kindOf(W,u,i,t,c,kids){const K=KINDS[c]||KINDS.c,n=u.w*u.h;if(n===1)return K.o[hx(u.id,7)%K.o.length];const k=i===(u.h>1&&u.w===1?0:0)?K.a[0]:(kids&&i===n-1&&'cem'.includes(c))?'kids':K.b[(hx(u.id,i,3)+i)%K.b.length];return k}
 const CCOL=new Map();
 function roomCol(id,i,c){const key=id*64+i*16+'vtscmykfghwzex'.indexOf(c)%16;let o=CCOL.get(key);if(o)return o;const pk=(A,k)=>A[hx(id,i,k,c.charCodeAt(0))%A.length];const w=pk(WOODS,1),sf=pk(CLOTHS,2),bl=pk(BLANKETS,3),cab=pk(['#e8e0c8','#6a4a32','#9ab0a0','#c8a070','#f0f0e8','#b8c8d8'],4);

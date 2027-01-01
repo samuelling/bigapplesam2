@@ -61,7 +61,7 @@ const CUT=new Set();
 function drawGhostB(b,t){const v=floorsAt(b,t);if(v<=0)return;const h=v*CH,c=P('#3a3e54'),d=P('#23263a');fr(b.x,-h-2,b.w,1,c);fr(b.x,-h-2,1,h+2,c);fr(b.x+b.w-1,-h-2,1,h+2,c);for(let f=1;f<v;f++)for(let x=b.x+3;x<b.x+b.w-2;x+=6)fr(x,-f*CH,2,1,d)}
 function outdoors(t,now,f8){ /* back to front */
   const B=G.B,x0=cam.x-40,x1=cam.x+VW/cam.s+40;const row=r=>{for(const b of B){if(!b||b.row!==r||b.y0>t||b.y1<=t||b.x+b.w<x0||b.x>x1)continue;if(r===0&&CUT.has(b.id)&&(!FAR||NK>.5)){if(!FAR)drawGhostB(b,t);continue}drawB(b,t,now,f8)}};
-  if(FAR||S){drawHill(t,now);onHill(()=>{drawForest(0,t,now);row(1);drawForest(3,t,now)})}drawForest(1,t,now);drawApple(t,now);row(0);drawGround(t,now);drawLamps(t,now);drawWild(t,now);drawTraffic(t,now);drawWalkers(t,now)}
+  if(FAR||S){drawHill(t,now);onHill(()=>{drawForest(0,t,now);drawStumps(t,now);row(1);drawForest(3,t,now)})}drawForest(1,t,now);drawApple(t,now);row(0);drawGround(t,now);drawLamps(t,now);drawWild(t,now);drawTraffic(t,now);drawWalkers(t,now)}
 /* close enough to see into the rooms: on the old cards, when a dot of the picture is at most one dot of the world */
 const isNear=()=>LOW?cam.s>=.97:cam.s/DPR>=1.35;
 /* From far away a window is a light, from close by it is a room. NK says how much of a room: while the camera moves the one fades into
@@ -89,4 +89,5 @@ function drawScene(t,now){frameN++;if(LOW)syncPal(t);ctx.imageSmoothingEnabled=f
 function pick(sx,sy){const x=cam.x+sx/cam.s;let y=cam.y+sy/cam.s;const t=T,far=!isNear();for(const r of[0,1]){if(r)y+=HILL;for(const b of G.B){if(!b||b.row!==r||b.y0>t||b.y1<=t||!far&&CUT.has(b.id))continue;const v=floorsAt(b,t);if(x<b.x-2||x>b.x+b.w+2||y<-v*CH-(v<4?12:4)||y>1)continue;const f=clamp(Math.floor(-y/CH),0,v-1),c=clamp(Math.floor((x-b.x-SIDEW(b.cw))/CW),0,b.cw-1),q=cellsOf(b)[f*b.cw+c];
       if(!far&&q&&q.u._life){let best=null,bd=7;for(const k in q.u._life){const s=q.u._life[k];if(s.f!==f||!s.p)continue;const d=Math.abs(b.x+SIDEW(b.cw)+s.x-x);if(d<bd&&y>-(f+1)*CH+4){bd=d;best=s.p}}if(best&&bd<4)return{k:'person',p:best,b,u:q.u}}
       return{k:q?'home':'building',b,u:q&&q.u}}}
+  /* what is left from last time */if(t<=G.EB[7]+3)for(const q of oldStumps(G))if(x>q.x&&x<q.x+q.w&&y<0&&y>-stumpAt(G,q,t)*CH*.8)return{k:'ruin',i:q.i};
   y-=HILL;if(Math.abs(x-APX)<20&&y<4&&y>-46)return{k:'tree'};const sam=samAt(G,t);if(sam&&Math.abs(x-APX-10)<5&&y<2&&y>-12)return{k:'person',p:sam};return null}

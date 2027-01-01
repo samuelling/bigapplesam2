@@ -9,6 +9,19 @@
 BANK(`
 =wild
 pre [Deer came down to drink. One of them looked across the water for a while at nothing.|A bear stood under the apple tree and shook it, and waited, and ate.|The river moved its bed a yard to the east.|Snow, to the lowest branches. Nothing walked on it for nine days, and then a fox did.|A storm took down an oak that had been an acorn before anyone anywhere had written down a number.|Two owls disagreed about a tree until morning.|The apple tree flowered. There had only ever been the one.|Passenger birds went over from noon until dark, and the light flickered.|Lightning, fire, rain. In the spring, fireweed.|A wolf lay on the flat stone in the sun. It is the only thing the stone has ever been for.|Somebody came through, on foot, from the north, and drank, and looked around, and didn't stay.]
+pre2 A wall stands in the wood, higher than the trees, with square holes in it, one above another. Swallows use them.
+pre2 Ivy got to the top of the tallest wall, and had nowhere to go, and began to come down.
+pre2 Something let go, high up in the old wall, and fell past nine floors of nests.
+pre2 A stair in the wood goes up to nothing. A bear sat on the fourth step for most of an afternoon.
+pre2 In a dry month the river showed a row of posts, and then it rained, and it put them away again.
+pre2 An oak has grown around a blue plate. You can still read ONE W.
+pre2 Fog, and the tops of the old walls standing out of it, like cattle.
+pre2 Deer go round the square hollows in the ground. They have gone round them for so long that there are paths.
+pre2 A tree came down and had a brick in its roots, held, like something it had meant to give back.
+cut A man came down to the stone by the river, in the snow, and took out a knife, and made one small cut under the others. He lifted his hat to the tree on the way back.
+cut The shortest day. There is one more cut on the stone.
+cut Somebody has been at the stone again. It is only a small cut. The snow had one line of footprints in it, there and back.
+cut It was a hard winter, and there was nobody to say so. There is a cut on the stone for it, the same size as the others.
 moss Moss got in at the window of {x.r}. [It started on the side where the bed was.|By autumn it had the sill and the chair.]
 birch A birch came up through the floor of {x.r}. [It had found the light from a window somebody forgot to shut.|Nobody was there to mind.]
 fern Ferns on the stairs of {x.b}, one to a step, as though they were waiting to go up.
@@ -83,14 +96,15 @@ mach The machines held a meeting. There was one item, and it was whether to go o
 mach The building where {b} lived still says good night to every room, in order.
 `);
 /* what happened that year, with nobody there: made from real rooms and real towers */
-function wildItems(W,y){const k=W._wild||(W._wild=new Map());if(k.has(y))return k.get(y);const r=mk(hx(W.seed,y,431)),o=[],B=W.EB,used=new Set();const say=(kk,t,R={},x={})=>{const e={id:0,ty:'wild',t,r:R,x,c:[],fx:[],s:0};const A=linesFor(e,kk),z={W,e,me:null,t,m:'k',r,said:new Set(),fullnames:1};const l=A[(Math.floor(y*(A.length>4?.37:.21))+hs(kk)+o.length)%A.length];if(used.has(l)&&A.length>1)return;used.add(l);if(l)o.push({t,tx:fill(l.tx,z),b:x.bid||0,k:kk,u:x.uid||0})};
-  if(y<B[1]){if(r()<.7)say('pre',y+r());k.set(y,o);return o}
+function wildItems(W,y){const k=W._wild||(W._wild=new Map());if(k.has(y))return k.get(y);const r=mk(hx(W.seed,y,431)),o=[],B=W.EB,used=new Set();const say=(kk,t,R={},x={})=>{const e={id:0,ty:'wild',t,r:R,x,c:[],fx:[],s:0};const A=linesFor(e,kk),z={W,e,me:null,t,m:'k',r,said:new Set(),fullnames:1};const n=A.length,st=[7,5,11,3,13,1].find(k=>n%k||k===1),l=A[(y*st+hs(kk)+o.length)%n];/* none of them twice until the others have had a turn */if(used.has(l)&&A.length>1)return;used.add(l);if(l)o.push({t,tx:fill(l.tx,z),b:x.bid||0,k:kk,u:x.uid||0})};
+  if(y<B[1]){if(W.cyc>1){if(r()<.13)say('cut',y+.97);else if(r()<.7)say(r()<.55?'pre2':'pre',y+r())}else if(r()<.7)say('pre',y+r());k.set(y,o);return o}
   const ash=W.path==='ash',cl=W.path==='clockwork';const stand=W.B.filter(b=>b&&b.y1>y&&b.y0<B[7]&&b.k!=='camp'&&ruinW(W,b,y+.5)<1);
   const room=()=>{const C=stand.filter(b=>b.us.length&&ruinW(W,b,y+.5)<.5);for(let g=0;g<8&&C.length;g++){const b=r.k(C),u=W.U[r.k(b.us)];if(!u||!u.occ.length)continue;const z=u.occ[u.occ.length-1-r.i(Math.min(3,u.occ.length))];const q=W.P[z[0]];return{b,u,q,x:{r:lk('p'+q.id,nameAt(W,q,Math.min(q.d-.1,z[2]-.1)))+"'s "+r.k(['kitchen','bedroom','front room','old room']),b:bname(W,b,B[7]-1),bid:b.id,uid:u.id}}}return null};
   for(const b of stand){const a=ruinW(W,b,y),c=ruinW(W,b,y+1);if(a<.34&&c>=.34)say('fall',y+.1+r()*.8,{},{b:lk('b'+b.id,cap(bname(W,b,B[7]-1))),sn:['winter','spring','summer','autumn'][r.i(4)],bid:b.id});else if(a<1&&c>=1)say('fall2',y+.1+r()*.8,{},{b:lk('b'+b.id,bname(W,b,B[7]-1)),bid:b.id})}
   const M=room();if(cl&&y<B[8]){const n=r()<.75?1:0;for(let i=0;i<n;i++){const R=room();if(R)say('mach',y+r(),{b:R.q.id},{...R.x,b:lk('b'+R.b.id,R.x.b)})}}
   else if(ash&&y<B[8]+2||ash){const q=clamp((y-B[8])/(B[9]-B[8]),0,1);if(y<B[8]-2){if(r()<.3)say('ash0',y+r())}else if(r()<.42)say(q<.22?'ash0':q<.42?'ash1':q<.68?'ash2':'ash3',y+r());if(q>.3&&M&&r()<.4)say(r.k(q<.5?['moss','fern']:['moss','birch','fern','owl','fox','bees','vine']),y+r(),{b:M.q.id},{...M.x,b:lk('b'+M.b.id,M.x.b)})}
   else if(M&&y>B[7]+2){const n=r()<.5?1:0;for(let i=0;i<n;i++)say(r.k(['moss','birch','fern','fox','owl','bees','deer','vine','phone','book','door','swal','apple']),y+r(),{b:M.q.id},{...M.x,b:lk('b'+M.b.id,M.x.b)})}
+  /* and somebody goes on counting */if(W.lastday&&y>W.E[W.lastday].t+1&&r()<.13)say('cut',y+.97);
   o.sort((a,b)=>a.t-b.t);k.set(y,o);return o}
 const ruinW=(W,b,t)=>{const g=G;G=W;const q=ruinAt(b,t);G=g;return q};
 /* a page for a year with no one in it (and its neighbors, so there is something to read) */

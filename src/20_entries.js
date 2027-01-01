@@ -74,7 +74,7 @@ function dayLine(W,p,t,o={}){const r=o.r||mk(hx(p.id,Math.floor(t*365),9)),m=o.m
     const sam=samAt(W,t);if(sam&&p.cam!=='sam'&&p.cam!=='emma')add(.35,'d.odd','sam',{b:sam.id});
     const mk_=u?doorMarks(W,u,p,t):null;if(mk_)add(.55,'d.odd','door',{},{marks:mk_});
     const old=u?u.occ.map(z=>W.P[z[0]]).filter(q=>q.homes.some(h=>h[0]===u.id&&h[2]<t-2&&h[2]>t-60)):[];if(old.length)add(.35,'d.odd','post',{b:r.k(old).id});
-    add(.25,'d.odd','stone',{b:b&&b.id});add(.3,'d.odd','dream',{b:b&&b.id});if(W.bark.length&&W.bark[0].t<t)add(.15,'d.odd','star');if(W.sg.wrong||t>1700)add(.12,'d.odd','rhyme')}
+    add(.25,'d.odd','stone',{b:b&&b.id});add(.3,'d.odd','dream',{b:b&&b.id});if(W.bark.length&&W.bark[0].t<t)add(.15,'d.odd','star');if(W.sg.wrong||t-W.sh>1700)add(.12,'d.odd','rhyme')}
   /* a birthday, if it is one */
   if(o.bday){C.length=0;add(1,'d.body','bday',{b:(sp||hh[0]||r.k(nb)||{}).id},{ord:ordw(Math.floor(age))})}
   for(let n=0;n<6&&C.length;n++){const c=r.w(C);const bank=TX[c.ty];if(!bank)continue;const e={id:0,ty:c.ty,t,r:{},x:c.x,c:[],fx:[],s:0};for(const k in c.R)if(c.R[k])e.r[k]=c.R[k];let A=linesFor(e,c.k);if(used)A=A.filter(l=>!used.has(l.src||l));const x={W,e,me:p,t,m,r,said,used};const l=choose(A,x,used);if(l){if(/\{x\.sp\}/.test(l.tx)&&!sp&&!hh.length)continue;return{t,ty:c.ty,k:c.k,tx:fill(l.tx,x),b:e.r.b||0}}C.splice(C.findIndex(z=>z[0]===c),1)}

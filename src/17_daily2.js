@@ -234,7 +234,7 @@ sam v>{b} was sitting by the young apple tree with his hands idle. He asked what
 sam t>Remarked upon {b}'s Coat, which is such as my Grandfather was buried in, and as good as new.
 sam s1>{b}, by the apple tree, asked if I'd seen a woman with dark hair go by. He didn't say it like a man who'd lost one. He said it like a man who was early.
 sam 2>Ask {b} anything about this place. He'll tell you what the house on the corner was, and what it was before that, and then he'll look embarrassed.
-sam m>there's a guy who sits under the apple tree. i found him in the background of a photo from the 1890s. it's probably a hat thing
+sam m>there's a guy who sits under the apple tree. i found him in the background of a photo from {y=1893}. it's probably a hat thing
 sam y>{b} doesn't come up on any search. I tried. My feed said _no one is sitting there._
 sam k>{b} by the tree knew where the old well was. He walked straight to it and counted the steps under his breath.
 stone vt>Put my hand on the marked stone as I passed. Everyone does. Nobody hath said why.

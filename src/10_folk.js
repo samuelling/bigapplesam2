@@ -18,7 +18,7 @@ const anyAt=(W,t,r,s,f,not)=>{const A=peopleAt(W,t,p=>plainP(p)&&!(not&&not.incl
 /* somebody they have never met */
 const strangerTo=(W,a,t,r,s)=>{const q=anyAt(W,t,r,s,p=>p!==a&&t-p.b>15&&t-p.b<80&&!relOf(W,a,p,t)&&nmAt(W,p,t)[1]!==nmAt(W,a,t)[1]&&!a.rel.concat(a.relx||[]).some(x=>x.q===p.id&&x.t0!==undefined?x.t0<=t:x.q===p.id&&x.t<=t));return q||anyAt(W,t,r,s,grownAt(t,15),[a])};
 /* the years a thread turns, and what happens in each: [canonical year, stage, needs a second person, who] */
-function turns(W,s,ty,L,r,pick,o={}){let own=null,last=1584;const end=W.EB[8]-2;for(const[y,k,more]of L){let t=yr(W,y)+r.r(-4,4);const z0=r();if(t>end||t<1585)continue;if(o.hand&&more&&more.b&&own&&!inV(own,t)){const z=lastHere(own,t)-.15-z0*3;if(z>last+.5&&z<t&&inV(own,z))t=z}t=Math.max(t,last+.3);const q=pick(t,k,own,more||{});if(!q||!q.a)continue;last=t;const e=sev(W,s,ty,t,{a:q.a,b:q.b||null},{sw:1,w:(more&&more.w)||4,c:s.ev.length?undefined:0,x:{k,...(q.x||{})},...(more&&more.sec?{s:1,kn:[q.a]}:{})});own=q.own||q.a;if(more&&more.end)break}return s.ev.length}
+function turns(W,s,ty,L,r,pick,o={}){let own=null,last=W.EB[1];const end=W.EB[8]-2;for(const[y,k,more]of L){let t=yr(W,y)+r.r(-4,4);const z0=r();if(t>end||t<W.EB[1]+1)continue;if(o.hand&&more&&more.b&&own&&!inV(own,t)){const z=lastHere(own,t)-.15-z0*3;if(z>last+.5&&z<t&&inV(own,z))t=z}t=Math.max(t,last+.3);const q=pick(t,k,own,more||{});if(!q||!q.a)continue;last=t;const e=sev(W,s,ty,t,{a:q.a,b:q.b||null},{sw:1,w:(more&&more.w)||4,c:s.ev.length?undefined:0,x:{k,...(q.x||{})},...(more&&more.sec?{s:1,kn:[q.a]}:{})});own=q.own||q.a;if(more&&more.end)break}return s.ev.length}
 
 const FOLKT={};
 /* ---------- a recipe with something left out of it ---------- */
@@ -53,7 +53,7 @@ FOLKT.same=(W,r)=>{const[ti,pl_,at_,gap,real]=r.k(DREAMK),s=saga(W,'same',ti,{pl
   turns(W,s,'same',[[1617,'first'],[1683,'next'],[1752,'next'],[1809,'next'],[1881,'doc',{w:5}],[1938,'next'],[1976,'next'],[2003,'forum',{b:1,w:6}],[2071,'next'],[2149,'lease'],[2206,'next'],[2252,'there',{w:7}]],r,(t,k,own,m)=>{const a=anyAt(W,t,r,s,grownAt(t,7,86));if(!a)return null;const q={a,x:{ppl:ppl(),n:s.ev.length+1}};if(k==='forum'){a.web=1;q.b=strangerTo(W,a,t,r,s);if(!q.b)return null;q.b.web=1}return q});return s};
 
 /* ---------- knocks at a door, every so many years ---------- */
-FOLKT.knock=(W,r)=>{const P=43+r.i(28),n=r.k([['Three','three'],['Two','two'],['Four','four'],['Five','five']]),at_=r.k(['ten past four','twenty to three','five to two','a quarter past one','seven minutes past three']);const s=saga(W,'knock',`${n[0]} knocks`,{n:n[1],P,at:at_});const t0=1599+r.i(18)+.86,end=W.EB[8]-3;let i=0,said=0,prev=null;
+FOLKT.knock=(W,r)=>{const P=43+r.i(28),n=r.k([['Three','three'],['Two','two'],['Four','four'],['Five','five']]),at_=r.k(['ten past four','twenty to three','five to two','a quarter past one','seven minutes past three']);const s=saga(W,'knock',`${n[0]} knocks`,{n:n[1],P,at:at_});const t0=W.EB[1]+15+r.i(18)+.86,end=W.EB[8]-3;let i=0,said=0,prev=null;
   for(let t=t0;t<end;t+=P,i++){const y=can(W,t);const k=i===0?'first':y>1870&&!said?(said=1,'count'):y>1990&&said===1?(said=2,'wait'):y>2030?'cam':'next';const a=anyAt(W,t,r,s,grownAt(t,16,88));if(!a)continue;prev=sev(W,s,'knock',t,{a},{sw:1,w:k==='first'||k==='count'||k==='wait'?5:4,c:s.ev.length?undefined:0,x:{k,yrs:P}})}
   const t=Math.max(W.EB[8]-1.2,(prev?prev.t:0)+.5),a=anyAt(W,t,r,s,grownAt(t,9,90));if(a)sev(W,s,'knock',t,{a},{sw:2,w:7,x:{k:'knocker',yrs:P}});return s};
 

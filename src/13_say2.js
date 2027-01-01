@@ -69,7 +69,7 @@ ch 345>To everyone who has written about {a}: I read them all. I read them all t
 ch m>{a.nm}. {a.agew}. please say {a.his} name when you see me. everyone stops saying the name
 ch y>{a.nm}. I won't have a copy made. I won't have {a.him} say good morning to me and be wrong.
 ch k>{a.nm}. I'm not writing it on the wall with the others. I'm writing it here where I can put my hand on it.
-ma [vts>My mother is dead of {x.cause}. All day I have been doing things the way she told me to.|]
+ma vts>My mother is dead of {x.cause}. All day I have been doing things the way she told me to.
 ma vts>{a} is dead. {x.cause}. There is nobody now who remembers me small.
 ma c>{a} died this morning. I went to call her to tell her.
 ma my>{a} died. still have a voicemail from her about parsnips

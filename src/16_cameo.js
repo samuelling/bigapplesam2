@@ -37,15 +37,15 @@ function cameo(W){
     if(b)moveHH(W,h,b,t);else{h.t=t;W.homeless.push(h)}};
   const sc=(t,k,ro,o={})=>{const e=sev(W,f,'cam',t,ro,{sw:.5,w:o.w||3,c:o.c,lot:o.lot,x:{k}});return e};
   /* which of his lives fit into this cycle's years: the first, the homepage one and the last always do */
-  const plan=[];CAMEO.forEach((C,i)=>{const A=i?yr(W,C[0]+r.r(-2,2)):C[0],must=i===0||i===6||i===9;let D=i===9?W.EB[8]+60:Math.max(yr(W,C[1]+r.r(-3,3)),A+54+r()*8);let p=plan[plan.length-1],a=A;if(p&&A<p.D+3){if(!must)return;if(p.D+4<yr(W,i===6?1996:2230))a=p.D+4;else{if(p.i)plan.pop();else p.D=A-3}}plan.push({i,C,A:a,D:Math.max(D,a+54)})});
+  const plan=[];CAMEO.forEach((C,i)=>{const A=i?yr(W,C[0]+r.r(-2,2)):W.sh+C[0],must=i===0||i===6||i===9;let D=i===9?W.EB[8]+60:Math.max(yr(W,C[1]+r.r(-3,3)),A+54+r()*8);let p=plan[plan.length-1],a=A;if(p&&A<p.D+3){if(!must)return;if(p.D+4<yr(W,i===6?1996:2230))a=p.D+4;else{if(p.i)plan.pop();else p.D=A-3}}plan.push({i,C,A:a,D:Math.max(D,a+54)})});
   plan.forEach(({i,C,A,D},pi)=>{const nx=plan[pi+1];const[a0,d0,sl,sj,ml,mj,ej,jj]=C,X={};
-    put(A,t=>{const p=X.sam=one('Sam','sam','m',t,46,sl,sj);p.sam=i+1;p.d0=3000;p.or=0;if(i===0)p.b=t-46;W.sams.push(p);X.h1=household(W,[p],t);home(X.h1,t+.01,-3);sev(W,s,'cam',t,{a:p},{w:i?4:6,c:0,lot:lotAt(W,0,-1).i,x:{k:'sam'}})});
+    put(A,t=>{const p=X.sam=one('Sam','sam','m',t,46,sl,sj);p.sam=i+1;p.d0=W.sh+3000;p.or=0;if(i===0)p.b=t-46;W.sams.push(p);X.h1=household(W,[p],t);home(X.h1,t+.01,-3);sev(W,s,'cam',t,{a:p},{w:i?4:6,c:0,lot:lotAt(W,0,-1).i,x:{k:'sam'}})});
     const tE=A+(i===0?7.4:5+r()*3);
     put(tE,t=>{const p=X.emma=one('Emma','emma','f',t,r.r(27,33),'',ej);p.d0=Math.min(D-4-r()*3,p.b+96);sc(t,'emma',{a:X.sam,b:p},{w:6,lot:lotAt(W,0,-1).i});joinHH(W,p,X.h1,t);p.are=ev(W,'arrived',t-.001,{a:p},{w:.5,x:{from:'up the river',why:'no reason she could think of',folk:'hill'}}).id;
       put(t+.3+r()*.6,t2=>{const u=union(W,X.sam,p,t2,'wed',null);bond(W,X.sam,p,'love',12,t2);const e=ev(W,'wed',t2,{a:X.sam,b:p},{x:{kind:'wed',met:'the apple tree'},w:4});u.e=e.id;e.x.u=u.id})});
     put(tE+1+r()*2,t=>{const m=X.matt=one('Matt','matt','m',t,r.r(33,45),ml,mj),j=X.jenn=one('Jenn','jenn','f',t,r.r(32,43),'',jj);m.d0=Math.min(D-1,m.b+93);j.d0=Math.min(D-.5,j.b+95);X.h2=household(W,[m,j],t);home(X.h2,t+.01,2);const u=union(W,m,j,t-6,'wed',null);bond(W,m,j,'love',12,t);if(X.sam)bond(W,m,X.sam,'best',12,t);
       const e=sc(t,'matt',{a:m,b:j,c:X.sam},{w:5});m.are=j.are=e.id;m.from=j.from='up the river'});
-    const ks=r.sh([['Maya','maya','f'],['Emmy','emmy','f'],['Everett','everett','m']]);ks.forEach(([nm,key,g],n)=>put(tE+2+n*1.7+r(),t=>{const p=X[key]=one(nm,key,g,t,key==='everett'?r.r(5,7):r.r(8,11),'','');p.job='';joinHH(W,p,X.h1,t);p.d0=i===9?3000:p.b+88+r()*9;const e=sc(t,key,{a:p,b:X.sam,c:X.emma},{w:5});p.are=e.id;p.from='up the river';
+    const ks=r.sh([['Maya','maya','f'],['Emmy','emmy','f'],['Everett','everett','m']]);ks.forEach(([nm,key,g],n)=>put(tE+2+n*1.7+r(),t=>{const p=X[key]=one(nm,key,g,t,key==='everett'?r.r(5,7):r.r(8,11),'','');p.job='';joinHH(W,p,X.h1,t);p.d0=i===9?W.sh+3000:p.b+88+r()*9;const e=sc(t,key,{a:p,b:X.sam,c:X.emma},{w:5});p.are=e.id;p.from='up the river';
       /* there is never more than one of anybody: the old one goes back up the river before the new one comes down it */
       if(nx&&p.d0>nx.A-.6){const tg=nx.A-.8-r()*2.6;put(tg,t2=>{if(here(p)){const e2=sc(t2,'gone_'+key,{a:p},{w:5,lot:lotAt(W,0,-1).i});depart(W,p,t2+.002,'up the river',{c:e2})}})}
       put(p.b+14.6,t2=>{if(here(p))setJob(W,p,KIDJOB[key][i],t2,null)})}));

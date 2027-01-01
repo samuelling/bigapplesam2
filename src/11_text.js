@@ -95,7 +95,7 @@ function widowedAt(W,p,t){let w=null;for(const i of p.sp){const u=W.N[i];if(u.t<
 function mr(W,p,t,m){const[f,l]=nmAt(W,p,t),a=t-p.b,w=spouseAt(W,p,t),wd=widowedAt(W,p,t);if(a<15||!l)return f;
   if(m==='v')return p.cl>=2?(p.g==='f'?'Mistress ':'Mr. ')+l:p.g==='m'?(a>62?'old ':'Goodman ')+l:wd?'Widow '+l:w?'Goody '+l:f+' '+l;
   if(m==='y')return f+' '+l;if(p.g==='m')return'Mr. '+l;if(m==='t'&&wd)return'the Widow '+l;return(w||wd?'Mrs. ':m==='5'||m==='m'||m==='k'?'Ms. ':'Miss ')+l}
-function handle(p){const r=mk(hx(p.id,61)),f=p.f.toLowerCase().replace(/[^a-z]/g,''),l=((p.nh?p.nh[0][1]:p.l)||'').toLowerCase().replace(/[^a-z]/g,''),yy=String(Math.floor(p.b)).slice(2);return r.k([f+l,f+'_'+l,f+yy,l+f[0],f+'.'+l,'real'+f+l,f+l.slice(0,3)+yy,'its'+f,f+'sperson',l+'_'+yy])}
+function handle(p){const r=mk(hx(p.id,61)),f=p.f.toLowerCase().replace(/[^a-z]/g,''),l=((p.nh?p.nh[0][1]:p.l)||'').toLowerCase().replace(/[^a-z]/g,''),yy=String(Math.floor(p.b)).slice(-2);return r.k([f+l,f+'_'+l,f+yy,l+f[0],f+'.'+l,'real'+f+l,f+l.slice(0,3)+yy,'its'+f,f+'sperson',l+'_'+yy])}
 
 /* ---------- who somebody is to the person writing ---------- */
 function relOf(W,me,q,t){if(me===q)return'self';const f=q.g==='f';

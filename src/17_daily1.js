@@ -155,7 +155,7 @@ craft t>A Gentleman returned the Work, as not being what he had in Mind. I asked
 craft s1>{b} brought me a thing to mend that had been mended before, by someone good. I left their stitch in and put mine beside it.
 craft 2>Went to fix a sink. The lady had me look at the wall, the window, and her wedding pictures. Sink took four minutes.
 craft 345>customer said "my father could fix anything." i said mine too. we both looked at the thing that was broken
-craft m>someone brought in a toaster from 1974. it just works?? i kept it an extra day to look at it
+craft m>someone brought in a toaster from {y=1974}. it just works?? i kept it an extra day to look at it
 craft y>A woman brought me a hand that wasn't hers. I said I don't do that. She said no, it's my mother's, she wants it back how it shook.
 craft k>Fixed the pump with a [spoon|door handle|piece of somebody's good piano]. {b} says I'm a genius. I'm not. There's just a lot of spoons.
 craft g>Mending day. Nine chairs, two radios, and a [clarinet|kite]. The clarinet will never be right, and its owner has never been happier with it.
@@ -173,7 +173,7 @@ mill My ears are still at work. The rest of me came home.
 serve vt>Nineteen to supper. They praised the meat, and the master, in that order. I had cooked the one and dressed the other.
 serve s>Blacked nine grates before seven. The lady asked if I'd slept well, and then left the room, so I told the grate.
 serve 12>A man left me a dollar and his hat. I've a feeling he'll miss the dollar first.
-serve 2>Same four at the counter since 1961. I know how {b} takes {b.his} eggs, and I know why {b.he} eats them here.
+serve 2>Same four at the counter since {y=1961}. I know how {b} takes {b.his} eggs, and I know why {b.he} eats them here.
 serve 345>table 6 left me a drawing of me?? it's so good??? they didn't tip
 serve m>someone ordered for "nobody" so i yelled NOBODY and three people looked up
 serve y>Nine hundred bowls. One man cried into his. I gave him another egg. You do not ask, in this trade. You give egg.

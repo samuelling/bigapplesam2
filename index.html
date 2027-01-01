@@ -253,7 +253,7 @@ function mk(seed){
   return r}
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
-const aan=s=>/^(a|an|the|some|somebody) /i.test(s)?s:(/^[aeiou]/i.test(s)&&!/^(uni|one|eu|use)/i.test(s)?'an ':'a ')+s;
+const aan=s=>/^(a|an|the|some|somebody|two|three|four|five|six|seven) /i.test(s)?s:(/^[aeiou]/i.test(s)&&!/^(uni|one|eu|use)/i.test(s)?'an ':'a ')+s;
 const list=(A,and='and')=>A.length<2?(A[0]||''):A.length===2?`${A[0]} ${and} ${A[1]}`:`${A.slice(0,-1).join(', ')}, ${and} ${A[A.length-1]}`;
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const ORD=n=>{const a=n%100,b=n%10;return n+(a>10&&a<14?'th':b===1?'st':b===2?'nd':b===3?'rd':'th')};
@@ -274,7 +274,7 @@ function tOf(y,m,d){let n=d-1;for(let i=0;i<m;i++)n+=MDAY[i];return y+(n+.5)/365
 const dow=t=>{const y=Math.floor(t+1e-9);return(y*365+Math.min(364,Math.floor((t-y)*365+1e-6)))%7};
 function fdate(t,f='full'){const[y,m,d]=ymd(t);
   switch(f){case'full':return`${d} ${MON[m]} ${y}`;case'us':return`${MON[m]} ${d}, ${y}`;case'md':return`${MON[m]} ${d}`;case'dm':return`${d} ${MON[m]}`;
-    case'my':return`${MON[m]} ${y}`;case'num':return`${m+1}/${d}/${String(y).slice(2)}`;case'iso':return`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    case'my':return`${MON[m]} ${y}`;case'num':return`${m+1}/${d}/${String(y).slice(-2)}`;case'iso':return`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     case'dow':return`${DOW[dow(t)]}, ${MON[m]} ${d}`;case'old':return`${d}${['th','st','nd','rd'][d%10<4&&(d<11||d>13)?d%10:0]} ${MON[m]}`;case'y':return String(y)}}
 const season=t=>{const f=t-Math.floor(t);return f<.16||f>=.92?'winter':f<.42?'spring':f<.67?'summer':'autumn'};
 const ageAt=(p,t)=>Math.floor(t-p.b+1e-9);
@@ -284,7 +284,10 @@ const plur=n=>/(s|x|z|ch|sh)$/.test(n)?n+'es':n+'s';
    Every rule in the engine is written for the years of one ordinary cycle: a village from 1584, a town from 1702,
    a city from 1912 and so on ("canonical" years). A real cycle has its own clock: it can run slow or fast, or leap
    fifty years in nine, and after the city it can go more than one way. can() turns this cycle's years into canonical
-   ones and yr() turns them back. Nobody in a cycle knows there was another. */
+   ones and yr() turns them back.
+   The calendar never goes back. The first cycle has its village in 1584; the next one starts in the year the one before it
+   ended (`from`), and has its village when somebody finds the place again, in the 2300s or 2400s, and so on, without end.
+   W.sh is how many years later than the first time everything is. */
 const ERABASE=[1500,1584,1702,1828,1912,2016,2094,2168,2238,2400];
 const ERANAME={forest:'Forest',village:'Village',town:'Town',smallcity:'Small city',city:'City',mega:'Megacity',cyber:'Cyberpunk',collapse:'Collapse',garden:'Garden city',hush:'The quiet years',tide:'City of water',marsh:'Marsh',machine:'Machine city',empty:'Nobody home',enough:'Enough',waste:'The grey',after:'Forest'};
 const ERAC={forest:'f',village:'v',town:'t',smallcity:'s',city:'c',mega:'m',cyber:'y',collapse:'k',garden:'g',hush:'h',tide:'w',marsh:'k',machine:'z',empty:'x',enough:'e',waste:'x',after:'f'};   // one-letter codes used to tag text
@@ -308,8 +311,8 @@ const PATHS={
   pop:[[2016,2100],[2055,1500],[2094,1150],[2130,900],[2168,620],[2185,330],[2200,170],[2215,70],[2228,22],[2234,6],[2238,0]]}};
 /* how fast: every era gets its own stretch, and "sudden" means some of them go by in a few years */
 const PACES={slow:'Slow',steady:'As it comes',quick:'Quick',sudden:'Sudden leaps'};
-function makePath(seed,o={}){const r=mk(hx(seed,11)),r2=mk(hx(seed,12));const dp=r.w([['steady',5],['slow',1.4],['quick',1.6],['sudden',2.2]]),dq=r2.w([['neon',3],['garden',2],['ash',2],['tide',1.6],['clockwork',1.6],['enough',1.2]]);const pace=o.pace&&PACES[o.pace]?o.pace:dp,path=o.path&&PATHS[o.path]?o.path:dq;
-  const P=PATHS[path],EK=['forest','village','town','smallcity','city',...P.k],EB=[1500,1584],leaps=[];
+function makePath(seed,o={}){const r=mk(hx(seed,11)),r2=mk(hx(seed,12));const dp=r.w([['steady',5],['slow',1.4],['quick',1.6],['sudden',2.2]]),dq=r2.w([['neon',3],['garden',2],['ash',2],['tide',1.6],['clockwork',1.6],['enough',1.2]]);const pace=o.pace&&PACES[o.pace]?o.pace:dp,/* left to itself it doesn't go the same way twice running */rest=Object.keys(PATHS).filter(k=>k!==o.not),path=o.path&&PATHS[o.path]?o.path:dq===o.not?rest[hx(seed,14)%rest.length]:dq;
+  const P=PATHS[path],EK=['forest','village','town','smallcity','city',...P.k],F=o.from,EB=F?[F,F+(o.wait||28+hx(seed,13)%33)]:[1500,1584],leaps=[];
   for(let i=1;i<8;i++){const q=i<5?r:r2,n=ERABASE[i+1]-ERABASE[i];let f=.78+q()*.5;if(pace==='slow')f*=1.4;if(pace==='quick')f*=.58;if(pace==='sudden'){const z=q();f=z<.4?.14+q()*.12:z<.75?.8+q()*.5:1.3+q()*.5;if(i===1)f=Math.max(f,.7);if(i===7)f=Math.max(f,.55);if(i===4)f=Math.max(f,.62)}
     let L=Math.round(n*f);L=Math.max(L,i===1?60:i===7?38:11);if(f<.34&&i>1)leaps.push(i);EB.push(EB[i]+L)}
   EB.push(EB[8]+(P.long||46));return{path,pace,EK,EB,leaps,CB:ERABASE.slice(0,9).concat([2238+(P.long||46)])}}
@@ -822,8 +825,9 @@ const SIDEW=cw=>cw===1?1:cw===2?2:4;
 const SPOT={green:[-2,0],yard:[-11,-9],church:[-8,-6],hall:[-5,-4],inn:[2,3],hold:[5,5],mill:[8,9],creek:[10,12]};
 
 let newWorld=function(seed,cyc,prev,opt){
-  const W={seed,cyc,prev:prev||null,...makePath(seed,opt),P:[null],E:[null],O:[null],G:[null],B:[null],U:[null],N:[null],D:[null],H:[null],
-    lots:[],live:[],EY:new Map(),yr:new Map(),sched:new Map(),vac:[],homeless:[],house:{},org:{},saga:[],meme:{},un:[],R:mk(hx(seed,101)),y:1584,byB:new Map(),flags:{},bld:[]};
+  const W={seed,cyc,prev:prev||null,...makePath(seed,{...opt,...(prev?{from:prev.end-1,not:prev.path}:{})}),P:[null],E:[null],O:[null],G:[null],B:[null],U:[null],N:[null],D:[null],H:[null],
+    lots:[],live:[],EY:new Map(),yr:new Map(),sched:new Map(),vac:[],homeless:[],house:{},org:{},saga:[],meme:{},un:[],R:mk(hx(seed,101)),y:0,byB:new Map(),flags:{},bld:[]};
+  W.y=W.EB[1];W.sh=W.EB[1]-1584;/* who came before, the oldest first: seed, future, pace, first year */W.line=prev?[...(prev.line||[]),[prev.seed,prev.path,prev.pace,prev.from]]:opt&&opt.line||[];/* it has been the same sky all along */W.sky=W.line.length?W.line[0][0]:seed;
   for(const row of[0,1])for(let i=-LOTN;i<LOTN;i++)W.lots.push({i:W.lots.length,row,n:i,x:i*LOTW,b:0,st:[],hid:[],rsv:''});
   for(const k in SPOT)for(let n=SPOT[k][0];n<=SPOT[k][1];n++)lotAt(W,0,n).rsv=k;
   for(let n=SPOT.creek[0];n<=SPOT.creek[1];n++)lotAt(W,1,n).rsv='creek';
@@ -878,7 +882,7 @@ function newLook(r,a,b,folk,sib){
     return{sk:clamp(Math.round((a.look.sk+bb.look.sk)/2+(r.b()-.5)*1.6),0,8),hr:r()<.44?a.look.hr:r()<.8?bb.look.hr:r.i(4),ey:r()<.5?a.look.ey:bb.look.ey,bd:r()<.6?(r()<.5?a:bb).look.bd:r.i(3),mg,mk:mkx,s:r.i(1e6)}}
   const f=folk||FOLK[0];return{sk:r.n(f[7][0],f[7][1]),hr:f[7][0]>2?0:r.n(f[8][0],f[8][1]),ey:f[7][0]>2?0:r.i(4),bd:r.i(3),mg:0,mk:0,s:r.i(1e6)}}
 /* how long someone born now would live if nothing happened to them */
-function lifespan(W,r,b,cl){const k=eraK(W,Math.max(b,1584));
+function lifespan(W,r,b,cl){const k=eraK(W,Math.max(b,W.EB[1]));
   const [kid,lo,hi]={village:[.15,30,76],town:[.14,32,80],smallcity:[.1,36,84],city:[.022,50,94],mega:[.004,58,99],cyber:[.02,46,92],collapse:[.15,24,68],after:[.2,20,60],forest:[.15,30,76]}[kb(k)];
   if(r()<kid*(cl>2?.6:1.1))return r()*r()*9+.02;
   let L=lo+(hi-lo)*(.18+.82*r.b()*1.28);if(r()<.05)L=17+r()*24;if(k==='cyber'&&cl>=3)L+=16;return Math.min(L,hi+14)}
@@ -1136,7 +1140,7 @@ const MET={village:['harvest','the well','a lambing','the mill','church','a wake
   city:['a stuck elevator','the laundromat','a blackout','the night shift','a rooftop party','a wrong number','jury duty','the diner','a union meeting','the bus'],mega:['an app','the building chat','an evacuation','a bike lane argument','a work call with the camera left on','the dog run','a support group','the flood shelter'],cyber:['a debt queue','a shared dream lease','the noodle bar','a lift failure','the undernet','a memory swap','a rooftop during the black rain'],collapse:['the water line','the fire','a salvage run','the road','the last radio','the seed store']};
 
 function found(W){
-  const r=W.R,t=1584.27;W.y=1584;W.famous=[];
+  const r=W.R,t=W.EB[1]+.27;W.y=W.EB[1];W.famous=[];
   const tn=makeTown(r);W.townV=tn[0];W.town=tn[1];
   const marks=r.sh([1,2,3,4,5,6,7,8]),used=new Set();let mi=0;
   const sur=k=>{let s;do s=r.k(HOUSEN[k]);while(used.has(s));used.add(s);return s};
@@ -1313,9 +1317,9 @@ function simYear(W){
 }
 /* run a whole cycle, a few years at a time so the page can keep drawing */
 function*annals(W){
-  W.y=1584;found(W);plan(W);if(W.sagas)W.sagas(W);houseAll(W);
+  W.y=W.EB[1];found(W);plan(W);if(W.sagas)W.sagas(W);houseAll(W);
   const end=Math.floor(W.EB[8]);
-  for(let y=1584;y<=end+42;y++){W.y=y;if(y===W.EB[5]){setAside(W);for(const p of W.P)if(p){p.s5=p.star;p.g5=p.sgs?p.sgs.length:0}}if(y===end-1)ending(W,y+.72);simYear(W);W.bld.push(W.live.length);if((y&3)===3&&y<end)yield y}
+  for(let y=W.EB[1];y<=end+42;y++){W.y=y;if(y===W.EB[5]){setAside(W);for(const p of W.P)if(p){p.s5=p.star;p.g5=p.sgs?p.sgs.length:0}}if(y===end-1)ending(W,y+.72);simYear(W);W.bld.push(W.live.length);if((y&3)===3&&y<end)yield y}
   W.fin=1;finish(W);yield end}
 /* how it ends: most go, one stays with the one who can't */
 function ending(W,t){
@@ -1470,11 +1474,11 @@ story('obsess',{v:1.6,t:2.2,s:2.8,c:2.8,m:2.2,y:2,k:2.4},(W,p,t,r)=>{if(p.obs||p
 story('foundling',{v:.7,t:.9,s:1,c:.5,m:.2,y:.4,k:.5},(W,p0,t,r,e_)=>{
   const m=cast(W,x=>x.g==='f'&&t-x.b>18.5&&t-x.b<27&&single(W,x)&&!x.keep&&okT(t+30,x)&&!x.ch.length,50);if(!m)return;const f=pickNear(W,m,t,x=>x.g==='m'&&t-x.b<50&&!related(W,m,x));
   const b=cast(W,x=>grown(x,t,23)&&t-x.b<52&&x.hh!==m.hh&&okT(t+14,x)&&x.g==='f'&&x!==m,60,x=>x.tr[WARM]/50+(x.ch.length?0:.6));if(!b)return;const sp_=spouse(W,b);
-  const c=person(W,{f:firstName(r,r()<.5?'f':'m',Math.floor(t),null),l:b.l,g:'f',b:t-.02,tr:newTraits(r,m,f||m),look:newLook(r,m,f||m),cl:b.cl,folk:m.folk});c.g=sexOf(c.f,null,t);c.d0=t+40+r()*40;c.lit=litAt(W,c,r);c.ma=b.id;b.ch.push(c.id);if(sp_){c.pa=sp_.id;sp_.ch.push(c.id)}c.rm=m.id;c.ra=f?f.id:0;c.fd=1;enter(W,c,t);if(b.hh)joinHH(W,c,b.hh,t);
+  const c=person(W,{f:firstName(r,r()<.5?'f':'m',Math.floor(t-W.sh),null),l:b.l,g:'f',b:t-.02,tr:newTraits(r,m,f||m),look:newLook(r,m,f||m),cl:b.cl,folk:m.folk});c.g=sexOf(c.f,null,t);c.d0=t+40+r()*40;c.lit=litAt(W,c,r);c.ma=b.id;b.ch.push(c.id);if(sp_){c.pa=sp_.id;sp_.ch.push(c.id)}c.rm=m.id;c.ra=f?f.id:0;c.fd=1;enter(W,c,t);if(b.hh)joinHH(W,c,b.hh,t);
   const e=ev(W,'leftbaby',t,{a:m,b,c,d:f},{w:6,s:1,kn:[m]});learn(m,e);const e2=ev(W,'foundling',t+.001,{a:c,b,c:sp_},{x:{tok:r.i(7)},w:5,c:e});c.be=e2.id;c.osec=e.id;m.star+=3;c.star+=3;m.watch=c.id;
   if(r()<.3)at(W,t+17+r()*30,(W,t2)=>{if(okT(t2,m,c)){const e3=ev(W,'toldchild',t2,{a:m,b:c},{w:6,c:e});e.pub=t2;bond(W,m,c,'raised',9,t2,e3)}});
 });
-story('impostor',{v:.8,t:1.4,s:1.4,c:1,m:.6,y:1.6,k:1},(W,p0,t,r,e_)=>{const p=cast(W,x=>x.arr&&t-x.arr<3&&grown(x,t,20)&&okT(t+6,x)&&!x.alias,60);if(!p)return;const fk=p.folk;p.alias=firstName(r,p.g,Math.floor(p.b),fk)+' '+r.k((fk||FOLK[0])[6]);const e=ev(W,'alias',t,{a:p},{x:{real:p.alias,why:r.i(6)},w:5,s:1,kn:[p]});learn(p,e);p.star+=2;
+story('impostor',{v:.8,t:1.4,s:1.4,c:1,m:.6,y:1.6,k:1},(W,p0,t,r,e_)=>{const p=cast(W,x=>x.arr&&t-x.arr<3&&grown(x,t,20)&&okT(t+6,x)&&!x.alias,60);if(!p)return;const fk=p.folk;p.alias=firstName(r,p.g,Math.floor(p.b-W.sh),fk)+' '+r.k((fk||FOLK[0])[6]);const e=ev(W,'alias',t,{a:p},{x:{real:p.alias,why:r.i(6)},w:5,s:1,kn:[p]});learn(p,e);p.star+=2;
   if(r()<.42)at(W,t+3+r()*24,(W,t2)=>{if(!okT(t2,p))return;const q=pickNear(W,p,t2);if(q){const e2=ev(W,'unmasked',t2,{a:p,b:q},{x:{real:p.alias,yrs:Math.floor(t2-t),mercy:q.tr[WARM]>48?1:0},w:5,c:e});if(q.tr[WARM]<=48){e.pub=t2;if(!p.keep&&r()<.5)depart(W,p,t2+.1,'being found out',{c:e2})}else learn(q,e,t2)}})});
 story('refused',{v:3,t:3.6,s:4,c:2.6,m:1.4,y:1},(W,p,t,r)=>{if(!single(W,p)||t-p.b>45)return;const q=pickNear(W,p,t,x=>single(W,x)&&fits(p,x)&&Math.abs(x.b-p.b)<12&&!related(W,p,x)&&t-x.b>18);if(!q||t-p.b<18.5||!okT(t,p,q))return;const e=ev(W,'refused',t,{a:p,b:q},{x:{how:r.i(7)},w:2.5});bond(W,p,q,'ex',2,t,e);if(r()<.2)at(W,t+3+r()*20,(W,t2)=>{if(okT(t2,p,q)&&single(W,p)&&single(W,q)){wed(W,p,q,t2,{met:'the second time of asking',c:e,w:3})}})});
 story('jilted',{v:.8,t:1.2,s:1.4,c:1.2,m:.8,y:.5},(W,p,t,r)=>{if(!single(W,p)||t-p.b>40||t-p.b<19)return;const q=pickNear(W,p,t,x=>single(W,x)&&fits(p,x)&&Math.abs(x.b-p.b)<11&&!related(W,p,x)&&t-x.b>18.5);if(!q||!okT(t,p,q)||q.keep)return;const e=ev(W,'jilted',t,{a:p,b:q},{x:{why:r.i(5)},w:4});bond(W,p,q,'enemy',7,t,e);p.star+=1;if(r()<.55)depart(W,q,t+.001,'the wedding',{c:e,w:2});if(r()<.3)p.nowed=1});
@@ -1652,22 +1656,22 @@ const SINS={left:'The girl at the stone',spring:'The woman at the spring',brothe
 FAM.sin=(W)=>{const r=W.R,B=W.EB,H=W.house,Y=(i,f)=>B[i]+(B[i+1]-B[i])*f,put=(t,f)=>at(W,t,(W,t2)=>f(t2));
   const v=r.k(Object.keys(SINS)),s=saga(W,'sin',SINS[v],{v});const ks=['mill','orchard','word','heal','hearth','forge'];const A=HD(W,r.k(ks)),heads=ks.map(k=>HD(W,k));W.leader=A;
   s.x.token=v==='brother'?'half of a cut coin':r.k(['half of a carved apple-wood token','half of a blue bead','half of a clay seal','half of a bone button','half of a small carved bird']);s.x.tok2=s.x.token.replace('half of a ','');s.x.holiday={left:'the Three Loaves',spring:'Blanket Day',brother:'the Swearing',lots:'the Fair Draw',graves:'Stone Day',seed:'Halving Day'}[v];
-  put(1584.29,t=>{let D;
+  const F=W.EB[1];put(F+.29,t=>{let D;
     if(v==='left')D=outsider(W,gen1(r,sp('Ysel Nan Merrit Petronel Sabine Linnet Aldith Wilmot')),'f',t-r.r(6,9)),D.d=t+r.r(48,66);
-    else if(v==='spring')D=outsider(W,r.k(['Old Maud','Mother Ebb','Granny Thirl','Old Wenna','Old Gisla']),'f',t-r.r(66,79)),D.d=1585.03,D.cause='the first winter';
-    else if(v==='brother'){D=outsider(W,A.f,A.g,A.b-2.4,{l:A.l});D.d=1584.24;D.cause='the road';D.tr=A.tr;s.x.real=r.k(FN[0][A.g==='f'?2:1].filter(n=>n!==A.f));A.alias=s.x.real+' '+A.l}
+    else if(v==='spring')D=outsider(W,r.k(['Old Maud','Mother Ebb','Granny Thirl','Old Wenna','Old Gisla']),'f',t-r.r(66,79)),D.d=F+1.03,D.cause='the first winter';
+    else if(v==='brother'){D=outsider(W,A.f,A.g,A.b-2.4,{l:A.l});D.d=F+.24;D.cause='the road';D.tr=A.tr;s.x.real=r.k(FN[0][A.g==='f'?2:1].filter(n=>n!==A.f));A.alias=s.x.real+' '+A.l}
     else if(v==='lots')D=outsider(W,r.k(sp('Alder Hew Osric Ingram Wystan')),'m',t-r.r(27,38),{l:r.k(sp('Loan Marl Pinder Thorn Yare'))}),D.d=t+r.r(20,34);
-    else if(v==='graves')D=outsider(W,r.k(['the Old People','the First Ones']),'m',1380),D.d=1430;
-    else D=outsider(W,r.k(sp('Edda Runa Marthe Ilse Gudrun')),'f',t-r.r(30,44)),D.d=1586.1,D.cause='the second winter';
-    s.x.d=D.id;s.x.ppl={d:D.id};sev(W,s,'sin',v==='brother'?1584.24:t,{a:A,d:D,all:heads.filter(p=>p!==A)},{s:1,kn:heads,w:9,c:0,x:{v}});
+    else if(v==='graves')D=outsider(W,r.k(['the Old People','the First Ones']),'m',F-204),D.d=F-154;
+    else D=outsider(W,r.k(sp('Edda Runa Marthe Ilse Gudrun')),'f',t-r.r(30,44)),D.d=F+2.1,D.cause='the second winter';
+    s.x.d=D.id;s.x.ppl={d:D.id};sev(W,s,'sin',v==='brother'?F+.24:t,{a:A,d:D,all:heads.filter(p=>p!==A)},{s:1,kn:heads,w:9,c:0,x:{v}});
     const e2=sev(W,s,'oath',t+.31,{a:A,all:heads.filter(p=>p!==A)},{s:1,kn:heads,w:7,x:{v}});
     const ob=thing(W,'oath','paper with seven marks on it',t+.31,HD(W,'word'),{saga:'sin'});ob.src=e2.id;ob.hold=1;s.obs.push(ob.id);hide(W,ob,lotAt(W,0,SPOT.church[0]).i,t+3.9,'buried',HD(W,'word'),{e:e2});
     const half=thing(W,'token',s.x.token,t,null,{to:HD(W,'word'),tie:1,saga:'sin'});s.obs.push(half.id)});
   if(r()<.75)put(Y(1,r.r(.12,.34)),t=>{const a=part_(W,t,p=>(p.sec||[]).includes(s.ev[0]),{min:40})||heads.find(here),b=r()<.6?HD(W,'heal'):part_(W,t,null,{min:16});if(a&&b&&a!==b)sev(W,s,'slip',t,{a,b},{w:5,s:1,kn:[b],x:{v}})});
   if(r()<.55)put(Y(1,r.r(.3,.95)),t=>{const a=part_(W,t,null,{min:6,max:11}),b=part_(W,t,null,{min:50});if(a)say(W,s,'singame',t,{a,b},{w:4,x:{v}})});
   const tS=Y(1,.45)+r()*(Y(2,.75)-Y(1,.45));
-  put(tS,t=>{const g=r()<.5?'f':'m';const p=arrival(W,t,{g,age:r.r(22,30),l:H.stray.sur,f:firstName(r,g,Math.floor(t-25),null),folk:FOLK[0],cl:1,hs:'stray'});p.look.mg=p.look.mk=H.stray.mark;p.lit=1;household(W,[p],t);p.keep=1;guard(W,p,t+30);
-    H.stray.heads.push([p.id,t,Infinity]);H.stray.cur=p.id;H.stray.first=p.id;const ob=thing(W,'token',s.x.token,1584.2,null,{to:p,tie:1,saga:'sin'});s.obs.push(ob.id);
+  put(tS,t=>{const g=r()<.5?'f':'m';const p=arrival(W,t,{g,age:r.r(22,30),l:H.stray.sur,f:firstName(r,g,Math.floor(t-25-W.sh),null),folk:FOLK[0],cl:1,hs:'stray'});p.look.mg=p.look.mk=H.stray.mark;p.lit=1;household(W,[p],t);p.keep=1;guard(W,p,t+30);
+    H.stray.heads.push([p.id,t,Infinity]);H.stray.cur=p.id;H.stray.first=p.id;const ob=thing(W,'token',s.x.token,F+.2,null,{to:p,tie:1,saga:'sin'});s.obs.push(ob.id);
     p.are=ev(W,'arrived',t,{a:p},{w:3,x:{from:'over the hills',why:'a question',folk:'hill'}}).id;p.from='over the hills';
     const w=HD(W,'word');if(!w)return;sev(W,s,'stranger',t+.2,{a:p,b:w},{x:{v}});
     if(r()<.6)sev(W,s,'hidhalf',t+.24,{a:w,b:p},{s:1,kn:[w],w:6,x:{v}});else{sev(W,s,'toldstray',t+.3,{a:w,b:p},{s:1,kn:[w,p],w:7,x:{v}});s.x.told=1}});
@@ -1747,7 +1751,7 @@ a pair of gloves
 `);
 FAM.wrong=(W)=>{const r=W.R,B=W.EB,s=saga(W,'wrong','',{});const t0=B[1]+(B[2]-B[1])*.35+r()*(B[4]+(B[5]-B[4])*.45-B[1]-(B[2]-B[1])*.35);const child=r()<.7;let N=null;
   at(W,t0-2.5,(W,t)=>{const y=can(W,t);N=arrival(W,t,{g:r()<.8?'m':'f',age:r.r(28,46),l:y<1830?r.k(sp('Loon Farr Scant Hollow Ashpole Marl Sedge Quarrie Blight Coldwell')):undefined,cl:0,folk:y<1830?FOLK[0]:undefined});guard(W,N,t0+1);setJob(W,N,r.k(y<1702?['charcoal burner','peddler','ropemaker','tinker']:y<1828?['peddler','fiddler','laborer','knife grinder']:y<1912?['hod carrier','organ grinder','deckhand','teamster']:['dishwasher','window washer','night porter','musician']),t);const hh=[N];
-    if(child){const d=person(W,{f:firstName(r,'f',Math.floor(t-8),N.folk),l:N.l,g:'f',b:t-r.r(5,11),pa:N.g==='m'?N:null,ma:N.g==='f'?N:null,tr:newTraits(r,N),look:newLook(r,N),cl:0,folk:N.folk});d.d0=t+48+r()*20;d.arr=t;d.lit=y>1800?1:0;enter(W,d,t);s.x.girl=d.id;hh.push(d)}
+    if(child){const d=person(W,{f:firstName(r,'f',Math.floor(t-8-W.sh),N.folk),l:N.l,g:'f',b:t-r.r(5,11),pa:N.g==='m'?N:null,ma:N.g==='f'?N:null,tr:newTraits(r,N),look:newLook(r,N),cl:0,folk:N.folk});d.d0=t+48+r()*20;d.arr=t;d.lit=y>1800?1:0;enter(W,d,t);s.x.girl=d.id;hh.push(d)}
     household(W,hh,t);N.are=ev(W,'arrived',t,{a:N,b:hh[1]||null},{w:2,x:{from:r.k(['the salt road','nobody asked where','a town that had burned','the last boat']),why:'nothing they would say',folk:N.folk[0]}}).id;s.x.n=N.id;s.title=`What ${full(N)} did not do`});
   at(W,t0,(W,t)=>{if(!N||!here(N)){s.title=s.title||'A wrong';return}const K=part_(W,t,p=>p.cl>=1&&p!==N,{min:22,max:55,live:9,s:p=>p.hs?.5:0}),V=part_(W,t,p=>p!==K&&!p.keep&&p.hh!==N.hh,{min:18,max:70,not:[K,N]}),Wt=r()<.75?part_(W,t,null,{min:12,max:50,live:20,not:[K,N,V]}):null;const c=eraC(W,t);
     const J=c==='v'||c==='t'?HD(W,r.k(['mill','orchard','word'])):(W.org.police&&orgCur(W,W.org.police))||HD(W,'mill');if(!K||!V||!J||J===K)return;const mo=r.i(MOTIVE.length);s.x.place=G1(W,'place',t);s.x.why=alt(r,MOTIVE[mo][0]);s.x.whyR=MOTIVE[mo][1];s.x.proof=G1(W,'proof',t);s.x.words=alt(r,G1(W,'lastwords',t));s.x.rite=G1(W,'rite',t);s.x.k=K.id;s.x.v=V.id;
@@ -2186,7 +2190,7 @@ function finish(W){
   W.R=mk(hx(W.seed,909));let fk=0;const rr=()=>mk(hx(W.seed,910,++fk));   // every part has its own dice, so another future never changes the past
   for(const p of W.P)if(p){if(p.d===Infinity&&p.left){p.dx=Math.max(p.left+.2,p.d0);p.d=p.dx;p.lost=1}if(p.d===Infinity)p.d=p.d0}
   const dice=k=>mk(hx(W.seed,911,hs(k)));const F=folk(W,dice('folk')),own={haunt:haunting,rhyme,watch:watchers,dogs,proph:prophecy,beast:deerline};for(const e of W.E)if(e&&e.ty==='deer')e.x.k=beastOf(W).k;
-  for(const k of Object.keys(FOLKW))if(F.includes(k))(own[k]||FOLKT[k])(W,dice(k));W.folk=F;sams(W,rr());bark(W,rr());relics(W,rr());retitle(W);
+  for(const k of Object.keys(FOLKW))if(F.includes(k))(own[k]||FOLKT[k])(W,dice(k));W.folk=F;sams(W,rr());bark(W,rr());relics(W,rr());retitle(W);counting(W);
   for(const p of W.P)if(p)p.ev.sort((a,b)=>W.E[a].t-W.E[b].t||a-b);
   for(const a of W.EY.values())a.sort((x,y)=>W.E[x].t-W.E[y].t||x-y);
   for(const s of W.saga)s.ev.sort((a,b)=>W.E[a].t-W.E[b].t||a-b);
@@ -2239,7 +2243,7 @@ const star1=(W,uid,t)=>W.U[uid].occ.reduce((a,o)=>o[1]<=t&&o[2]>t?Math.max(a,sta
 
 /* ---------- one line of animals ---------- */
 const DOGN={v:sp('Biter Moll Captain Ruff Tansy Gyp Nettle Turk Bran'),t:sp('Juno Pompey Towser Sable Caesar Fan Ranger Duchess'),s:sp('Prince Nell Bounce Jip Flossie General Patch Queenie'),c:sp('Skipper Rusty Duke Peanut Sparky Ginger Lucky Checkers Biscuit Waffles'),m:sp('Mochi Pixel Oat Beans Pickle Tofu Noodle'),y:sp('Error Diesel Volt Sixer Null Gasket'),k:sp('Dog Ash Tin Bones Wolf Friend')};
-function dogs(W,r){const D=W.dogs=[];const K=r.k(PETK),s=saga(W,'dogs',K.t,{one:K.one,look:K.look,all:K.all,pk:K.k});W.petk=K.k;const tn=K.k==='tort'?r.k(TORTN):'';let own=W.leader,t=1584.3,nm=tn||(K.k==='dogs'&&W.sg.buried&&W.sg.buried.x.what==='dog'?W.sg.buried.x.dog:r.k(DOGN.v)),i=0;
+function dogs(W,r){const D=W.dogs=[];const K=r.k(PETK),s=saga(W,'dogs',K.t,{one:K.one,look:K.look,all:K.all,pk:K.k});W.petk=K.k;const tn=K.k==='tort'?r.k(TORTN):'';let own=W.leader,t=W.EB[1]+.3,nm=tn||(K.k==='dogs'&&W.sg.buried&&W.sg.buried.x.what==='dog'?W.sg.buried.x.dog:r.k(DOGN.v)),i=0;
   while(t<W.EB[8]-3&&i<140){const life=K.k==='tort'?r.r(22,48):r.r(9,14);D.push({i,t0:t-1,t1:t+life,nm,own:own?own.id:0});const e=sev(W,s,'pup',t,{a:own,b:i&&D[i-1].own&&W.P[D[i-1].own]!==own?W.P[D[i-1].own]:null},{sw:.4,w:K.k==='tort'?3:2,c:s.ev.length?undefined:0,x:{i,nm,k:K.k}});D[i].e=e.id;
     const t2=t+(K.k==='tort'?life-1:r.r(5,8.5));let n=null;if(own&&own.d>t2&&!awayAt(own,t2)){const q=r();const A=q<.42?neighborsAt(W,own,t2).filter(p=>t2-p.b>7):q<.7?own.rel.concat(own.relx||[]).filter(x=>x.t<=t2).sort((a,b)=>a.t-b.t||a.q-b.q).map(x=>W.P[x.q]).filter(p=>p.b<t2-7&&p.d>t2&&!awayAt(p,t2)&&(!p.arr||p.arr<t2)&&hadHome(p,t2)):own.ch.map(c=>W.P[c]).filter(p=>p.b<t2-6&&p.d>t2&&!awayAt(p,t2));if(A.length)n=r.k(A)}
     if(!n||n===own){const A=own&&homeAt(W,own,t2-1)?neighborsAt(W,own,lastHere(own,t2),1).filter(p=>p.d>t2&&t2-p.b>6&&!awayAt(p,t2)):[];n=A.length?r.k(A):null}
@@ -2260,7 +2264,7 @@ function prophecy(W,r){const t=yr(W,1618+r()*9);const A=peopleAt(W,t,p=>t-p.b>24
 
 /* ---------- Sam ---------- */
 function sams(W,r){const s=W.sg.sam||saga(W,'sam','The same man',{});
-  for(const p of W.sams||[]){const a=Math.max(1584.6,p.arr),b=Math.min(p.left||p.d,W.EB[8]+12);let i=0;
+  for(const p of W.sams||[]){const a=Math.max(W.EB[1]+.6,p.arr),b=Math.min(p.left||p.d,W.EB[8]+12);let i=0;
     for(let t=a+1;;i++){const r=mk(hx(W.seed,940,p.sam,i));t+=r.r(i?6:1,i?17:8);if(t>b-1)break;const A=peopleAt(W,t,q=>t-q.b>6&&!q.cam&&starAt(W,q,t)>1);const B=A.length?A:peopleAt(W,t,q=>t-q.b>6&&!q.cam);if(!B.length)continue;
       const q=notable(W,B,r,s,t);sev(W,s,'metsam',t,{a:q,b:p},{sw:.8,w:3,c:0,lot:lotAt(W,0,-1).i,x:{said:r.i(12),i:p.sam}})}}
   W.samCount=3+W.cyc+hx(W.seed,3)%38;
@@ -2272,7 +2276,7 @@ function bark(W,r){const C=[];for(const u of W.N)if(u&&u.t>yr(W,1600)&&u.t<W.EB[
   for(const e of W.E)if(e&&(e.ty==='affair'||e.ty==='pined')&&h1(e.id,32)<.03)C.push({t:e.t+.2,a:e.r.a,b:e.r.b,k:e.ty,e:e.id});
   C.sort((a,b)=>a.t-b.t);W.bark=C;
   const s=saga(W,'tree','The apple tree',{});const B=W.EB,A=(t,f)=>{const P=peopleAt(W,t,p=>t-p.b>7&&(!f||f(p)));return P.length?notable(W,P,mk(hx(W.seed,930,Math.floor(t))),s,t):null};
-  for(const[t,k,f]of[[1585.3,'planted',null],[yr(W,1601.7),'fruit',p=>yr(W,1601)-p.b<14],[B[1]+(B[2]-B[1])*.9,'split'],[B[2]+(B[3]-B[2])*.5,'graft'],[B[3]+(B[4]-B[3])*.3,'railing'],[B[4]+(B[5]-B[4])*.35,'bench'],[B[4]+(B[5]-B[4])*.72,'chained'],[B[5]+(B[6]-B[5])*.5,'sensors'],...({garden:[[B[6]+(B[7]-B[6])*.15,'council']],tide:[[B[6]+(B[7]-B[6])*.15,'raft']],clockwork:[[B[6]+(B[7]-B[6])*.3,'gardener']],enough:[[B[6]+(B[7]-B[6])*.15,'council']]}[W.path]||[[B[6]+(B[7]-B[6])*.15,'dome'],[B[7]+2.3,'dome2']]),[B[7]+33,'windfall']]){const a=A(t,f);if(a)sev(W,s,'tree',t+.6-(t%1)*.6,{a},{sw:1,w:k==='planted'||k==='dome2'?5:3.5,c:s.ev.length?undefined:0,lot:lotAt(W,0,-1).i,x:{k}})}}
+  for(const[t,k,f]of[[B[1]+1.3,'planted',null],[yr(W,1601.7),'fruit',p=>yr(W,1601)-p.b<14],[B[1]+(B[2]-B[1])*.9,'split'],[B[2]+(B[3]-B[2])*.5,'graft'],[B[3]+(B[4]-B[3])*.3,'railing'],[B[4]+(B[5]-B[4])*.35,'bench'],[B[4]+(B[5]-B[4])*.72,'chained'],[B[5]+(B[6]-B[5])*.5,'sensors'],...({garden:[[B[6]+(B[7]-B[6])*.15,'council']],tide:[[B[6]+(B[7]-B[6])*.15,'raft']],clockwork:[[B[6]+(B[7]-B[6])*.3,'gardener']],enough:[[B[6]+(B[7]-B[6])*.15,'council']]}[W.path]||[[B[6]+(B[7]-B[6])*.15,'dome'],[B[7]+2.3,'dome2']]),[B[7]+33,'windfall']]){const a=A(t,f);if(a)sev(W,s,'tree',t+.6-(t%1)*.6,{a},{sw:1,w:k==='planted'||k==='dome2'?5:3.5,c:s.ev.length?undefined:0,lot:lotAt(W,0,-1).i,x:{k}})}}
 
 /* ---------- things from the last time around ---------- */
 function relics(W,r){const P=W.prev;if(!P||!P.relics||!P.relics.length)return;const s=saga(W,'relic','Things in the ground',{});
@@ -2288,9 +2292,11 @@ function leftovers(W){const o=[];const add=(k,as,was,t,who)=>o.push({k,as,was,t:
   const bk=E('book','novel');if(bk)add('page','a leaf of something pale, covered in rows of ants',`the last page of ${W.saga[bk.sg].x.nm}`,bk.t,nm(bk.r.a));const mp=E('map','mapdrawn');if(mp)add('map','a skin with a picture of a river on it, and lines',`the map with ${W.saga[mp.sg].x.nm} on it`,mp.t,nm(mp.r.a));
   const ks=E('keepsake','made');if(ks&&!W.O[ks.o].gone)add('keep',aan(W.O[ks.o].nm),`something ${W.P[ks.r.a].f} made for ${W.P[ks.r.b].f}`,ks.t,nm(ks.r.a));
   add('bone','a white bone that will not burn','a plastic fork',yr(W,2024),'');add('wire','a vine made of copper, growing straight down','the riser cable of the tower',yr(W,1926),'');
-  const sn=W.sg.sin;if(sn)add('token',`two halves of a ${sn.x.tok2} that fit`,'the two halves, together again',1584,'');
+  const sn=W.sg.sin;if(sn)add('token',`two halves of a ${sn.x.tok2} that fit`,'the two halves, together again',W.EB[1],'');
   add('box','a box under the roots of an apple tree','the last box',W.E[W.lastbox?W.O[W.lastbox].ev[0]||W.lastday:W.lastday].t,nm(W.last));
-  return{seed:W.seed,cyc:W.cyc,town:W.town,path:W.path,pace:W.pace,last:nm(W.last),relics:mk(hx(W.seed,414)).sh(o)}}
+  return{seed:W.seed,cyc:W.cyc,town:W.town,path:W.path,pace:W.pace,from:W.EB[0],end:W.EB[9],born:W.EB[1],mid:Math.floor((W.EB[4]+W.EB[5])/2),gone:Math.floor(W.E[W.lastday].t),lives:W.P.length-1,ruins:stumps(W),line:W.line,last:nm(W.last),relics:mk(hx(W.seed,414)).sh(o)}}
+/* something kept by an older version of this page, when every valley began in 1500 again */
+function dated(b){if(b&&!b.end){const q=makePath(b.seed,{path:b.path,pace:b.pace});b.from=q.EB[0];b.end=q.EB[9]}return b}
 function deerline(W){const s=saga(W,'deer',beastOf(W).t,{});for(const e of W.E)if(e&&e.ty==='deer'){s.ev.push(e.id);if(!e.sg)e.sg=s.id}if(!s.ev.length)W.saga.pop()}
 const nextSeed=s=>hx(s,0x5A17)>>>0;
 
@@ -2314,7 +2320,7 @@ const anyAt=(W,t,r,s,f,not)=>{const A=peopleAt(W,t,p=>plainP(p)&&!(not&&not.incl
 /* somebody they have never met */
 const strangerTo=(W,a,t,r,s)=>{const q=anyAt(W,t,r,s,p=>p!==a&&t-p.b>15&&t-p.b<80&&!relOf(W,a,p,t)&&nmAt(W,p,t)[1]!==nmAt(W,a,t)[1]&&!a.rel.concat(a.relx||[]).some(x=>x.q===p.id&&x.t0!==undefined?x.t0<=t:x.q===p.id&&x.t<=t));return q||anyAt(W,t,r,s,grownAt(t,15),[a])};
 /* the years a thread turns, and what happens in each: [canonical year, stage, needs a second person, who] */
-function turns(W,s,ty,L,r,pick,o={}){let own=null,last=1584;const end=W.EB[8]-2;for(const[y,k,more]of L){let t=yr(W,y)+r.r(-4,4);const z0=r();if(t>end||t<1585)continue;if(o.hand&&more&&more.b&&own&&!inV(own,t)){const z=lastHere(own,t)-.15-z0*3;if(z>last+.5&&z<t&&inV(own,z))t=z}t=Math.max(t,last+.3);const q=pick(t,k,own,more||{});if(!q||!q.a)continue;last=t;const e=sev(W,s,ty,t,{a:q.a,b:q.b||null},{sw:1,w:(more&&more.w)||4,c:s.ev.length?undefined:0,x:{k,...(q.x||{})},...(more&&more.sec?{s:1,kn:[q.a]}:{})});own=q.own||q.a;if(more&&more.end)break}return s.ev.length}
+function turns(W,s,ty,L,r,pick,o={}){let own=null,last=W.EB[1];const end=W.EB[8]-2;for(const[y,k,more]of L){let t=yr(W,y)+r.r(-4,4);const z0=r();if(t>end||t<W.EB[1]+1)continue;if(o.hand&&more&&more.b&&own&&!inV(own,t)){const z=lastHere(own,t)-.15-z0*3;if(z>last+.5&&z<t&&inV(own,z))t=z}t=Math.max(t,last+.3);const q=pick(t,k,own,more||{});if(!q||!q.a)continue;last=t;const e=sev(W,s,ty,t,{a:q.a,b:q.b||null},{sw:1,w:(more&&more.w)||4,c:s.ev.length?undefined:0,x:{k,...(q.x||{})},...(more&&more.sec?{s:1,kn:[q.a]}:{})});own=q.own||q.a;if(more&&more.end)break}return s.ev.length}
 
 const FOLKT={};
 /* ---------- a recipe with something left out of it ---------- */
@@ -2349,7 +2355,7 @@ FOLKT.same=(W,r)=>{const[ti,pl_,at_,gap,real]=r.k(DREAMK),s=saga(W,'same',ti,{pl
   turns(W,s,'same',[[1617,'first'],[1683,'next'],[1752,'next'],[1809,'next'],[1881,'doc',{w:5}],[1938,'next'],[1976,'next'],[2003,'forum',{b:1,w:6}],[2071,'next'],[2149,'lease'],[2206,'next'],[2252,'there',{w:7}]],r,(t,k,own,m)=>{const a=anyAt(W,t,r,s,grownAt(t,7,86));if(!a)return null;const q={a,x:{ppl:ppl(),n:s.ev.length+1}};if(k==='forum'){a.web=1;q.b=strangerTo(W,a,t,r,s);if(!q.b)return null;q.b.web=1}return q});return s};
 
 /* ---------- knocks at a door, every so many years ---------- */
-FOLKT.knock=(W,r)=>{const P=43+r.i(28),n=r.k([['Three','three'],['Two','two'],['Four','four'],['Five','five']]),at_=r.k(['ten past four','twenty to three','five to two','a quarter past one','seven minutes past three']);const s=saga(W,'knock',`${n[0]} knocks`,{n:n[1],P,at:at_});const t0=1599+r.i(18)+.86,end=W.EB[8]-3;let i=0,said=0,prev=null;
+FOLKT.knock=(W,r)=>{const P=43+r.i(28),n=r.k([['Three','three'],['Two','two'],['Four','four'],['Five','five']]),at_=r.k(['ten past four','twenty to three','five to two','a quarter past one','seven minutes past three']);const s=saga(W,'knock',`${n[0]} knocks`,{n:n[1],P,at:at_});const t0=W.EB[1]+15+r.i(18)+.86,end=W.EB[8]-3;let i=0,said=0,prev=null;
   for(let t=t0;t<end;t+=P,i++){const y=can(W,t);const k=i===0?'first':y>1870&&!said?(said=1,'count'):y>1990&&said===1?(said=2,'wait'):y>2030?'cam':'next';const a=anyAt(W,t,r,s,grownAt(t,16,88));if(!a)continue;prev=sev(W,s,'knock',t,{a},{sw:1,w:k==='first'||k==='count'||k==='wait'?5:4,c:s.ev.length?undefined:0,x:{k,yrs:P}})}
   const t=Math.max(W.EB[8]-1.2,(prev?prev.t:0)+.5),a=anyAt(W,t,r,s,grownAt(t,9,90));if(a)sev(W,s,'knock',t,{a},{sw:2,w:7,x:{k:'knocker',yrs:P}});return s};
 
@@ -2534,7 +2540,7 @@ function widowedAt(W,p,t){let w=null;for(const i of p.sp){const u=W.N[i];if(u.t<
 function mr(W,p,t,m){const[f,l]=nmAt(W,p,t),a=t-p.b,w=spouseAt(W,p,t),wd=widowedAt(W,p,t);if(a<15||!l)return f;
   if(m==='v')return p.cl>=2?(p.g==='f'?'Mistress ':'Mr. ')+l:p.g==='m'?(a>62?'old ':'Goodman ')+l:wd?'Widow '+l:w?'Goody '+l:f+' '+l;
   if(m==='y')return f+' '+l;if(p.g==='m')return'Mr. '+l;if(m==='t'&&wd)return'the Widow '+l;return(w||wd?'Mrs. ':m==='5'||m==='m'||m==='k'?'Ms. ':'Miss ')+l}
-function handle(p){const r=mk(hx(p.id,61)),f=p.f.toLowerCase().replace(/[^a-z]/g,''),l=((p.nh?p.nh[0][1]:p.l)||'').toLowerCase().replace(/[^a-z]/g,''),yy=String(Math.floor(p.b)).slice(2);return r.k([f+l,f+'_'+l,f+yy,l+f[0],f+'.'+l,'real'+f+l,f+l.slice(0,3)+yy,'its'+f,f+'sperson',l+'_'+yy])}
+function handle(p){const r=mk(hx(p.id,61)),f=p.f.toLowerCase().replace(/[^a-z]/g,''),l=((p.nh?p.nh[0][1]:p.l)||'').toLowerCase().replace(/[^a-z]/g,''),yy=String(Math.floor(p.b)).slice(-2);return r.k([f+l,f+'_'+l,f+yy,l+f[0],f+'.'+l,'real'+f+l,f+l.slice(0,3)+yy,'its'+f,f+'sperson',l+'_'+yy])}
 
 /* ---------- who somebody is to the person writing ---------- */
 function relOf(W,me,q,t){if(me===q)return'self';const f=q.g==='f';
@@ -2714,7 +2720,7 @@ n c>An unidentified person has again tampered with property belonging to {b}. {a
 =court
 s {a} took {b} to law over {topic}. {win} won, and had to go on living next door.
 s It went before the bench: {a} against {b}, over {topic}. It cost more than {topic}.
-a [vts>Went to law with {b!}. The lawyer hath a new horse.|]
+a vts>Went to law with {b!}. The lawyer hath a new horse.
 a vts>Went to law against {b!} over {topic}. The lawyer has a new horse and I have a paper.
 a c>Took {b!} to small claims over {topic}. The judge asked us both if we had any friends.
 a my>mediation with {b} about {topic}. the mediator is a program and it SIGHED
@@ -3139,7 +3145,7 @@ ch 345>To everyone who has written about {a}: I read them all. I read them all t
 ch m>{a.nm}. {a.agew}. please say {a.his} name when you see me. everyone stops saying the name
 ch y>{a.nm}. I won't have a copy made. I won't have {a.him} say good morning to me and be wrong.
 ch k>{a.nm}. I'm not writing it on the wall with the others. I'm writing it here where I can put my hand on it.
-ma [vts>My mother is dead of {x.cause}. All day I have been doing things the way she told me to.|]
+ma vts>My mother is dead of {x.cause}. All day I have been doing things the way she told me to.
 ma vts>{a} is dead. {x.cause}. There is nobody now who remembers me small.
 ma c>{a} died this morning. I went to call her to tell her.
 ma my>{a} died. still have a voicemail from her about parsnips
@@ -6193,7 +6199,7 @@ doc.seed Two halves of one small thing, photographed together on a kitchen table
 =apology
 s {a} read a formal apology on behalf of the city to {b}, who had taken a half day off for it.
 a We had four lawyers on the wording. I read it out in the rain. {b} listened to all of it, and then {b.he} said, "Thank you. Who wrote that?"
-b They apologized to me. For a thing that happened to someone in 1584. I said it was all right. It isn't mine to say it's all right. I said it because the man was getting wet.
+b They apologized to me. For a thing that happened to someone in {y=1584}. I said it was all right. It isn't mine to say it's all right. I said it because the man was getting wet.
 b.seed They offered me a commemorative plate. I asked if I could have half of it. Nobody laughed but me and the man holding the umbrella.
 b.graves They've put up a sign. It has the word "regrettable" on it. I go and eat my lunch there. I tell them what I'm having.
 w They've apologized. They're keeping the holiday. There's a moment of silence now, and then there's the band.
@@ -6717,15 +6723,15 @@ function cameo(W){
     if(b)moveHH(W,h,b,t);else{h.t=t;W.homeless.push(h)}};
   const sc=(t,k,ro,o={})=>{const e=sev(W,f,'cam',t,ro,{sw:.5,w:o.w||3,c:o.c,lot:o.lot,x:{k}});return e};
   /* which of his lives fit into this cycle's years: the first, the homepage one and the last always do */
-  const plan=[];CAMEO.forEach((C,i)=>{const A=i?yr(W,C[0]+r.r(-2,2)):C[0],must=i===0||i===6||i===9;let D=i===9?W.EB[8]+60:Math.max(yr(W,C[1]+r.r(-3,3)),A+54+r()*8);let p=plan[plan.length-1],a=A;if(p&&A<p.D+3){if(!must)return;if(p.D+4<yr(W,i===6?1996:2230))a=p.D+4;else{if(p.i)plan.pop();else p.D=A-3}}plan.push({i,C,A:a,D:Math.max(D,a+54)})});
+  const plan=[];CAMEO.forEach((C,i)=>{const A=i?yr(W,C[0]+r.r(-2,2)):W.sh+C[0],must=i===0||i===6||i===9;let D=i===9?W.EB[8]+60:Math.max(yr(W,C[1]+r.r(-3,3)),A+54+r()*8);let p=plan[plan.length-1],a=A;if(p&&A<p.D+3){if(!must)return;if(p.D+4<yr(W,i===6?1996:2230))a=p.D+4;else{if(p.i)plan.pop();else p.D=A-3}}plan.push({i,C,A:a,D:Math.max(D,a+54)})});
   plan.forEach(({i,C,A,D},pi)=>{const nx=plan[pi+1];const[a0,d0,sl,sj,ml,mj,ej,jj]=C,X={};
-    put(A,t=>{const p=X.sam=one('Sam','sam','m',t,46,sl,sj);p.sam=i+1;p.d0=3000;p.or=0;if(i===0)p.b=t-46;W.sams.push(p);X.h1=household(W,[p],t);home(X.h1,t+.01,-3);sev(W,s,'cam',t,{a:p},{w:i?4:6,c:0,lot:lotAt(W,0,-1).i,x:{k:'sam'}})});
+    put(A,t=>{const p=X.sam=one('Sam','sam','m',t,46,sl,sj);p.sam=i+1;p.d0=W.sh+3000;p.or=0;if(i===0)p.b=t-46;W.sams.push(p);X.h1=household(W,[p],t);home(X.h1,t+.01,-3);sev(W,s,'cam',t,{a:p},{w:i?4:6,c:0,lot:lotAt(W,0,-1).i,x:{k:'sam'}})});
     const tE=A+(i===0?7.4:5+r()*3);
     put(tE,t=>{const p=X.emma=one('Emma','emma','f',t,r.r(27,33),'',ej);p.d0=Math.min(D-4-r()*3,p.b+96);sc(t,'emma',{a:X.sam,b:p},{w:6,lot:lotAt(W,0,-1).i});joinHH(W,p,X.h1,t);p.are=ev(W,'arrived',t-.001,{a:p},{w:.5,x:{from:'up the river',why:'no reason she could think of',folk:'hill'}}).id;
       put(t+.3+r()*.6,t2=>{const u=union(W,X.sam,p,t2,'wed',null);bond(W,X.sam,p,'love',12,t2);const e=ev(W,'wed',t2,{a:X.sam,b:p},{x:{kind:'wed',met:'the apple tree'},w:4});u.e=e.id;e.x.u=u.id})});
     put(tE+1+r()*2,t=>{const m=X.matt=one('Matt','matt','m',t,r.r(33,45),ml,mj),j=X.jenn=one('Jenn','jenn','f',t,r.r(32,43),'',jj);m.d0=Math.min(D-1,m.b+93);j.d0=Math.min(D-.5,j.b+95);X.h2=household(W,[m,j],t);home(X.h2,t+.01,2);const u=union(W,m,j,t-6,'wed',null);bond(W,m,j,'love',12,t);if(X.sam)bond(W,m,X.sam,'best',12,t);
       const e=sc(t,'matt',{a:m,b:j,c:X.sam},{w:5});m.are=j.are=e.id;m.from=j.from='up the river'});
-    const ks=r.sh([['Maya','maya','f'],['Emmy','emmy','f'],['Everett','everett','m']]);ks.forEach(([nm,key,g],n)=>put(tE+2+n*1.7+r(),t=>{const p=X[key]=one(nm,key,g,t,key==='everett'?r.r(5,7):r.r(8,11),'','');p.job='';joinHH(W,p,X.h1,t);p.d0=i===9?3000:p.b+88+r()*9;const e=sc(t,key,{a:p,b:X.sam,c:X.emma},{w:5});p.are=e.id;p.from='up the river';
+    const ks=r.sh([['Maya','maya','f'],['Emmy','emmy','f'],['Everett','everett','m']]);ks.forEach(([nm,key,g],n)=>put(tE+2+n*1.7+r(),t=>{const p=X[key]=one(nm,key,g,t,key==='everett'?r.r(5,7):r.r(8,11),'','');p.job='';joinHH(W,p,X.h1,t);p.d0=i===9?W.sh+3000:p.b+88+r()*9;const e=sc(t,key,{a:p,b:X.sam,c:X.emma},{w:5});p.are=e.id;p.from='up the river';
       /* there is never more than one of anybody: the old one goes back up the river before the new one comes down it */
       if(nx&&p.d0>nx.A-.6){const tg=nx.A-.8-r()*2.6;put(tg,t2=>{if(here(p)){const e2=sc(t2,'gone_'+key,{a:p},{w:5,lot:lotAt(W,0,-1).i});depart(W,p,t2+.002,'up the river',{c:e2})}})}
       put(p.b+14.6,t2=>{if(here(p))setJob(W,p,KIDJOB[key][i],t2,null)})}));
@@ -7053,7 +7059,7 @@ craft t>A Gentleman returned the Work, as not being what he had in Mind. I asked
 craft s1>{b} brought me a thing to mend that had been mended before, by someone good. I left their stitch in and put mine beside it.
 craft 2>Went to fix a sink. The lady had me look at the wall, the window, and her wedding pictures. Sink took four minutes.
 craft 345>customer said "my father could fix anything." i said mine too. we both looked at the thing that was broken
-craft m>someone brought in a toaster from 1974. it just works?? i kept it an extra day to look at it
+craft m>someone brought in a toaster from {y=1974}. it just works?? i kept it an extra day to look at it
 craft y>A woman brought me a hand that wasn't hers. I said I don't do that. She said no, it's my mother's, she wants it back how it shook.
 craft k>Fixed the pump with a [spoon|door handle|piece of somebody's good piano]. {b} says I'm a genius. I'm not. There's just a lot of spoons.
 craft g>Mending day. Nine chairs, two radios, and a [clarinet|kite]. The clarinet will never be right, and its owner has never been happier with it.
@@ -7071,7 +7077,7 @@ mill My ears are still at work. The rest of me came home.
 serve vt>Nineteen to supper. They praised the meat, and the master, in that order. I had cooked the one and dressed the other.
 serve s>Blacked nine grates before seven. The lady asked if I'd slept well, and then left the room, so I told the grate.
 serve 12>A man left me a dollar and his hat. I've a feeling he'll miss the dollar first.
-serve 2>Same four at the counter since 1961. I know how {b} takes {b.his} eggs, and I know why {b.he} eats them here.
+serve 2>Same four at the counter since {y=1961}. I know how {b} takes {b.his} eggs, and I know why {b.he} eats them here.
 serve 345>table 6 left me a drawing of me?? it's so good??? they didn't tip
 serve m>someone ordered for "nobody" so i yelled NOBODY and three people looked up
 serve y>Nine hundred bowls. One man cried into his. I gave him another egg. You do not ask, in this trade. You give egg.
@@ -7483,7 +7489,7 @@ sam v>{b} was sitting by the young apple tree with his hands idle. He asked what
 sam t>Remarked upon {b}'s Coat, which is such as my Grandfather was buried in, and as good as new.
 sam s1>{b}, by the apple tree, asked if I'd seen a woman with dark hair go by. He didn't say it like a man who'd lost one. He said it like a man who was early.
 sam 2>Ask {b} anything about this place. He'll tell you what the house on the corner was, and what it was before that, and then he'll look embarrassed.
-sam m>there's a guy who sits under the apple tree. i found him in the background of a photo from the 1890s. it's probably a hat thing
+sam m>there's a guy who sits under the apple tree. i found him in the background of a photo from {y=1893}. it's probably a hat thing
 sam y>{b} doesn't come up on any search. I tried. My feed said _no one is sitting there._
 sam k>{b} by the tree knew where the old well was. He walked straight to it and counted the steps under his breath.
 stone vt>Put my hand on the marked stone as I passed. Everyone does. Nobody hath said why.
@@ -7705,7 +7711,7 @@ w {a} and {b} are wed. [She wore the grey. He wore his father.|The fiddler was p
 w m>{a} and {b} got married on the roof. someone's drone caught the bouquet
 w k>{a} and {b}. We found a bottle for it. Nobody could read the label. It was either very good wine or something for floors.
 =left
-a [vts>I have gone. I left the key on the nail. My hand kept going back for it.|]
+a vts>I have gone. I left the key on the nail. My hand kept going back for it.
 a vts>I have left {town}. From the top of the hill it is all one roof and a little smoke. I put up my thumb, and it was gone.
 a 12>Left on the early one. Nobody saw me off, because I'd told them all the late one.
 a 345>so i moved. new place has a dishwasher. i hate how quiet it is
@@ -8595,7 +8601,7 @@ s {bwas} was {x.age} years old, and came down in a morning.
 const shortNm=s=>s.replace(/^the /,'').replace(/, .*$/,'');
 const theWhat=s=>!s?'it':/^(a|an) /.test(s)?'the '+shortNm(s.replace(/^an? /,'')):/^(the|somebody|one|his|her|my) ?/.test(s)?s:'the '+s;
 /* a secret, as the end of "told Ann …" */
-function secretOf(x,id,d=0){const{W,e}=x,q=W.E[id],A=e.r.a,Bb=e.ty==='deathbed'?e.r.b:-1,me=W.P[A],none='something '+PR.he[PGN(me)]+' had never told anyone';if(!q)return none;const N=i=>i===A?PR.he[PGN(me)]:who(x,W.P[i]),His=i=>i===A?PR.his[PGN(me)]:who(x,W.P[i])+'’s',R=q.r,I=i=>i===A;
+function secretOf(x,id,d=0){const{W,e}=x,q=W.E[id],A=e.r.a,Bb=e.ty==='deathbed'?e.r.b:-1,me=W.P[A],none='something '+PR.he[PGN(me)]+' had never told anyone';if(!q)return none;const N=i=>i===A?PR.he[PGN(me)]:who(x,W.P[i]),His=i=>i===A?PR.his[PGN(me)]:who(x,W.P[i])+'\'s',R=q.r,I=i=>i===A;
   const ob=q.o&&W.O[q.o]?lk('o'+q.o,'the '+shortNm(W.O[q.o].nm)):theWhat(q.x.what),he=PR.he[PGN(me)],hb=Bb>0?PR.his[PGN(W.P[Bb])]:'',U=i=>i===Bb;
   /* it was the one in the chair all along */
   if(Bb>0&&d<2)switch(q.ty){case'stole':if(U(R.a))return`that ${he} knew who had taken ${ob}, and had always known`;break;case'informed':if(U(R.a))return`that ${he} knew who had given them ${I(R.b)?PR.his[PGN(me)]:His(R.b)} name`;break;case'alias':if(U(R.a))return`that ${he} had always known ${hb} right name`;break;case'killed':if(U(R.a))return`that ${he} had known about ${N(R.b)} from the first night`;break;case'affair':case'ended':if((U(R.a)||U(R.b))&&!I(R.a)&&!I(R.b))return`that ${he} had known about ${N(U(R.a)?R.b:R.a)} for years`;break;case'secretchild':if(U(R.c))return`who ${hb} father was: ${N(R.b)}`;break;case'leftbaby':if(U(R.c))return I(R.a)?`that she was ${hb} mother`:`who had left ${PR.him[PGN(W.P[Bb])]} on the step: ${N(R.a)}`}
@@ -8606,7 +8612,7 @@ function secretOf(x,id,d=0){const{W,e}=x,q=W.E[id],A=e.r.a,Bb=e.ty==='deathbed'?
     case'informed':return I(R.a)?`that it was ${PR.he[PGN(me)]} who had given them ${His(R.b)} name`:`that it was ${N(R.a)} who had given them ${His(R.b)} name`;
     case'alias':return`${His(R.a)} right name, which was ${q.x.real}`;
     case'killed':case'crime':return R.b?(I(R.a)?`what had really happened to ${N(R.b)}`:`who had killed ${N(R.b)}: ${N(R.a)}`):none;
-    case'secretchild':return R.c?`whose child ${N(R.c)} really was: ${N(R.b)}’s`.replace('he’s','his').replace('she’s','hers'):none;
+    case'secretchild':return R.c?`whose child ${N(R.c)} really was: ${I(R.b)?PGN(me)==='f'?'hers':PR.his[PGN(me)]==='their'?'theirs':'his':His(R.b)}`:none;
     case'leftbaby':return I(R.a)?`whose baby had been left at ${His(R.b)} door`:`that the baby at ${His(R.b)} door had been ${His(R.a)}`;
     case'pined':case'toldhim':return I(R.a)?`that ${N(R.a)} had loved ${N(R.b)} all along`:`that ${N(R.a)} was in love with ${N(R.b)}`;
     case'sorry':case'rumor':return`who had started the story about ${N(R.b)}: ${N(R.a)}`;
@@ -8614,7 +8620,7 @@ function secretOf(x,id,d=0){const{W,e}=x,q=W.E[id],A=e.r.a,Bb=e.ty==='deathbed'?
     case'mail':case'deathbed':{const inner=q.ty==='mail'?q.x.got:q.x.of;if(d>1||!inner)return q.ty==='mail'?`what had been in a letter of ${His(R.b)}`:none;const s=secretOf(x,inner,d+1);return s}
   }return none}
 /* and how they came to know it, if it was not theirs */
-function secretTail(x,id){const{W,e}=x,q=W.E[id],me=W.P[e.r.a];if(!q||secretOf(x,id).startsWith('something'))return'';if(q.ty==='mail')return` ${PR.He[PGN(me)]} had read it in somebody else’s letter.`;if(q.ty==='deathbed'&&q.r.a!==e.r.a)return` ${PR.He[PGN(me)]} had had it from ${who(x,W.P[q.r.a])}, at another bedside.`;return''}
+function secretTail(x,id){const{W,e}=x,q=W.E[id],me=W.P[e.r.a];if(!q||secretOf(x,id).startsWith('something'))return'';if(q.ty==='mail')return` ${PR.He[PGN(me)]} had read it in somebody else's letter.`;if(q.ty==='deathbed'&&q.r.a!==e.r.a)return` ${PR.He[PGN(me)]} had had it from ${who(x,W.P[q.r.a])}, at another bedside.`;return''}
 /* causes, turned into "died ___" */
 let CAPW=null;
 const HOWDIED=[[/^(saving|defending|trying|looking|carrying|going) /,''],[/^(the first night|the night)/,'on '],[/^childbed$/,'in '],[/^(the winter|the hard winter|the sickness|the cold)$/,'of '],[/^(the cradle|the year |the smallpox year|the long war|the river war|the war |the great fire|the mill fire|the fires|the flood|the big water|the surge|the debt riots|the outage|the frost fair|the long strike|the heat|a duel|a car accident|an accident|a drone collision|the ford|the bread riot|the hedge war|the last rush|the new sky|the blackout|the blizzard|the recall|the lift fall|the storm|the night |the fire summer|the black rain|the balloon|the regatta|the three days|the week )/,'in '],[/^(a cart|a car|an ox|a horse|a tree|the railway)/,'under '],[/^a lift /,'in '],[/, they said$/,'']];
@@ -8649,6 +8655,92 @@ const tok4r=tok;tok=function(k,x){const{W,e,t}=x;if(e)switch(k){
   case'bornat':{const m=W.P[e.r.ma],u=m&&homeAt(W,m,t),f=e.r.pa&&W.P[e.r.pa];const s=u?`It was at ${lk('b'+u.b,bname(W,W.B[u.b],t))}`:'It was on the road';return s+(f?`, and ${who(x,f)} [was sent for water|stood in the road|had to sit down|dropped something]`:'').replace(/\[([^\]]*)\]/,(_,a)=>{const A=a.split('|');return A[Math.floor(x.r()*A.length)]})+'.'}
   case'bwas':{const b=e.b&&W.B[e.b];return b?cap(bname(W,b,e.t-.1)):'The old place'}
   }return tok4r(k,x)};
+
+/* ============================================================
+   From one time around to the next.
+
+   The calendar never starts again, so somebody has to keep count
+   when there is nobody there. The last one to go cuts the year into
+   a stone by the river; a man with a knife adds a small cut to it
+   every winter; and the first of the next ones finds it, and so they
+   know what year it is, and have all the time in the world to wonder
+   of what. Nobody in the valley ever finds out who it was.
+
+   And the tallest towers leave something standing in the wood.
+   ============================================================ */
+DK.count='k';
+function counting(W){const P=W.prev,s=saga(W,'count','What year it is',{}),F=W.EB[1],r=mk(hx(W.seed,415)),L=W.E[W.lastday],last=W.P[W.last];
+  if(P&&P.gone){const no=String(P.gone),dec=n=>Math.round(n/10)*10;const say=(k,t,a,b,x={})=>{if(a&&t<W.EB[8]-2)sev(W,s,'count',t,{a,b:b||null},{sw:.8,w:k==='found'?6:4.5,c:s.ev.length?undefined:0,x:{k,no,town:P.town,born:String(F),cuts:nwords(Math.max(2,F-P.gone)),own:String(Math.floor(t)-F+1),ago:String(dec(Math.floor(t)-P.gone+150)),...x}})};
+    const grown=t=>p=>t-p.b>19&&t-p.b<70&&!p.cam;const any=(t,re)=>(re&&(A=>A.length?notable(W,A,r,s,t):null)(peopleAt(W,t,p=>re.test(jobAt(p,t)||'')&&grown(t)(p))))||anyAt(W,t,r,s,grown(t));const head=(o,t)=>{const g=W.org[o],p=g&&orgHeadAt(W,g,t);return p&&!p.cam&&inV(p,t)?p:null};
+    {const t=F+.82,w=W.P[W.house.word.first];say('found',t,w&&inV(w,t)?w:any(t),samAt(W,t))}
+    {const t=yr(W,1652+r.i(16))+.3;say('what',t,anyAt(W,t,r,s,kidAt(t,6,12)),head('church',t))}
+    {const t=yr(W,1729+r.i(14))+.9;say('alm',t,head('press',t)||any(t,/print/))}
+    {const t=yr(W,1864+r.i(14))+.15;say('talk',t,any(t,/teacher|professor|lawyer|photograph/))}
+    {const t=yr(W,1951+r.i(12))+.5;say('date',t,any(t,/teacher|librarian|reporter|professor/))}
+    {const t=yr(W,1997+r.i(6))+.4,a=anyAt(W,t,r,s,p=>t-p.b>15&&t-p.b<46&&!p.cam);if(a)a.web=1;say('site',t,a)}
+    {const t=yr(W,2044+r.i(10))+.6;say('map',t,any(t,/engineer|driver|tech|plumb|electric/))}
+    {const t=yr(W,2118+r.i(16))+.3;say('name',t,any(t,/historian|teacher|archiv|librar/))}}
+  if(L&&last)sev(W,s,'count',L.t-.06,{a:last},{sw:0,w:5,c:s.ev.length?undefined:0,x:{k:P&&P.gone?'left2':'left',no:P&&P.gone?String(P.gone):''}});if(!s.ev.length)W.saga.pop()}
+BANK(String.raw`
+=count
+s.found {a} found a number cut in a stone by the river, {x.no}, with {x.cuts} small cuts under it, like somebody counting winters. {a.He} made one more, and so they knew what year it was.
+s.found There was a stone by the river with {x.no} cut in it, and {x.cuts} small cuts in a row under that. {a} counted them twice, and wrote {year} on the first page of the book.
+a.found It's a number, {x.no}, cut deep. Under it there are cuts, small ones, the way a person keeps winters. {x.cuts}. The last one was fresh.
+a.found We wanted a year to put at the top of the page. There was one on the stone. I've used it. I don't know what it's {year} _of_.
+a.found I asked who cut it. Nobody did. Then I asked who was here to cut it. That was a worse question.
+b.found They asked me was it my knife. I said it was _a_ knife.
+b.found {a} counted them out loud. I said I made it the same.
+w.found {a} says it's the year {year}. I said, "Who told you?" {a.He} said, "A stone."
+w.found I'd have begun again at one. But it was cut so neat.
+s.what {a} asked {b} what had happened in the year nought. {b} said it was a very good question, and went to see to the hens.
+a.what I asked how many years and he said {year} and I said since WHAT and he said since the beginning and I said of what. I have to go to bed.
+b.what Nobody has asked me that before. I said that God knows. Then I sat up with the book to see, and He's keeping it to Himself.
+w.what {a} has been told not to ask about the year nought any more. [Now they're all asking.|So it's going round the children, like the itch.]
+s.alm {a} printed the first almanac. It had the moons in it, and when to plant beans, and the year, which was {year}. On the last page it said that nobody knew why.
+a.alm I wished to print what it is counted from. I have asked everybody in the town over seventy. I have left a space for it.
+w.alm It's a handsome thing, the almanac. It says when to cut your hair. It doesn't say what the {year} is _for_.
+n.alm ts>JUST PRINTED, and to be had at this Office, an ALMANACK for the Year {y+1}; with the Moons, the Floods, and a blank Space, in which any Person who knows what the Years are counted from is begged to write it.
+s.talk {a} gave a lecture at the hall with lantern slides, called "Since What?" Forty people came. One of them asked about the stone, and one asked about the tea.
+a.talk If we had begun to count when we got here, this would be the year {x.own}. It isn't. So somebody else began, and somebody else had got as far as {x.no}, and stopped.
+a.talk I had a slide of the stone. When it came up, nobody coughed.
+w.talk I went for the lantern. By the end I didn't care for the walk home. You begin to think about what's under the road.
+n.talk sc>LECTURE. {a} spoke at the hall upon the Age of the Calendar, and held that this town is not the first to stand here. There was tea.
+s.date {a} sent a piece of the old wall to a laboratory in the north. It came back with a number on it: {x.ago} years. {a.He} wrote to ask if they had sent the wrong one.
+a.date {x.ago} years, give or take thirty. I gave. I took. It's still before us.
+a.date There's a box of it under my desk now. It's only brick. [Somebody laid that, and went home.|One of them has a thumb in it.]
+w.date {a} says there were people here before us, with drains. I said well, somebody dug my cellar.
+n.date c>OLDER THAN WE ARE. A lump of brick from the hill is {x.ago} years old, says {a}. The town isn't.
+s.site {a} made a page called WHO WAS COUNTING. It had a picture of the stone on it, and a counter.
+a.site the number on the stone is {x.no}. the town starts in {x.born}. there are {x.cuts} cuts. WHO WAS COUNTING IN BETWEEN?? i think about this every single day at work
+a.site got an email about my page. no name on it. it just said "me." people are so strange
+w.site {a}'s page about the stone made me get up and check the back door
+s.map They went along the avenue with a machine that looks under streets, for a pipe, and there was another street under it. {a} was holding the machine.
+a.map same street. same width. they had a manhole and we have a manhole and one is on top of the other. I had to sit down on the kerb
+w.map {a} found a town under the town. they've put cones round it
+s.name {a} got the word off an old blue plate. It was what the place had been called, before. It was {x.town}.
+a.name {x.town}. I said it out loud in the kitchen. It's a good name. You could have lived there.
+w.name it was called {x.town}. my mother said, "That's a nice name for it," as if it had just been born
+s.left Before {a.he} went, {a} cut the year into a stone by the river: {year}.
+a.left Somebody might want to know. I would.
+s.left2 Before {a.he} went, {a} cut the year into the stone by the river, under the old one: {year}.
+a.left2 I don't know who {x.no} was. I've put mine where they'd have seen it.
+`);
+/* ---------- what is left of the tallest towers ----------
+   Only towers on the hill, so that nothing has to move when one valley turns into the next. */
+function stumps(W){if(W._stumps)return W._stumps;const n={garden:2,enough:3,ash:3}[W.path]||4,o=[];for(const b of W.B.filter(b=>b&&b.row===1&&b.y1===Infinity&&b.y0<W.EB[7]&&b.fl>7&&Math.abs(b.x)<840).sort((a,b)=>b.fl-a.fl||a.id-b.id)){if(o.some(q=>Math.abs(q.x-b.x)<170))continue;const P=new Set();let z=b.y0;for(const i of b.us)for(const c of W.U[i].occ){P.add(c[0]);if(c[2]>z&&c[2]<W.EB[9])z=c[2]}o.push({id:b.id,x:b.x,w:b.w,cw:b.cw,fl:b.fl,f:Math.min(b.fl-3,5+hx(b.seed,77)%5),sd:b.seed%99991,nm:bname(W,b,W.EB[7]-1),y0:Math.floor(b.y0),y1:Math.floor(z),n:P.size,see:Math.floor(Math.min(P.size?z-1:1e9,b.y0+24,W.EB[7]-2))});if(o.length>=n)break}return W._stumps=o}
+/* The ones from last time. Small houses get built up against them; each is gone when something big goes up in its place, or some time in
+   the town years, when people want the stones and the view. None of this changes the valley: it has the same people in it whatever
+   stood there before. */
+function oldStumps(W){if(W._old)return W._old;const A=W.prev&&W.prev.ruins||[],B=W.EB;return W._old=A.map((q,i)=>{let g=B[2]+(B[3]-B[2])*[.95,.55,.2,.75][(i+hx(W.seed,15))%4],by=0;const on=W.B.filter(b=>b&&b.row===1&&b.x<q.x+q.w-2&&b.x+b.w>q.x+2);for(const b of on)if(b.fl>3&&b.y0<g){g=b.y0;by=b.id}if(!by){const b=on.filter(b=>b.y0>=g).sort((a,c)=>a.y0-c.y0)[0];if(b){by=b.id}}return{...q,i,gone:g,by,nk:['the Comb','the Tooth','the Flute','the Old Wall','the Ladder','the Grandmother','the Long Stone'][hx(q.sd,i,4)%7]}})}
+/* how high one of them still is, in floors */
+const stumpAt=(W,q,t)=>q.gone===undefined?q.f:t>=q.gone?0:q.f*(1-.42*clamp((t-W.EB[1]-20)/(W.EB[3]-W.EB[1]-20),0,1));
+/* The address of a page in a valley, which may be one that is over. It says who came before: the last of them in full, because that one has
+   to be grown again for what it left in the ground; of the ones before that the first seed and each one's future are enough. */
+const linkTo=(v,y,pg)=>{const L=v.line||[],u=L[L.length-1],old=L.slice(0,-1);return`#${v.seed}.${v.path}.${v.pace}.${Math.floor(y)}${u?`.${v.cyc}.${u.slice(0,3).join('.')}${u[3]>1500?'.'+u[3]:''}${old.length?`.${old[0][0]}.${old.map(a=>a[1]+'.'+a[2]).join('.')}`:''}`:''}${pg?'/'+pg:''}`};
+function lineOf(first,rest,n,last){const z=rest.split('.').slice(1),o=[];let s=first,from=1500;if(z.length!==n*2)return[];for(let i=0;i<n;i++){const path=z[i*2],pace=z[i*2+1];if(!PATHS[path]||!PACES[pace])return[];o.push([s,path,pace,from]);from=makePath(s,{path,pace,from:i?from:0}).EB[9]-1;s=nextSeed(s)}return s===last?o:[]}
+function ruinPage(W,i){const q=oldStumps(W)[i],P=W.prev,L=lim();if(!q||!P)return null;const wild=L<W.EB[1],up=L<q.gone,c=eraC(W,L);
+  const h=wild?'It stands in the wood, higher than the trees, with square holes in it, one above another. There is nobody to call it anything.':up?`They call it ${q.nk}. It was here when they came. ${'vt'.includes(c)?'It has square holes in it, one above another, that are no use for anything. The stones make good chimneys.':'There is a railing round it, and a board that says it is old.'}`:`${cap(q.nk)} was taken down in ${Math.floor(q.gone)}. They used the stones.${q.by&&W.B[q.by].y0<=L?` It stood where ${a_('b'+q.by,esc(curl(bname(W,W.B[q.by],W.B[q.by].y0+.5))))} was put up in ${Math.floor(W.B[q.by].y0)}.`:''}`;
+  return wrap(wild?'A wall in the wood':cap(q.nk),'hub',`<div class="doc hubdoc"><h1 class="ev">${wild?'A wall in the wood':esc(cap(q.nk))}</h1><p>${h}</p><aside class="pencil">It was ${esc(curl(q.nm))}, ${numw(q.fl)} floors of it, put up in ${q.y0}.${q.n?` ${q.n.toLocaleString('en-US')} people lived in it. The last of them went in ${q.y1}.`:''} <a href="${linkTo(P,Math.max(q.see,q.y0+1),'b'+q.id)}">Go back and look</a></aside></div>`,'ruin'+i)}
 
 /* ============================================================
    What people said back.
@@ -8913,7 +9005,7 @@ function dayLine(W,p,t,o={}){const r=o.r||mk(hx(p.id,Math.floor(t*365),9)),m=o.m
     const sam=samAt(W,t);if(sam&&p.cam!=='sam'&&p.cam!=='emma')add(.35,'d.odd','sam',{b:sam.id});
     const mk_=u?doorMarks(W,u,p,t):null;if(mk_)add(.55,'d.odd','door',{},{marks:mk_});
     const old=u?u.occ.map(z=>W.P[z[0]]).filter(q=>q.homes.some(h=>h[0]===u.id&&h[2]<t-2&&h[2]>t-60)):[];if(old.length)add(.35,'d.odd','post',{b:r.k(old).id});
-    add(.25,'d.odd','stone',{b:b&&b.id});add(.3,'d.odd','dream',{b:b&&b.id});if(W.bark.length&&W.bark[0].t<t)add(.15,'d.odd','star');if(W.sg.wrong||t>1700)add(.12,'d.odd','rhyme')}
+    add(.25,'d.odd','stone',{b:b&&b.id});add(.3,'d.odd','dream',{b:b&&b.id});if(W.bark.length&&W.bark[0].t<t)add(.15,'d.odd','star');if(W.sg.wrong||t-W.sh>1700)add(.12,'d.odd','rhyme')}
   /* a birthday, if it is one */
   if(o.bday){C.length=0;add(1,'d.body','bday',{b:(sp||hh[0]||r.k(nb)||{}).id},{ord:ordw(Math.floor(age))})}
   for(let n=0;n<6&&C.length;n++){const c=r.w(C);const bank=TX[c.ty];if(!bank)continue;const e={id:0,ty:c.ty,t,r:{},x:c.x,c:[],fx:[],s:0};for(const k in c.R)if(c.R[k])e.r[k]=c.R[k];let A=linesFor(e,c.k);if(used)A=A.filter(l=>!used.has(l.src||l));const x={W,e,me:p,t,m,r,said,used};const l=choose(A,x,used);if(l){if(/\{x\.sp\}/.test(l.tx)&&!sp&&!hh.length)continue;return{t,ty:c.ty,k:c.k,tx:fill(l.tx,x),b:e.r.b||0}}C.splice(C.findIndex(z=>z[0]===c),1)}
@@ -9404,7 +9496,7 @@ DOCS.care=(W,p,s)=>{const L=lim(),used=new Set(),r=mk(hx(p.id,381)),E=entries(W,
 BANK(`
 =e.card
 any WANTED: somebody to [teach me whistling|come and agree with me|hold the other end]. {me.f}, {x.w}.
-any TO LEND: [a good pan|one tuxedo|a ladder|a tent, smells of 2031|my brother]. Ask {me.f}.
+any TO LEND: [a good pan|one tuxedo|a ladder|a tent, smells of {y=2031}|my brother]. Ask {me.f}.
 any FOUND: a [glove|key|very small boat]. It's on the nail by the door.
 any GOING SPARE: [forty pears|half a piano|an evening]. {me.f}.
 any LOST: my place in a book. If you borrowed it, what page was it on?
@@ -9459,7 +9551,7 @@ function sagaPage(W,id){const s=W.saga[id];if(!s)return null;const L=lim(),E=s.e
   let last=0;const us_=new Set();for(const e of E){const gap=e.t-last;if(last&&gap>18)h+=`<div class="gap">${Math.round(gap)} years</div>`;last=e.t;const Q=[];for(const k in e.r){const v=e.r[k];if(!Array.isArray(v)&&W.P[v]&&!Q.includes(W.P[v]))Q.push(W.P[v])}const a=W.P[e.r.a]||Q[0];const k=a&&roleKeys(e,a.id).find(k=>linesFor(e,k).length);const say=a&&k?inWords(W,a,e,{k,used:us_}):'';const m=med(W,e.t);h+=`<div class="turn${e.s&&!isOut(e,L)?' sec':''}"><span class="y">${a_('e'+e.id,Math.floor(e.t))}</span><div class="fs">${Q.slice(0,3).map(q=>`<a data-go="p${q.id}" href="#p${q.id}">${face(q,e.t,'tface')}</a>`).join('')}</div><div><p>${capH(W,e)}${e.s?isOut(e,L)?` <em>It came out in ${Math.floor(e.pub)}.</em>`:' <em>Nobody knew.</em>':''}</p>${say?`<p class="say" style="${'vts12kghwe'.includes(m)?handOf(a,m):''}">${penned(say,m,a)}</p>`:''}</div></div>`}
   const O=(s.obs||[]).map(i=>W.O[i]).filter(Boolean);if(O.length)h+=`<h3>Things</h3><p>${O.slice(0,6).map(o=>a_('o'+o.id,esc(curl(o.nm)))).join(', ')}</p>`;return wrap(s.title,'hub',`<div class="doc hubdoc">${h}</div>`,'s'+id)}
 /* what somebody in this valley cannot know: it is from the valley before */
-const relicNote=o=>{const q=o&&o.x&&o.x.real;return q?`<aside class="pencil">It was ${esc(curl(q.was))}${q.who?', '+esc(q.who)+'’s':''}, ${q.t}. The place was called ${esc(q.town)} then. It was this one.</aside>`:''};
+const relicNote=o=>{const q=o&&o.x&&o.x.real;return q?`<aside class="pencil">It was ${esc(curl(q.was))}${q.who?', '+esc(q.who)+'’s':''}, ${q.t}. The place was called ${esc(q.town)} then. It was this one.${G&&G.prev&&G.prev.town===q.town&&q.t>G.prev.born?` <a href="${linkTo(G.prev,q.t,'n'+q.t)}">Go back and look</a>`:''}</aside>`:''};
 /* ---------- a thing, and whose hands ---------- */
 const HOWW={wall:'put in the wall',inherited:'came to them when somebody died','left behind':'left behind in an empty room',stolen:'took it',found:'found it',made:'new',lost:'lost it'};
 function thingPage(W,id){const o=W.O[id];if(!o)return null;const L=lim();const C=o.ch.filter(c=>c[0]<=L);let h=`<h1 class="ev">${esc(cap(curl(o.nm)))}</h1><p class="evd">${o.by&&W.P[o.by]?`Made by ${pl(W.P[o.by],o.t)}, ${Math.floor(o.t)}`:`First heard of in ${Math.floor(o.t)}`}</p><div class="chain big">`;let last=o.t;for(const[t,p,how,ei,lot,g]of C){const gp=t-last;if(gp>25)h+=`<div class="gap">${Math.round(gp)} years</div>`;last=t;const q=p&&W.P[p];h+=`<p>${q?face(q,t,'tface'):'<span class="tface nof"></span>'}<span class="y">${ei&&W.E[ei]?a_('e'+ei,Math.floor(t)):Math.floor(t)}</span> <span>${q?pl(q,t)+': ':lot>=0&&!q?(W.lots[lot]?a_('l'+lot,'the ground')+': ':''):g&&W.G[g]?a_('g'+g,esc(curl(orgName(W,W.G[g],t))))+': ':''}${esc(curl(HOWW[how]||how||''))}</span>${ei&&W.E[ei]&&W.E[ei].t<=L&&!/^(died)$/.test(W.E[ei].ty)?`<small class="ob">${capH(W,W.E[ei])}</small>`:''}</p>`}
@@ -9508,7 +9600,7 @@ any 345>COMPUTER REPAIR. We turn it off and then on again so you don't have to.
 any 345>FREE COUCH. It's outside. It has always been outside.
 shop ts>{shop}: Goods new come up the River. {boss} begs to say there is no Credit, and will be found to give it.
 shop s12>{shop}. {boss}, Prop. If we haven't got it, sit down.
-shop 2345>{shop}. Going out of business since 1971.
+shop 2345>{shop}. Going out of business since {y=1971}.
 bakery ts>{bakery}: fresh Bread daily. Yesterday's at Half. The Day before's, to Builders.
 bakery 12345>{bakery}. The line is part of it.
 =n.fix
@@ -9651,13 +9743,13 @@ function samPage(W){const L=lim(),S=(W.sams||[]).filter(p=>p.arr<=L);let h='';co
     if((p.left||p.d)<=L&&p.sam!==10)R.push([(p.left||p.d)-.02,say(p,(p.left||p.d)-.02,'end')]);R.sort((a,b)=>a[0]-b[0]);h+=`<h3>${pl(p,p.arr+1)}</h3>`+R.map(z=>ln(...z)).join('')}
   return wrap('Sam’s notebook','hub',`<div class="doc book b-1 samb" style="font-family:${HANDS[1]};color:#2a2a30"><div class="fly">Sam. If found, put it back, please. It lives in the tree.</div>${h||'<p class="none">Nothing in it yet.</p>'}</div>`,'sam')}
 /* ---------- looking somebody up ---------- */
-function findPage(W,q){const L=lim(),s=q.trim().toLowerCase();const P_=s?W.P.filter(p=>p&&!p.out&&p.b<=L&&(p.f+' '+(p.nh?p.nh.filter(z=>z[0]<=L).map(z=>z[1]).join(' '):p.l)).toLowerCase().includes(s)).sort((a,b)=>starAt(W,b,L)-starAt(W,a,L)):[];const SG=W.saga.filter(z=>z&&z.ev.length&&W.E[z.ev[0]].t<=L&&z.title.toLowerCase().includes(s));const O=s.length>2?W.O.filter(o=>o&&o.t<=L&&o.nm.toLowerCase().includes(s)).slice(0,12):[];const y=/^\d{4}$/.test(s)?+s:0;let h=`<h1 class="ev">Looking for “${esc(q)}”</h1>`;if(y)h+=`<p>${a_('n'+y,`The year ${y}`)}</p>`;if(SG.length)h+=`<h3>Stories</h3>${SG.slice(0,8).map(z=>`<p>${a_('s'+z.id,esc(curl(z.title)))}</p>`).join('')}`;if(O.length)h+=`<h3>Things</h3>${O.map(o=>`<p>${a_('o'+o.id,esc(curl(o.nm)))} <small>${Math.floor(o.t)}</small></p>`).join('')}`;h+=P_.length?`<h3>People</h3><div class="ppl">${P_.slice(0,80).map(p=>`<p>${face(p,Math.min(L,p.d-.1),'tface')}${pl(p)} <small>${life(p)}</small></p>`).join('')}</div>${P_.length>80?`<p>And ${P_.length-80} more.</p>`:''}`:s&&!y&&!SG.length&&!O.length?'<p class="none">Nobody by that name so far.</p>':'';return wrap('Find','hub',`<div class="doc hubdoc">${h}</div>`,'q:'+q)}
+function findPage(W,q){const L=lim(),s=q.trim().toLowerCase();const P_=s?W.P.filter(p=>p&&!p.out&&p.b<=L&&(p.f+' '+(p.nh?p.nh.filter(z=>z[0]<=L).map(z=>z[1]).join(' '):p.l)).toLowerCase().includes(s)).sort((a,b)=>starAt(W,b,L)-starAt(W,a,L)):[];const SG=W.saga.filter(z=>z&&z.ev.length&&W.E[z.ev[0]].t<=L&&z.title.toLowerCase().includes(s));const O=s.length>2?W.O.filter(o=>o&&o.t<=L&&o.nm.toLowerCase().includes(s)).slice(0,12):[];const y=/^\d{4,7}$/.test(s)?+s:0;let h=`<h1 class="ev">Looking for “${esc(q)}”</h1>`;if(y)h+=`<p>${a_('n'+y,`The year ${y}`)}</p>`;if(SG.length)h+=`<h3>Stories</h3>${SG.slice(0,8).map(z=>`<p>${a_('s'+z.id,esc(curl(z.title)))}</p>`).join('')}`;if(O.length)h+=`<h3>Things</h3>${O.map(o=>`<p>${a_('o'+o.id,esc(curl(o.nm)))} <small>${Math.floor(o.t)}</small></p>`).join('')}`;h+=P_.length?`<h3>People</h3><div class="ppl">${P_.slice(0,80).map(p=>`<p>${face(p,Math.min(L,p.d-.1),'tface')}${pl(p)} <small>${life(p)}</small></p>`).join('')}</div>${P_.length>80?`<p>And ${P_.length-80} more.</p>`:''}`:s&&!y&&!SG.length&&!O.length?'<p class="none">Nobody by that name so far.</p>':'';return wrap('Find','hub',`<div class="doc hubdoc">${h}</div>`,'q:'+q)}
 /* ---------- the front desk ---------- */
 function deskPage(W){const L=lim(),y=Math.floor(L),c=eraC(W,L);const A=W.saga.filter(s=>s&&s.ev.length&&W.E[s.ev[0]].t<=L).map(s=>{const E=s.ev.map(i=>W.E[i]).filter(e=>e.t<=L);const e=E[E.length-1];return{s,e,n:E.length}}).filter(z=>z.s.k!=='cam'&&z.s.fam!=='cam').sort((a,b)=>b.e.t-a.e.t);const P_=peopleAt(W,L).filter(p=>L-p.b>12).sort((a,b)=>starAt(W,b,L)-starAt(W,a,L)).slice(0,14);const EV=[];for(let k=y;k>y-3;k--)for(const i of W.EY.get(k)||[]){const e=W.E[i];if(e&&e.t<=L&&(e.w||0)>2&&!/^(born|died|arrived|left)$/.test(e.ty))EV.push(e)}EV.sort((a,b)=>b.t-a.t);
-  let h=`<h1 class="ev">${esc(curl(townName(W,L)||'A forest'))}, ${y}</h1><p class="evd">${popNow(L)?`${Math.round(popNow(L)).toLocaleString('en-US')} ${Math.round(popNow(L))===1?'person':'people'}.`:'Nobody.'} ${a_('n'+y,popNow(L)?(can(W,L)>=TECH.press&&L<W.EB[7]?'Read the paper':'Read the year'):'The year')} · ${a_('tree','The apple tree')} · ${a_('yard','The churchyard')}</p>`;if(A.length)h+=`<h3>Stories still going</h3>${A.slice(0,14).map(z=>`<div class="dsk"><b>${a_('s'+z.s.id,esc(curl(z.s.title)))}</b> <small>since ${Math.floor(W.E[z.s.ev[0]].t)}</small><p>${Math.floor(z.e.t)}: ${capH(W,z.e)}</p></div>`).join('')}`;
+  let h=`<h1 class="ev">${esc(curl(townName(W,L)||'A forest'))}, ${y}</h1><p class="evd">${popNow(L)?`${Math.round(popNow(L)).toLocaleString('en-US')} ${Math.round(popNow(L))===1?'person':'people'}.`:'Nobody.'} ${a_('n'+y,popNow(L)?(can(W,L)>=TECH.press&&L<W.EB[7]?'Read the paper':'Read the year'):'The year')} · ${a_('tree','The apple tree')} · ${a_('yard','The churchyard')}</p>`;if(W.prev&&W.prev.gone){const q=W.prev;h+=`<aside class="pencil">${L<W.EB[1]?'There was a town here.':`This is the ${ordw(W.cyc)} town to stand here.`} ${L<W.EB[1]?'It':'The one before'} was ${esc(q.town)}, from ${q.born} to ${q.gone}. <a href="${linkTo(q,q.mid,'desk')}">Go back and look</a></aside>`}if(A.length)h+=`<h3>Stories still going</h3>${A.slice(0,14).map(z=>`<div class="dsk"><b>${a_('s'+z.s.id,esc(curl(z.s.title)))}</b> <small>since ${Math.floor(W.E[z.s.ev[0]].t)}</small><p>${Math.floor(z.e.t)}: ${capH(W,z.e)}</p></div>`).join('')}`;
   if(P_.length)h+=`<h3>People to look in on</h3><div class="ppl">${P_.map(p=>`<p>${face(p,L,'tface')}${pl(p,L)} <small>${Math.floor(L-p.b)}${jobAt(p,L)?', '+esc(jobAt(p,L)):''}</small></p>`).join('')}</div>`;if(EV.length)h+=`<h3>Lately</h3><div class="chain">${EV.slice(0,14).map(e=>`<p>${a_('e'+e.id,Math.floor(e.t),'y')} ${capH(W,e)}${e.s?' <em>Nobody knows.</em>':''}</p>`).join('')}</div>`;void c;return wrap('The record','hub',`<div class="doc hubdoc">${h}</div>`,'desk')}
 /* ---------- which page is that ---------- */
-function pageOf(W,id){const m=/^([a-z]+):?(\d+)?(?:\.(\w+))?(.*)$/.exec(id);try{if(id.startsWith('q:'))return findPage(W,id.slice(2));if(!m)return deskPage(W);const n=+m[2];switch(m[1]){case'p':{const p=W.P[n];return p?p.b>lim()?wrap('Not yet','hub','<p class="none">Not born yet.</p>',id):personPage(W,p,m[3]):null}case'e':return eventPage(W,n);case'o':return thingPage(W,n);case'b':return placePage(W,n);case'l':return lotPage(W,n);case'g':return orgPage(W,n);case's':return sagaPage(W,n);case'n':return yearPage(W,n);case'yard':return yardPage(W,m[3]);case'tree':return treePage(W);case'sam':return samPage(W);default:return deskPage(W)}}catch(e){if(typeof window!=='undefined')console.error(id,e);else throw e;return wrap('Torn page','hub','<p class="none">This page is torn out.</p>',id)}}
+function pageOf(W,id){const m=/^([a-z]+):?(\d+)?(?:\.(\w+))?(.*)$/.exec(id);try{if(id.startsWith('q:'))return findPage(W,id.slice(2));if(!m)return deskPage(W);const n=+m[2];switch(m[1]){case'p':{const p=W.P[n];return p?p.b>lim()?wrap('Not yet','hub','<p class="none">Not born yet.</p>',id):personPage(W,p,m[3]):null}case'e':return eventPage(W,n);case'o':return thingPage(W,n);case'b':return placePage(W,n);case'l':return lotPage(W,n);case'g':return orgPage(W,n);case's':return sagaPage(W,n);case'n':return yearPage(W,n);case'yard':return yardPage(W,m[3]);case'tree':return treePage(W);case'sam':return samPage(W);case'ruin':return ruinPage(W,n);default:return deskPage(W)}}catch(e){if(typeof window!=='undefined')console.error(id,e);else throw e;return wrap('Torn page','hub','<p class="none">This page is torn out.</p>',id)}}
 
 /* ============================================================
    When there is nobody to write anything down.
@@ -9670,6 +9762,19 @@ function pageOf(W,id){const m=/^([a-z]+):?(\d+)?(?:\.(\w+))?(.*)$/.exec(id);try{
 BANK(`
 =wild
 pre [Deer came down to drink. One of them looked across the water for a while at nothing.|A bear stood under the apple tree and shook it, and waited, and ate.|The river moved its bed a yard to the east.|Snow, to the lowest branches. Nothing walked on it for nine days, and then a fox did.|A storm took down an oak that had been an acorn before anyone anywhere had written down a number.|Two owls disagreed about a tree until morning.|The apple tree flowered. There had only ever been the one.|Passenger birds went over from noon until dark, and the light flickered.|Lightning, fire, rain. In the spring, fireweed.|A wolf lay on the flat stone in the sun. It is the only thing the stone has ever been for.|Somebody came through, on foot, from the north, and drank, and looked around, and didn't stay.]
+pre2 A wall stands in the wood, higher than the trees, with square holes in it, one above another. Swallows use them.
+pre2 Ivy got to the top of the tallest wall, and had nowhere to go, and began to come down.
+pre2 Something let go, high up in the old wall, and fell past nine floors of nests.
+pre2 A stair in the wood goes up to nothing. A bear sat on the fourth step for most of an afternoon.
+pre2 In a dry month the river showed a row of posts, and then it rained, and it put them away again.
+pre2 An oak has grown around a blue plate. You can still read ONE W.
+pre2 Fog, and the tops of the old walls standing out of it, like cattle.
+pre2 Deer go round the square hollows in the ground. They have gone round them for so long that there are paths.
+pre2 A tree came down and had a brick in its roots, held, like something it had meant to give back.
+cut A man came down to the stone by the river, in the snow, and took out a knife, and made one small cut under the others. He lifted his hat to the tree on the way back.
+cut The shortest day. There is one more cut on the stone.
+cut Somebody has been at the stone again. It is only a small cut. The snow had one line of footprints in it, there and back.
+cut It was a hard winter, and there was nobody to say so. There is a cut on the stone for it, the same size as the others.
 moss Moss got in at the window of {x.r}. [It started on the side where the bed was.|By autumn it had the sill and the chair.]
 birch A birch came up through the floor of {x.r}. [It had found the light from a window somebody forgot to shut.|Nobody was there to mind.]
 fern Ferns on the stairs of {x.b}, one to a step, as though they were waiting to go up.
@@ -9744,14 +9849,15 @@ mach The machines held a meeting. There was one item, and it was whether to go o
 mach The building where {b} lived still says good night to every room, in order.
 `);
 /* what happened that year, with nobody there: made from real rooms and real towers */
-function wildItems(W,y){const k=W._wild||(W._wild=new Map());if(k.has(y))return k.get(y);const r=mk(hx(W.seed,y,431)),o=[],B=W.EB,used=new Set();const say=(kk,t,R={},x={})=>{const e={id:0,ty:'wild',t,r:R,x,c:[],fx:[],s:0};const A=linesFor(e,kk),z={W,e,me:null,t,m:'k',r,said:new Set(),fullnames:1};const l=A[(Math.floor(y*(A.length>4?.37:.21))+hs(kk)+o.length)%A.length];if(used.has(l)&&A.length>1)return;used.add(l);if(l)o.push({t,tx:fill(l.tx,z),b:x.bid||0,k:kk,u:x.uid||0})};
-  if(y<B[1]){if(r()<.7)say('pre',y+r());k.set(y,o);return o}
+function wildItems(W,y){const k=W._wild||(W._wild=new Map());if(k.has(y))return k.get(y);const r=mk(hx(W.seed,y,431)),o=[],B=W.EB,used=new Set();const say=(kk,t,R={},x={})=>{const e={id:0,ty:'wild',t,r:R,x,c:[],fx:[],s:0};const A=linesFor(e,kk),z={W,e,me:null,t,m:'k',r,said:new Set(),fullnames:1};const n=A.length,st=[7,5,11,3,13,1].find(k=>n%k||k===1),l=A[(y*st+hs(kk)+o.length)%n];/* none of them twice until the others have had a turn */if(used.has(l)&&A.length>1)return;used.add(l);if(l)o.push({t,tx:fill(l.tx,z),b:x.bid||0,k:kk,u:x.uid||0})};
+  if(y<B[1]){if(W.cyc>1){if(r()<.13)say('cut',y+.97);else if(r()<.7)say(r()<.55?'pre2':'pre',y+r())}else if(r()<.7)say('pre',y+r());k.set(y,o);return o}
   const ash=W.path==='ash',cl=W.path==='clockwork';const stand=W.B.filter(b=>b&&b.y1>y&&b.y0<B[7]&&b.k!=='camp'&&ruinW(W,b,y+.5)<1);
   const room=()=>{const C=stand.filter(b=>b.us.length&&ruinW(W,b,y+.5)<.5);for(let g=0;g<8&&C.length;g++){const b=r.k(C),u=W.U[r.k(b.us)];if(!u||!u.occ.length)continue;const z=u.occ[u.occ.length-1-r.i(Math.min(3,u.occ.length))];const q=W.P[z[0]];return{b,u,q,x:{r:lk('p'+q.id,nameAt(W,q,Math.min(q.d-.1,z[2]-.1)))+"'s "+r.k(['kitchen','bedroom','front room','old room']),b:bname(W,b,B[7]-1),bid:b.id,uid:u.id}}}return null};
   for(const b of stand){const a=ruinW(W,b,y),c=ruinW(W,b,y+1);if(a<.34&&c>=.34)say('fall',y+.1+r()*.8,{},{b:lk('b'+b.id,cap(bname(W,b,B[7]-1))),sn:['winter','spring','summer','autumn'][r.i(4)],bid:b.id});else if(a<1&&c>=1)say('fall2',y+.1+r()*.8,{},{b:lk('b'+b.id,bname(W,b,B[7]-1)),bid:b.id})}
   const M=room();if(cl&&y<B[8]){const n=r()<.75?1:0;for(let i=0;i<n;i++){const R=room();if(R)say('mach',y+r(),{b:R.q.id},{...R.x,b:lk('b'+R.b.id,R.x.b)})}}
   else if(ash&&y<B[8]+2||ash){const q=clamp((y-B[8])/(B[9]-B[8]),0,1);if(y<B[8]-2){if(r()<.3)say('ash0',y+r())}else if(r()<.42)say(q<.22?'ash0':q<.42?'ash1':q<.68?'ash2':'ash3',y+r());if(q>.3&&M&&r()<.4)say(r.k(q<.5?['moss','fern']:['moss','birch','fern','owl','fox','bees','vine']),y+r(),{b:M.q.id},{...M.x,b:lk('b'+M.b.id,M.x.b)})}
   else if(M&&y>B[7]+2){const n=r()<.5?1:0;for(let i=0;i<n;i++)say(r.k(['moss','birch','fern','fox','owl','bees','deer','vine','phone','book','door','swal','apple']),y+r(),{b:M.q.id},{...M.x,b:lk('b'+M.b.id,M.x.b)})}
+  /* and somebody goes on counting */if(W.lastday&&y>W.E[W.lastday].t+1&&r()<.13)say('cut',y+.97);
   o.sort((a,b)=>a.t-b.t);k.set(y,o);return o}
 const ruinW=(W,b,t)=>{const g=G;G=W;const q=ruinAt(b,t);G=g;return q};
 /* a page for a year with no one in it (and its neighbors, so there is something to read) */
@@ -10387,7 +10493,7 @@ const LM={fire:[.98,.64,.36],candle:[.62,.44,.26],gas:[.9,.82,.54],oil:[.84,.66,
 const LO={fire:['#e88a3a','#d8782e'],candle:['#b87a34','#a86c2c'],gas:['#d8c070','#c8ae60'],oil:['#d8a850','#c89844'],bulb:['#ffd772','#f5c35a','#ffe7a3','#f0b84e','#f3efcf'],lamp:['#e0b058','#c8903e'],night:['#5a4250'],led:['#e8f0ff','#ffe8c0','#c8e0ff','#ffd89a'],grow:['#a050f0'],dark:['#2a5a8a'],warm:['#ffcf7a','#f0b860'],soft:['#f4ecff','#e0ecff','#fff0dc'],office:['#d6e3c8','#cfe0e8'],water:['#1f6a8a']};
 const NEON_O=['#3ae0ff','#ff4ad0','#b06aff','#ff6ab0','#4affc8'],NEON_M=[[.55,.95,1.15],[1.1,.55,1.05],[.8,.6,1.15],[1.1,.65,.9],[.55,1.05,.95]];
 /* rooms keep their old furniture for a while after the world has moved on */
-function styleEra(W,u,t){const c=eraC(W,t);if('kxhfwz'.includes(c))return c;const lag=(3+h1(u.id,51)*13)*clamp((W.EB[eraIx(W,t)+1]-W.EB[eraIx(W,t)])/90,.1,1);return eraC(W,Math.max(1584.2,t-lag))}
+function styleEra(W,u,t){const c=eraC(W,t);if('kxhfwz'.includes(c))return c;const lag=(3+h1(u.id,51)*13)*clamp((W.EB[eraIx(W,t)+1]-W.EB[eraIx(W,t)])/90,.1,1);return eraC(W,Math.max(W.EB[1]+.2,t-lag))}
 function kindOf(W,u,i,t,c,kids){const K=KINDS[c]||KINDS.c,n=u.w*u.h;if(n===1)return K.o[hx(u.id,7)%K.o.length];const k=i===(u.h>1&&u.w===1?0:0)?K.a[0]:(kids&&i===n-1&&'cem'.includes(c))?'kids':K.b[(hx(u.id,i,3)+i)%K.b.length];return k}
 const CCOL=new Map();
 function roomCol(id,i,c){const key=id*64+i*16+'vtscmykfghwzex'.indexOf(c)%16;let o=CCOL.get(key);if(o)return o;const pk=(A,k)=>A[hx(id,i,k,c.charCodeAt(0))%A.length];const w=pk(WOODS,1),sf=pk(CLOTHS,2),bl=pk(BLANKETS,3),cab=pk(['#e8e0c8','#6a4a32','#9ab0a0','#c8a070','#f0f0e8','#b8c8d8'],4);
@@ -10526,17 +10632,19 @@ function project(ra,sd,cd,lst,half,k,cx,yh){const Hh=(lst-ra)*Math.PI/180,cH=Mat
 
 /* top, middle, horizon; and the glow that sits on the roofs */
 const SKYS={f:['#020309','#070a1c','#171c40','#1a2040',0],v:['#020309','#070a1c','#171c40','#2a2440',.1],t:['#020309','#080b1e','#1a1c3e','#3a2a3e',.2],s:['#04040c','#0e0e1e','#26203a','#5a3a34',.4],c:['#020309','#070a1c','#1b1f44','#6a4432',.5],m:['#03040c','#091026','#1c2c54','#4a5a8a',.55],y:['#0a0314','#1e0a2c','#64205c','#c83a92',.6],g:['#020a12','#06202a','#124440','#3a8a6a',.45],w:['#020812','#06203a','#0e3c58','#3a7a8a',.4],z:['#05070f','#10182a','#2c3c56','#8a94b8',.5],e:['#03040e','#0b0f2a','#2c264c','#8a5a42',.45],k:['#030308','#080a18','#181c34','#2a2434',.08],h:['#020309','#070a1c','#171e3e','#2a3a40',.1],x:['#04060e','#0c1222','#202c46','#4a5470',.3],o:['#05050a','#0e0d14','#221f28','#3a3436',.12]};
-function skyNow(t){const W=G,i=eraIx(W,t),B=W.EB;const c=ERAC[W.EK[i]],n=ERAC[W.EK[Math.min(i+1,W.EK.length-1)]],L=B[i+1]-B[i],q=smooth((t-(B[i+1]-L*.22))/(L*.22));let A=SKYS[c==='x'&&W.path!=='clockwork'?'o':c]||SKYS.c,Z=SKYS[n]||SKYS.c;if(W.path==='ash'&&c==='x'){const q1=clamp((t-B[i]-40)/150,0,1);A=A.map((v,k)=>k<4?LH(v,SKYS.f[k],q1):v*(1-q1))}let o=[0,1,2,3].map(k=>LH(A[k],Z[k],q));let g=A[4]+(Z[4]-A[4])*q;
+/* the age after this one. After the last one it is forest, the next valley's */
+const nextC=i=>i+1<G.EK.length?ERAC[G.EK[i+1]]:'f';
+function skyNow(t){const W=G,i=eraIx(W,t),B=W.EB;const c=ERAC[W.EK[i]],n=nextC(i),L=B[i+1]-B[i],q=smooth((t-(B[i+1]-L*.22))/(L*.22));let A=SKYS[c==='x'&&W.path!=='clockwork'?'o':c]||SKYS.c,Z=SKYS[n]||SKYS.c;if(W.path==='ash'&&c==='x'){const q1=clamp((t-B[i]-40)/150,0,1);A=A.map((v,k)=>k<4?LH(v,SKYS.f[k],q1):v*(1-q1))}let o=[0,1,2,3].map(k=>LH(A[k],Z[k],q));let g=A[4]+(Z[4]-A[4])*q;
   if(W.path==='ash'&&t>B[6]){const d=clamp((t-B[6])/(B[7]-B[6]),0,1)*clamp(1-(t-B[7]-16)/46,0,1);o=[LH(o[0],'#0c0907',d*.8),LH(o[1],'#1c1510',d*.85),LH(o[2],'#3e2e20',d*.9),LH(o[3],'#7a5230',d*.8)]}return{o,g}}
 let shoot=null,nextShoot=10,MOONAT=null;const reduce=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function popNow(t){return popTarget(G,clamp(t,G.EB[1],G.EB[8]+.5))}
 function drawSky(now,t){const gy=Math.max(20,(0-cam.y)*cam.s),{o,g}=skyNow(t),pop=popNow(t);if(few())ctx.drawImage(skyFew(t,gy,dimK(now)),0,0);else{const gr=ctx.createLinearGradient(0,0,0,gy);gr.addColorStop(0,o[0]);gr.addColorStop(.55,o[1]);gr.addColorStop(1,o[2]);ctx.fillStyle=gr;ctx.fillRect(0,0,VW,VH)}
   const dark=dimK(now),gw=g*(t>G.EB[7]?clamp(pop/300,0,1):clamp(.25+pop/1500,0,1))*(1-dark);if(gw>.02&&!few()){const h=Math.min(gy,VH*.55),q=ctx.createLinearGradient(0,gy-h,0,gy),[a,b,c]=rgb(o[3]);q.addColorStop(0,`rgba(${a},${b},${c},0)`);q.addColorStop(1,`rgba(${a},${b},${c},${gw})`);ctx.fillStyle=q;ctx.fillRect(0,gy-h,VW,h)}
   /* city light drowns the small stars; they come back */
-  const lp=t>G.EB[7]?clamp(pop/900,0,1):clamp(pop/1900,0,1);const ash=G.path==='ash'&&t>G.EB[6]&&t<G.EB[7]+30?.25:1,SK=(1-.72*lp*(1-dark))*ash;const half=clamp(VW/DPR/20,30,75),k=VW/(2*half),cx=VW/2,yh=Math.min(VH*.97,gy+40*DPR),lst=(now*.5+G.seed%360)%360;
+  const lp=t>G.EB[7]?clamp(pop/900,0,1):clamp(pop/1900,0,1);const ash=G.path==='ash'&&t>G.EB[6]&&t<G.EB[7]+30?.25:1,SK=(1-.72*lp*(1-dark))*ash;const half=clamp(VW/DPR/20,30,75),k=VW/(2*half),cx=VW/2,yh=Math.min(VH*.97,gy+40*DPR),lst=(now*.5+G.sky%360)%360;
   for(const s of skyCat){if(s.mag>3.5&&SK<.45&&s.ra%3>1+SK*2)continue;const q=project(s.ra,s.sd,s.cd,lst,half,k,cx,yh);if(!q||q[1]<-4)continue;let a=s.a*SK*(q[2]<12?q[2]/12:1);if(s.tw)a*=.7+.3*Math.sin(now*s.tw+s.ra);if(a<.03)continue;if(few()){if(a<.2)continue;ctx.globalAlpha=1;ctx.fillStyle=pal[a>.6?pal.length-1:LOW.colors===4?1:a>.4?7:8];ctx.fillRect(Math.round(q[0]),Math.round(q[1]),1,1);continue}ctx.globalAlpha=a;ctx.fillStyle=s.c;const z=Math.max(1,s.z*DPR);ctx.fillRect(Math.round(q[0]),Math.round(q[1]),z,z)}
   ctx.globalAlpha=1;
-  {const ps=LOW?1:Math.max(2,Math.round(2.3*DPR)),Fm=few(),f=(now/190+(G.seed%100)/100)%1,ph=((now/190)*6.1+(G.seed%77)/77)%1,mx=Math.round(VW*(1.1-1.2*ph)),my=Math.round(gy*(.62-.44*Math.sin(ph*Math.PI))),R=LOW?5:7,kk=Math.cos(2*Math.PI*(f*.8+.1)),fa=f*.8+.1;MOONAT={x:mx,y:my,r:R*ps};ctx.globalAlpha=ash<1?.5:1;for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){if(x*x+y*y>R*R+R*.6)continue;const s=Math.sqrt(Math.max(0,R*R-y*y)),lt=fa<.5?x>kk*s:x<-kk*s;ctx.fillStyle=Fm?pal[lt?pal.length-1:0]:lt?((x+y*2)%5===0?'#ddd2ab':'#f1e6c2'):LH(o[1],'#161a2e',.6);ctx.fillRect(mx+x*ps,my+y*ps,ps,ps)}ctx.globalAlpha=1}
+  {const ps=LOW?1:Math.max(2,Math.round(2.3*DPR)),Fm=few(),f=(now/190+(G.sky%100)/100)%1,ph=((now/190)*6.1+(G.sky%77)/77)%1,mx=Math.round(VW*(1.1-1.2*ph)),my=Math.round(gy*(.62-.44*Math.sin(ph*Math.PI))),R=LOW?5:7,kk=Math.cos(2*Math.PI*(f*.8+.1)),fa=f*.8+.1;MOONAT={x:mx,y:my,r:R*ps};ctx.globalAlpha=ash<1?.5:1;for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){if(x*x+y*y>R*R+R*.6)continue;const s=Math.sqrt(Math.max(0,R*R-y*y)),lt=fa<.5?x>kk*s:x<-kk*s;ctx.fillStyle=Fm?pal[lt?pal.length-1:0]:lt?((x+y*2)%5===0?'#ddd2ab':'#f1e6c2'):LH(o[1],'#161a2e',.6);ctx.fillRect(mx+x*ps,my+y*ps,ps,ps)}ctx.globalAlpha=1}
   if(!reduce){if(!shoot&&now>nextShoot){const q=Math.random();shoot={x:VW*(.15+.6*q),y:gy*(.05+.25*Math.random()),vx:(q<.5?1:-1)*VW*.55,vy:VH*.2,t0:now}}if(shoot){const tt=now-shoot.t0;if(tt>.9){shoot=null;nextShoot=now+12+Math.random()*25}else{const z=Math.max(1,Math.round(DPR*1.5));for(let i=0;i<16;i++){const q=Math.max(0,tt-i*.012);ctx.globalAlpha=(1-i/16)*(1-tt/.9)*SK;ctx.fillStyle='#fff6dc';ctx.fillRect(Math.round(shoot.x+shoot.vx*q),Math.round(shoot.y+shoot.vy*q),z,z)}ctx.globalAlpha=1}}}
   skyFx(now,gy);
 }
@@ -10590,6 +10698,16 @@ function drawForest(L,t,now){const s=cam.s,sea=seaAt(t),sn=snowNow(),lf=SEAP>.72
     /* and some of it on the way down */
     if(lf&&L===1&&size>2&&f.kind!=='pine'&&f.h%3===0){const ph=(now*.11+f.h%97/97)%1,g=mod(SEAP+((f.h>>>8)%1000/1000-.5)*.09,1);if(g>.76&&g<.95)R2(f.x+Math.sin(ph*11+f.h)*5+ph*7-3,-sp.h*.7*(1-ph),1,1,f.kind==='birch'?'#c4a438':'#a8702c')}}}
 const standing=(row,n,t)=>{const L=lotAt(G,row,n);if(!L)return null;if(L._t!==undefined&&t>=L._t&&t<L._u)return L._b;let b=null,a=-1e9,z=1e9;for(const i of L.st){const q=G.B[i];if(q.y0<=t&&q.y1>t&&floorsAt(q,t)>0){b=q;a=Math.max(a,q.y0);z=Math.min(z,q.y1)}else if(q.y0>t)z=Math.min(z,q.y0);else a=Math.max(a,Math.min(t,q.y1))}L._t=t-.01;L._u=Math.min(z,t+.6);L._b=b;return b};
+/* ---------- what is left of the tallest towers (see stumps() in 18_years.js) ----------
+   They stand behind the towers they are what is left of, so they come into view as those come down; and they are still there in the next
+   forest, and behind the next village, until somebody needs the stones or the room. */
+function drawStumps(t,now){const W=G,own=t>W.EB[7]+3,A=own?stumps(W):oldStumps(W);if(!A.length)return;const few_=few(),m=FAR?c=>LH(c,FARSIL[1],few_?.5:.42):c=>LH(c,'#0e1020',.22),wall=['#4a4c50','#414347','#383a3f'].map(m),hole=few_?pal[0]:'#07080d',gr=['#1f4c2c','#2b683a','#173c24'].map(m),sn=treeSnow(),x1=cam.x+VW/cam.s;
+  for(const q of A){const f=stumpAt(W,q,t);if(f<=.2||q.x>x1+8||q.x+q.w<cam.x-8)continue;const H=f*CH,n=Math.max(5,Math.round(q.w/11)),cw=q.w/n,sx=q.x+SIDEW(q.cw),h=[];/* the broken top: a column at a time, lower toward one side */const lean=hx(q.sd,9)%2;for(let i=0;i<n;i++){const e=(lean?i:n-1-i)/(n-1);h.push(Math.round(H*(1-.5*e*e)-(hx(q.sd,i,5)%13)-(i===0||i===n-1?9:0)))}
+    for(let i=0;i<n;i++)R2(q.x+i*cw,-h[i],cw+.3,h[i],wall[hx(q.sd,i,6)%3]);
+    const top=x=>h[clamp(Math.floor((x-q.x)/cw),0,n-1)];for(let r=0;r<f;r++)for(let k=0;k<q.cw;k++){const wx=sx+k*CW+4,wy=-(r+1)*CH+4;if(Math.min(top(wx),top(wx+RW-1))<-wy+4)continue;R2(wx,wy,RW,RH,hole);const g=hx(q.sd,r,k);if(g%3===0)R2(wx+g%9,wy+RH-3,5,3,gr[g%2]);if(!FAR&&g%4===1)R2(wx+RW/2,wy,1,RH,wall[2])}
+    for(let k=0;k<n*1.7;k++){const g=hx(q.sd,k,8),x=q.x+(g%1000)/1000*(q.w-3),T=top(x),L=T*(.25+.7*((g>>>10)%100)/100),c=gr[(g>>>5)%3];R2(x,-T-1,2,L,c);for(let j=4;j<L;j+=7)R2(x+((g>>>(j%9))%2?2:-2),-T+j,2,3,gr[(g+j)%3])}
+    for(let i=0;i<n;i++){R2(q.x+i*cw-.5,-h[i]-2,cw+1,2,gr[i%2]);if(sn>.05)R2(q.x+i*cw,-h[i]-3,cw,1.5,'#8a9ab4',.75*sn)}
+    for(const z of[.22,.74]){const g=hx(q.sd,z*100|0,11),x=q.x+q.w*z,sp=treeNow(g%2?'birch':'oak',g%3,1+g%2,1,g);stamp(sp,x-sp.w/2,-top(x)-sp.h+3)}}}
 /* ---------- the apple tree, which is always there ---------- */
 const APX=-14;
 function appleSpr(sz,se,ap,split){const key='ap'+sz+se+ap+split;let s=TSPR.get(key);if(s)return s;const z=[.18,.34,.56,.8,1][sz],w=Math.round(46*z)+4,h=Math.round(44*z)+4;const r=mk(hx(77,sz)),C=few()?(l=>se===0?[l[1],l[2],l[2],pal[LOW.colors===4?3:13]]:[l[0],l[1],l[2],l[2]])(fewLeaf('oak',se===2?1:se,0)):[['#2c5a30','#3a7440','#4c8c50','#f4d0dc'],['#1e4426','#2a5a32','#387040','#4c8a52'],['#3a4a1e','#54601f','#7a7a28','#98923a'],['#2a2420','#332c26','#3c342c','#463e34']][Math.min(3,se)],Tk=few()?fewLeaf('oak',3,0)[4]:'#3a2a1e',Tl=few()?(LOW.colors===4?pal[2]:pal[6]):'#4e3a28';
@@ -10599,8 +10717,8 @@ function appleSpr(sz,se,ap,split){const key='ap'+sz+se+ap+split;let s=TSPR.get(k
 /* blossom, then leaves, then apples one by one, and then it lets go of everything */
 const APTURN=[[.14,.24,[4,0],[0,0]],[.33,.43,[0,0],[1,0]],[.5,.63,[1,0],[1,1]],[.68,.8,[1,1],[2,1]],[.85,.95,[2,1],[4,0]]];
 function appleNow(sz,dead,ap,split){if(dead)return appleSpr(sz,3,0,split);const g=([se,a])=>appleSpr(sz,se,a&&(ap||se===2)?1:0,split);if(SEAP<.14||SEAP>=.95){const k=Math.round(treeSnow()*6);return k<1?g([4,0]):k>5?g([3,0]):mixed(g([4,0]),g([3,0]),k,'as'+sz+k+split)}let st=[4,0];for(const[a,b,x,y]of APTURN){if(SEAP<a)return g(x);if(SEAP<b){const k=Math.round((SEAP-a)/(b-a)*12)/2,A=g(x),B=g(y);if(k<=0||A===B)return A;if(k>=6)return B;return mixed(A,B,k,'an'+sz+x+'>'+y+k+ap+split)}st=y}return g(st)}
-function appleAge(t){const W=G,B=W.EB;if(t<B[1])return W.cyc>1?clamp((t-B[0])/80+.6,0,1)*200:120;if(W.path==='ash'&&t>B[8]-14)return Math.max(1,t-B[8]+14);return t-1585.3}
-function drawApple(t,now){const W=G,B=W.EB,a=appleAge(t);if(a<0)return;const dead=W.path==='ash'&&t>B[6]+(B[7]-B[6])*.55&&t<B[8]-14;const sz=a<6?0:a<16?1:a<40?2:a<90?3:4,sp=appleNow(sz,dead,a>20?1:0,a>110&&t>B[1]?1:0);const sea=seaAt(t);stamp(sp,APX-sp.w/2,1-sp.h);
+function appleAge(t){const W=G,B=W.EB;if(t<B[1])return W.cyc>1?clamp((t-B[0])/80+.6,0,1)*200:120;if(W.path==='ash'&&t>B[8]-14)return Math.max(1,t-B[8]+14);return t-B[1]-1.3}
+function drawApple(t,now){const W=G,B=W.EB,a=appleAge(t);if(a<0)return;const dead=W.path==='ash'&&t>B[6]+(B[7]-B[6])*.55&&t<B[8]-14;const sz=a<6?0:a<16?1:a<40?2:a<90?3:4,sp=appleNow(sz,dead,a>20?1:0,a>110&&(t>B[1]||W.cyc>1)?1:0);const sea=seaAt(t);stamp(sp,APX-sp.w/2,1-sp.h);
   if(t>yr(W,1868)&&t<B[7]+4&&!sea)for(let k=-14;k<=14;k+=3)R2(APX+k,-5,1,5,'#3a3a44');if(t>yr(W,1958)&&t<B[7]&&!sea){R2(APX+17,-4,10,1,'#6a4a2a');R2(APX+18,-3,1,3,'#3a3a3a');R2(APX+25,-3,1,3,'#3a3a3a')}
   const D=W.pubs,s=W.sg.tree;let dm=0;if(s)for(const i of s.ev){const e=W.E[i];if(e.x.k==='dome'&&t>=e.t)dm=1;if(e.x.k==='dome2'&&t>=e.t)dm=0}if(dm){for(let k=0;k<26;k++){const q=Math.PI*k/25;R2(APX+Math.cos(q)*27-.5,-Math.sin(q)*48-.5,1.5,1.5,'#9ad8ff',.5)}R2(APX-28,-1,56,1,'#3ae0ff',.8);glowAt(APX,-22,30,'#9ad8ff',.07)}
   if(!dead&&SPDNOW<3&&SEAP>.74&&SEAP<.95&&!reduce&&!sea)for(let k=0;k<3;k++){const ph=(now*.16+k/3)%1;R2(APX-16+k*13+Math.sin(ph*9+k)*4,-20+ph*19,1,1,'#98923a',1-ph*.3)}
@@ -10609,7 +10727,7 @@ function drawApple(t,now){const W=G,B=W.EB,a=appleAge(t);if(a<0)return;const dea
 /* ---------- the water ---------- */
 function seaAt(t){const W=G,B=W.EB;let y=0;if(W.path==='tide'&&t>B[6]+.3){y=-33*clamp((t-B[6]-.3)/1.4,0,1);if(t>B[7])y*=1-.45*clamp((t-B[7])/(B[8]-B[7]),0,1);if(t>B[8])y*=1-clamp((t-B[8])/24,0,1)}const f=fxOf('flood');if(f){const q=f.q;y=Math.min(y,-13*Math.sin(Math.PI*q))}return Math.round(y*2)/2}
 const ROADC={f:['#16241a','#122016','#1a2a1c'],v:['#4a3826','#3a2c1e','#1c2e20'],t:['#4e4a44','#3e3a36','#26302a'],s:['#3a3a40','#2c2c32','#26262c'],c:['#34343c','#18181e','#22222a'],m:['#3a3a44','#1c1c24','#24242e'],y:['#1e1a2a','#0e0c16','#181422'],g:['#4a5a3e','#3a4a34','#22382a'],w:['#34343c','#18181e','#1e2a30'],z:['#5a5c6a','#3c3e4c','#3a3c4a'],e:['#5a4a3c','#40342c','#26382c'],k:['#2c2c2c','#1c1e1c','#1c261e'],h:['#3a4030','#2c3226','#1e3022'],x:['#4a4c58','#34363f','#2c323a']};
-function roadNow(t){const W=G,i=eraIx(W,t),B=W.EB,c=ROADC[ERAC[W.EK[i]]]||ROADC.c,n=ROADC[ERAC[W.EK[Math.min(i+1,W.EK.length-1)]]]||ROADC.c,q=smooth((t-(B[i+1]-5))/5);return[0,1,2].map(k=>LH(c[k],n[k],q))}
+function roadNow(t){const W=G,i=eraIx(W,t),B=W.EB,c=ROADC[ERAC[W.EK[i]]]||ROADC.c,n=ROADC[nextC(i)]||ROADC.c,q=smooth((t-(B[i+1]-5))/5);return[0,1,2].map(k=>LH(c[k],n[k],q))}
 /* the street, the verge in front of it, and what the bottom edge of the screen rests on. Nothing is ever shown below the street. */
 const ROAD=25,SHORE=34,FOOT=28;
 function drawGround(t,now){const s=cam.s,x0=cam.x-4,w=VW/s+8,R=roadNow(t),c=eraS(t),dk=FAR?.45:.1,f=h=>LH(h,'#08080c',dk),gr=t>G.EB[7]||t<G.EB[1]?clamp(forestD(0,t)*1.3,0,1):0;const A=f(LH(R[0],'#16301e',gr*.8)),Bb=f(LH(R[1],'#122818',gr*.8)),C=f(LH(R[2],'#14301e',gr*.6));
@@ -10803,7 +10921,7 @@ const CUT=new Set();
 function drawGhostB(b,t){const v=floorsAt(b,t);if(v<=0)return;const h=v*CH,c=P('#3a3e54'),d=P('#23263a');fr(b.x,-h-2,b.w,1,c);fr(b.x,-h-2,1,h+2,c);fr(b.x+b.w-1,-h-2,1,h+2,c);for(let f=1;f<v;f++)for(let x=b.x+3;x<b.x+b.w-2;x+=6)fr(x,-f*CH,2,1,d)}
 function outdoors(t,now,f8){ /* back to front */
   const B=G.B,x0=cam.x-40,x1=cam.x+VW/cam.s+40;const row=r=>{for(const b of B){if(!b||b.row!==r||b.y0>t||b.y1<=t||b.x+b.w<x0||b.x>x1)continue;if(r===0&&CUT.has(b.id)&&(!FAR||NK>.5)){if(!FAR)drawGhostB(b,t);continue}drawB(b,t,now,f8)}};
-  if(FAR||S){drawHill(t,now);onHill(()=>{drawForest(0,t,now);row(1);drawForest(3,t,now)})}drawForest(1,t,now);drawApple(t,now);row(0);drawGround(t,now);drawLamps(t,now);drawWild(t,now);drawTraffic(t,now);drawWalkers(t,now)}
+  if(FAR||S){drawHill(t,now);onHill(()=>{drawForest(0,t,now);drawStumps(t,now);row(1);drawForest(3,t,now)})}drawForest(1,t,now);drawApple(t,now);row(0);drawGround(t,now);drawLamps(t,now);drawWild(t,now);drawTraffic(t,now);drawWalkers(t,now)}
 /* close enough to see into the rooms: on the old cards, when a dot of the picture is at most one dot of the world */
 const isNear=()=>LOW?cam.s>=.97:cam.s/DPR>=1.35;
 /* From far away a window is a light, from close by it is a room. NK says how much of a room: while the camera moves the one fades into
@@ -10831,6 +10949,7 @@ function drawScene(t,now){frameN++;if(LOW)syncPal(t);ctx.imageSmoothingEnabled=f
 function pick(sx,sy){const x=cam.x+sx/cam.s;let y=cam.y+sy/cam.s;const t=T,far=!isNear();for(const r of[0,1]){if(r)y+=HILL;for(const b of G.B){if(!b||b.row!==r||b.y0>t||b.y1<=t||!far&&CUT.has(b.id))continue;const v=floorsAt(b,t);if(x<b.x-2||x>b.x+b.w+2||y<-v*CH-(v<4?12:4)||y>1)continue;const f=clamp(Math.floor(-y/CH),0,v-1),c=clamp(Math.floor((x-b.x-SIDEW(b.cw))/CW),0,b.cw-1),q=cellsOf(b)[f*b.cw+c];
       if(!far&&q&&q.u._life){let best=null,bd=7;for(const k in q.u._life){const s=q.u._life[k];if(s.f!==f||!s.p)continue;const d=Math.abs(b.x+SIDEW(b.cw)+s.x-x);if(d<bd&&y>-(f+1)*CH+4){bd=d;best=s.p}}if(best&&bd<4)return{k:'person',p:best,b,u:q.u}}
       return{k:q?'home':'building',b,u:q&&q.u}}}
+  /* what is left from last time */if(t<=G.EB[7]+3)for(const q of oldStumps(G))if(x>q.x&&x<q.x+q.w&&y<0&&y>-stumpAt(G,q,t)*CH*.8)return{k:'ruin',i:q.i};
   y-=HILL;if(Math.abs(x-APX)<20&&y<4&&y>-46)return{k:'tree'};const sam=samAt(G,t);if(sam&&Math.abs(x-APX-10)<5&&y<2&&y>-12)return{k:'person',p:sam};return null}
 
 /* ============================================================
@@ -10852,17 +10971,18 @@ let SPD=.3,PAUSE=false,READING=false,GROWING=null,NEXT=null,WSEED=5,WPATH='',WPA
 function grow(seed,cyc,prev,opt,onYear,done,budget=26){let stop=false;const W=newWorld(seed,cyc,prev,opt);const it=annals(W),later=SAVER?f=>after(0,f):setTimeout;if(SAVER)budget=budget>12?400:5;const step=()=>{if(stop)return;const a=performance.now();let z;do{z=it.next()}while(!z.done&&performance.now()-a<budget);if(z.done){W.ET=W.E.filter(Boolean).map(e=>e.id).sort((p,q)=>W.E[p].t-W.E[q].t);done(W);return}if(onYear)onYear(W,z.value);later(step,budget>12?0:24)};later(step,10);return{stop(){stop=true}}}
 function showLoad(W,y,before){$('ldy').textContent=Math.floor(y||W.EB[0]);$('ldb').style.width=Math.round(clamp((y-W.EB[1])/(W.EB[8]-W.EB[1]),0,1)*100)+'%';$('ldt').textContent=`${before?'The valley before this one · ':''}${ERANAME[eraK(W,y||W.EB[0])]}${W.P.length>40?` · ${W.P.length.toLocaleString('en-US')} lives so far`:''}`}
 /* put a finished valley on the screen */
-function enter_(W,t){G=W;T=t;WSEED=W.seed;WPATH=W.path;WPACE=W.pace;makeSky(W.seed);FXS=[];liveAt=-1e9;extAt=-1e9;CCOL.clear();LOOKS.clear();ARTC.clear();bufF=-1;bufBox=null;seekEvents(t);DIR.reset();tlDirty=1}
-function begin(seed,o={},t,then){if(GROWING)GROWING.stop();if(NEXT&&NEXT.stop)NEXT.stop();NEXT=null;$('load').classList.remove('off');$('load').hidden=false;if(o.soft)$('load').style.background='#03040bcc';const t0=performance.now();
+function enter_(W,t){G=W;T=t;WSEED=W.seed;WPATH=W.path;WPACE=W.pace;makeSky(W.sky);FXS=[];liveAt=-1e9;extAt=-1e9;CCOL.clear();LOOKS.clear();ARTC.clear();bufF=-1;bufBox=null;seekEvents(t);DIR.reset();tlDirty=1}
+function begin(seed,o={},t,then){if(o.prev)dated(o.prev);if(GROWING)GROWING.stop();if(NEXT&&NEXT.stop)NEXT.stop();NEXT=null;$('load').classList.remove('off');$('load').hidden=false;if(o.soft)$('load').style.background='#03040bcc';const t0=performance.now();
   /* a later valley has the one before it in the ground. A link only says which one that was, so that one is grown first */
-  if(o.up&&!o.prev){GROWING=grow(o.up.seed,o.cyc-1,null,{path:o.up.path,pace:o.up.pace||undefined},(W,y)=>showLoad(W,y,1),W=>begin(seed,{...o,prev:leftovers(W)},t,then));return}
-  GROWING=grow(seed,o.prev?o.cyc:1,o.prev||null,{path:o.path||undefined,pace:o.pace||undefined},showLoad,W=>{GROWING=null;const first=!G;let at=t===undefined||t===null?W.EB[1]-6:t;at=clamp(at,W.EB[0],W.EB[9]-1);enter_(W,at);const a=autoCam(T);if(first||o.jump!==0){cam.s=a.s;cam.x=a.x;cam.y=a.y;fly=null;clampCam()}$('load').classList.add('off');setTimeout(()=>{$('load').hidden=true},1200);if(first&&hands.mini){/* as it was left; on a screen with no room for it, an icon */const m=store('mini');hands.mini(m===null?innerHeight<560:!!m,1)}poke();DIR.hold=NOW+16;/* the whole valley first, before anything closer */window.__ready=Math.round(performance.now()-t0);if(!first)hash_();save_();if(then)then(W)})}
-/* when the forest has come all the way back, something else is founded in it */
-function nextCycle(){if(NEXT&&NEXT.W){const W=NEXT.W;NEXT=null;enter_(W,W.EB[0]+40);if(location.hash)hash_();save_();if(typeof READ_!=='undefined')READ_.clear();say_(`The forest again. That was ${W.prev?W.prev.town:'the last time'}.`);return true}return false}
+  if(o.up&&!o.prev){GROWING=grow(o.up.seed,o.cyc-1,null,{path:o.up.path,pace:o.up.pace||undefined,from:o.up.from||undefined,line:o.up.line},(W,y)=>showLoad(W,y,1),W=>begin(seed,{...o,prev:leftovers(W)},t,then));return}
+  GROWING=grow(seed,o.prev?o.cyc:1,o.prev||null,{path:o.path||undefined,pace:o.pace||undefined},showLoad,W=>{GROWING=null;const first=!G;let at=t===undefined||t===null?W.EB[1]-6:t;if(at<W.EB[0]&&W.sh)at+=W.sh;/* from when every valley began in 1500 again */at=clamp(at,W.EB[0],W.EB[9]-1);enter_(W,at);const a=autoCam(T);if(first||o.jump!==0){cam.s=a.s;cam.x=a.x;cam.y=a.y;fly=null;clampCam()}$('load').classList.add('off');setTimeout(()=>{$('load').hidden=true},1200);if(first&&hands.mini){/* as it was left; on a screen with no room for it, an icon */const m=store('mini');hands.mini(m===null?innerHeight<560:!!m,1)}poke();DIR.hold=NOW+16;/* the whole valley first, before anything closer */window.__ready=Math.round(performance.now()-t0);if(!first)hash_();save_();if(then)then(W)})}
+/* When the forest has come all the way back, something else is founded in it. The year goes on from where it was. */
+function nextCycle(){if(NEXT&&NEXT.W){const W=NEXT.W,q=W.prev;NEXT=null;enter_(W,Math.max(W.EB[0],T));if(location.hash)hash_();save_();if(typeof READ_!=='undefined')READ_.clear();say_(`<b>${Math.floor(T)}</b> The forest again. That was ${esc(q.town)}${q.born?`. It was here for ${q.gone-q.born} years`:''}.`,'',9);return true}return false}
 function prepNext(){if(NEXT||!G||T<G.EB[8]-20)return;const W0=G;NEXT={};const h=grow(nextSeed(W0.seed),W0.cyc+1,leftovers(W0),{pace:WPACE,path:SAVER&&PATHS[SAVER.future]?SAVER.future:undefined},null,W=>{if(G===W0)NEXT={W};else NEXT=null},6);NEXT.stop=h.stop}
 let tlDirty=1,lastSave=0;const save_=()=>{if(!G||SAVER)return;const t=Math.round(T*10)/10;store('last',{s:G.seed,f:G.path,p:G.pace,t,c:G.cyc,b:G.prev||undefined});sess('at',{h:location.hash,t})};
+const sameUp=(u,b)=>u.seed===b.seed&&u.path===b.path&&(!u.pace||u.pace===b.pace)&&(!u.from||u.from===b.from)&&(!u.line.length||u.line.join()===(b.line||[]).join());
 /* what was on the screen last time, if that is what the address asks for (or if it asks for nothing) */
-function last_(h){const l=store('last');if(!l||!l.s)return null;const b=l.c>1&&l.b&&Array.isArray(l.b.relics)?l.b:null;if(h&&(h.seed!==l.s||h.path&&h.path!==l.f||h.pace&&h.pace!==l.p||(h.cyc||1)!==(b?l.c:1)||h.up&&b&&(h.up.seed!==b.seed||h.up.path!==b.path)))return null;return{seed:l.s,path:l.f,pace:l.p,t:l.t,cyc:b?l.c:1,prev:b}}
+function last_(h){const l=store('last');if(!l||!l.s)return null;const b=l.c>1&&l.b&&Array.isArray(l.b.relics)?dated(l.b):null;if(h&&(h.seed!==l.s||h.path&&h.path!==l.f||h.pace&&h.pace!==l.p||(h.cyc||1)!==(b?l.c:1)||h.up&&b&&!sameUp(h.up,b)))return null;return{seed:l.s,path:l.f,pace:l.p,t:l.t,cyc:b?l.c:1,prev:b}}
 /* one frame of time */
 function tick(now,dt){const slow=DIR.slow();let v=PAUSE||READING||!G?0:SPD*slow;SPDNOW=v;if(v>0){const t1=T+dt*v;stepEvents(t1);T=t1;if(T>=G.EB[9]-.5){if(!nextCycle()){T=G.EB[9]-.5;SPDNOW=0}}}prepNext();if(now-lastSave>6){lastSave=now;save_()}}
 function jump(t){if(!G)return;T=clamp(t,G.EB[0],G.EB[9]-.6);seekEvents(T);liveAt=-1e9;extAt=-1e9;FXS=[];DIR.reset();tlDirty=1;if(READING)READ_.fresh()}
@@ -10957,11 +11077,11 @@ const READ_={h:[],i:-1,cur:'',
   /* things on a page that do something */
   wire(pg){for(const c of pg.querySelectorAll('canvas.csf')){const x=c.getContext('2d'),W=c.width,H=c.height,im=x.createImageData(W,H),k=Math.log(60)/W,f0=.004;for(let j=0;j<H;j++){const con=Math.pow(10,-2.6*(1-j/H));for(let i=0;i<W;i++){const ph=2*Math.PI*f0*(Math.exp(k*i)-1)/k,v=128+127*con*Math.sin(ph),q=4*(j*W+i);im.data[q]=im.data[q+1]=im.data[q+2]=v;im.data[q+3]=255}}x.putImageData(im,0,0);dipCanvas(c)}},
   /* where on the ground is the thing being read about */
-  where(){const m=/^([a-z]+)(\d+)?/.exec(this.cur||'');if(!m)return null;const n=+m[2],W=G;const bq=b=>b&&b.y1>T&&b.y0<=T?{x:b.x+b.w/2,y:-Math.min(3,b.fl)*CH/2-(b.row?HILL:0),z:b.fl>6?.6:.85}:b?{x:b.x+b.w/2,y:-20,z:.8}:null;switch(m[1]){case'p':{const p=W.P[n];if(!p)return null;const q=inTown(p,T)?posOfPerson(p,T):null;if(q)return q;const h=p.homes[p.homes.length-1];return h&&p.homes[0][1]<=T?bq(W.B[W.U[h[0]].b]):null}case'e':{const e=W.E[n];const q=e&&posOf(e);return q||null}case'b':return bq(W.B[n]);case'g':return W.G[n]&&W.G[n].b?bq(W.B[W.G[n].b]):null;case'l':return W.lots[n]?{x:W.lots[n].x+13,y:-20,z:.8}:null;case'tree':case'sam':return{x:APX,y:-20};case'o':{const o=W.O[n];if(!o)return null;let c=null;for(const z of o.ch)if(z[0]<=T)c=z;if(!c)return null;if(c[1]&&W.P[c[1]])return posOfPerson(W.P[c[1]],T);if(c[4]>=0&&W.lots[c[4]])return{x:W.lots[c[4]].x+13,y:-10,z:.8};return null}}return null},
+  where(){const m=/^([a-z]+)(\d+)?/.exec(this.cur||'');if(!m)return null;const n=+m[2],W=G;const bq=b=>b&&b.y1>T&&b.y0<=T?{x:b.x+b.w/2,y:-Math.min(3,b.fl)*CH/2-(b.row?HILL:0),z:b.fl>6?.6:.85}:b?{x:b.x+b.w/2,y:-20,z:.8}:null;switch(m[1]){case'p':{const p=W.P[n];if(!p)return null;const q=inTown(p,T)?posOfPerson(p,T):null;if(q)return q;const h=p.homes[p.homes.length-1];return h&&p.homes[0][1]<=T?bq(W.B[W.U[h[0]].b]):null}case'e':{const e=W.E[n];const q=e&&posOf(e);return q||null}case'b':return bq(W.B[n]);case'g':return W.G[n]&&W.G[n].b?bq(W.B[W.G[n].b]):null;case'l':return W.lots[n]?{x:W.lots[n].x+13,y:-20,z:.8}:null;case'tree':case'sam':return{x:APX,y:-20};case'ruin':{const q=oldStumps(W)[n];return q?{x:q.x+q.w/2,y:-HILL-stumpAt(W,q,Math.min(T,q.gone-.1))*10,z:.6}:null}case'o':{const o=W.O[n];if(!o)return null;let c=null;for(const z of o.ch)if(z[0]<=T)c=z;if(!c)return null;if(c[1]&&W.P[c[1]])return posOfPerson(W.P[c[1]],T);if(c[4]>=0&&W.lots[c[4]])return{x:W.lots[c[4]].x+13,y:-10,z:.8};return null}}return null},
   show(){const q=this.where();if(!q)return;AUTO=0;DIR.st='wide';DIR.ev=null;const wide=innerWidth>1000&&!$('web').classList.contains('maxed');if(!wide)this.close();else READING=false;DIR.on&&setWatch(false);const z=zoomFor()*(q.z||1);flyTo(q.x+(wide?VW*.24/z:0),Math.min(q.y,-16),z,1.6)}};
 /* the address of what is on the screen, to send to somebody */
-function hash_(){if(!G)return;const q=G.prev,s=`#${G.seed}.${G.path}.${G.pace}.${Math.floor(T)}${q?`.${G.cyc}.${q.seed}.${q.path}.${q.pace||G.pace}`:''}${READING&&READ_.cur?'/'+encodeURIComponent(READ_.cur):''}`;try{window.history.replaceState(null,'',s)}catch(e){}}
-function readHash(link=location.hash){const m=/^#(\d+)(?:\.([a-z]+))?(?:\.([a-z]+))?(?:\.(\d+))?(?:\.(\d+)\.(\d+)\.([a-z]+)\.([a-z]+))?(?:\/(.+))?$/.exec(link);if(!m)return null;let page='';try{page=decodeURIComponent(m[9]||'')}catch(e){}const up=+m[5]>1&&PATHS[m[7]]?{seed:+m[6],path:m[7],pace:PACES[m[8]]?m[8]:''}:null;return{seed:+m[1],path:PATHS[m[2]]?m[2]:'',pace:PACES[m[3]]?m[3]:'',t:m[4]?+m[4]+.6:null,cyc:up?+m[5]:1,up,page}}
+function hash_(){if(!G)return;const s=linkTo(G,T,READING&&READ_.cur?encodeURIComponent(READ_.cur):'');try{window.history.replaceState(null,'',s)}catch(e){}}
+function readHash(link=location.hash){const m=/^#(\d+)(?:\.([a-z]+))?(?:\.([a-z]+))?(?:\.(\d+))?(?:\.(\d+)\.(\d+)\.([a-z]+)\.([a-z]+)(?:\.(\d+)(?:\.(\d+)((?:\.[a-z]+\.[a-z]+)+))?)?)?(?:\/(.+))?$/.exec(link);if(!m)return null;let page='';try{page=decodeURIComponent(m[12]||'')}catch(e){}const up=+m[5]>1&&PATHS[m[7]]?{seed:+m[6],path:m[7],pace:PACES[m[8]]?m[8]:'',from:+m[9]||0,line:m[11]?lineOf(+m[10],m[11],+m[5]-2,+m[6]):[]}:null;return{seed:+m[1],path:PATHS[m[2]]?m[2]:'',pace:PACES[m[3]]?m[3]:'',t:m[4]?+m[4]+.6:null,cyc:up?+m[5]:1,up,page}}
 /* who lives behind one window */
 function unitPage(W,id){const u=W.U[id];if(!u)return null;const L=lim(),b=W.B[u.b],now=u.occ.filter(o=>o[1]<=L&&o[2]>L).map(o=>W.P[o[0]]);const ws=b.fl>1?(u.f?cap(ordw(u.f+1))+' floor':'Street floor'):'';let h=`<h1 class="ev">${esc(cap(curl(bname(W,b,Math.min(L,b.y1-.1)))))}${ws?', '+ws.toLowerCase():''}</h1><p class="evd">${a_('b'+b.id,'The whole building')}</p>`;
   if(now.length)h+=`<h3>Who lives here</h3>`+now.map(p=>{const E=entries(W,p,Math.max(p.b,L-3),L,{days:1.5,kin:3,seen:2,glimpse:0}).filter(n=>!n.sec);const n=E[E.length-1];const m=med(W,L),lit=!'vt'.includes(m)||p.lit;return`<div class="ver s-${m}${lit?'':' un'}">${face(p,L,'vface')}<div><small>${pl(p,L)}, ${Math.floor(L-p.b)}${jobAt(p,L)&&L-p.b>14?', '+esc(jobAt(p,L)):''}</small>${n?`<p style="${lit&&'vts12kghwe'.includes(m)?handOf(p,m):''}">${lit?penned(n.tx,m,p):html(curl(n.tx))}</p>`:''}</div></div>`}).join('');else h+='<p class="none">Nobody lives here now.</p>';
@@ -10974,7 +11094,7 @@ function readerEvents(){const pg=$('pg');pg.addEventListener('click',ev=>{const 
     if(t.dataset.scroll){const q=pg.querySelector('.'+t.dataset.scroll);if(q)q.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});return}
     if(t.dataset.tune){startSound(1);if(SN.out)SN.out.gain.value=.9;playTune(G,'4',.07);return}t.classList.toggle('open')});
   $('wClose').onclick=()=>READ_.close();$('wMax').onclick=()=>$('web').classList.toggle('maxed');$('wBack').onclick=()=>READ_.go(-1);$('wFwd').onclick=()=>READ_.go(1);$('wHome').onclick=()=>READ_.open('desk');$('wGo').onclick=()=>READ_.show();
-  $('wFind').addEventListener('submit',ev=>{ev.preventDefault();const s=$('wQ').value.trim();if(!s)return;if(/^\d{4}$/.test(s)&&+s>=G.EB[0]&&+s<G.EB[9]){READ_.open(+s<=T||AHEAD?'n'+s:'q:'+s);return}READ_.open('q:'+s)});
+  $('wFind').addEventListener('submit',ev=>{ev.preventDefault();const s=$('wQ').value.trim();if(!s)return;if(/^\d{4,7}$/.test(s)&&+s>=G.EB[0]&&+s<G.EB[9]){READ_.open(+s<=T||AHEAD?'n'+s:'q:'+s);return}READ_.open('q:'+s)});
   $('cMarg').onchange=ev=>{MARG=ev.target.checked?1:0;store('marg',MARG);READ_.fresh()};$('cAhead').onchange=ev=>{AHEAD=ev.target.checked?1:0;READ_.fresh()};$('wCopy').onclick=()=>{hash_();copyText(location.href,$('wCopy'))};dragWin($('web'),$('wTb'))}
 function copyText(s,b){const old=b.textContent,ok=()=>{b.textContent='Copied';setTimeout(()=>b.textContent=old,1400)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(ok,()=>prompt_(s));else prompt_(s)}
 const prompt_=s=>dlg('Copy this',`<p>Copy this address:</p><input class="fld" style="width:100%;box-sizing:border-box" readonly value="${esc(s)}">`);
@@ -10998,7 +11118,7 @@ function setPause(v){PAUSE=v;$('pause').setAttribute('aria-pressed',v?'true':'fa
 function zoomOut(){AUTO=1;fly=null}
 function peek(){const A=LIVE.filter(p=>T-p.b>9&&posOfPerson(p,T));if(!A.length){zoomOut();return}let b=null,bs=-1;for(let i=0;i<24;i++){const p=A[Math.floor(Math.random()*A.length)],s=starAt(G,p,T)+Math.random()*7;if(s>bs){bs=s;b=p}}setWatch(false);visit(b);const E=entries(G,b,Math.max(b.b,T-2.5),T,{days:2,kin:3,seen:2,glimpse:0}).filter(n=>!n.sec),n=E[E.length-1];after(.9,()=>say_(`<span class="mo">Read more &rsaquo;</span><b>${esc(nameAt(G,b,T))}</b>, ${Math.floor(T-b.b)}${jobAt(b,T)?', '+esc(jobAt(b,T)):''}${n?`<span class="q">&ldquo;${esc(curl(plain(n.tx)))}&rdquo;</span>`:''}`,'p'+b.id,11))}
 function hitAt(x,y){return G?pick(x*DPR,y*DPR):null}
-function clickAt(x,y){const h=hitAt(x,y);$('hint').classList.add('gone');if(!h){return}setWatch(false);const near=cam.s/DPR>3;if(h.k==='person'){if(near){READ_.open('p'+h.p.id)}else visit(h.p);return}if(h.k==='tree'){if(cam.s/DPR<2.4)flyTo(APX,-24,zoomFor(),1.2);else READ_.open('tree');return}
+function clickAt(x,y){const h=hitAt(x,y);$('hint').classList.add('gone');if(!h){return}setWatch(false);const near=cam.s/DPR>3;if(h.k==='person'){if(near){READ_.open('p'+h.p.id)}else visit(h.p);return}if(h.k==='tree'){if(cam.s/DPR<2.4)flyTo(APX,-24,zoomFor(),1.2);else READ_.open('tree');return}if(h.k==='ruin'){READ_.open('ruin'+h.i);return}
   if(near){READ_.open(h.u?'u'+h.u.id:'b'+h.b.id);return}AUTO=0;const wx=cam.x+x*DPR/cam.s,wy=cam.y+y*DPR/cam.s;flyTo(wx,Math.min(wy,-16),zoomFor(),1.3)}
 /* slide the picture by so many dots, also in the middle of a zoom */
 function slide(dx,dy){const a=dx/cam.s,b=dy/cam.s;cam.x-=a;cam.y-=b;if(ZG){ZG.wx-=a;ZG.wy-=b}clampCam()}
@@ -11012,14 +11132,14 @@ function hands(){const c=$('c'),P=new Map();let moved=0,pd=0,pm=null,t0=0;const 
   $('pause').onclick=()=>setPause(!PAUSE);document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{setSpeed(+b.dataset.sp);store('spd',SPD)});$('watch').onclick=()=>setWatch(!DIR.on);$('peek').onclick=peek;$('out').onclick=()=>{zoomOut()};$('desk').onclick=()=>READ_.open('desk');$('fut').onclick=()=>futDialog(false);$('new').onclick=()=>futDialog(true);$('snd').onclick=()=>{sndOn(!SND);store('snd',SND)};document.querySelectorAll('button[data-card]').forEach(b=>b.onclick=()=>pickCard(b.dataset.card));$('capb').onclick=()=>{if(capId)READ_.open(capId)};$('dX').onclick=dlgClose;
   const mini=(v,q)=>{$('hud').hidden=v;$('hudIco').hidden=!v;if(!q)store('mini',v?1:0)};$('hudMin').onclick=()=>mini(true);$('hudIco').onclick=()=>mini(false);dragWin($('hud'),$('hudTb'));hands.mini=mini;
   addEventListener('keydown',ev=>{if(ev.metaKey||ev.ctrlKey||ev.altKey)return;const k=ev.key,inp=/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName);if(k==='Escape'){if(!$('dlg').hidden)dlgClose();else if(!$('web').hidden)READ_.close();else zoomOut();return}if(inp)return;if(!$('web').hidden){if(k==='Backspace'||k==='ArrowLeft'&&ev.shiftKey){ev.preventDefault();READ_.go(-1)}return}if(!$('dlg').hidden)return;poke();if(k===' '){if(/BUTTON/.test(ev.target.tagName))return;ev.preventDefault();setPause(!PAUSE);return}const s={1:.04,2:.3,3:1.5,4:8}[k];if(s){setSpeed(s);return}switch(k.toLowerCase()){case'w':setWatch(!DIR.on);break;case'p':peek();break;case'r':READ_.open('desk');break;case'm':sndOn(!SND);break;case'g':{const A=Object.keys(CARDS);pickCard(A[(A.indexOf(CARD.k)+1)%A.length]);break}case'arrowleft':case'arrowright':case'arrowup':case'arrowdown':{ev.preventDefault();user();const d=VW*.09;slide(k==='ArrowLeft'?d:k==='ArrowRight'?-d:0,k==='ArrowUp'?d:k==='ArrowDown'?-d:0);break}case'+':case'=':user();zoomAt(1.25,VW/2,VH/2);break;case'-':user();zoomAt(.8,VW/2,VH/2);break}});
-  addEventListener('hashchange',()=>{const h=readHash();if(!h||!G)return;if(h.seed!==G.seed||h.path&&h.path!==G.path||h.pace&&h.pace!==G.pace||h.cyc!==(G.prev?G.cyc:1))begin(h.seed,h,h.t,()=>{if(h.page)READ_.open(h.page)});else{if(h.t&&Math.abs(h.t-T)>1.5)jump(h.t);if(h.page&&h.page!==READ_.cur)READ_.open(h.page)}});addEventListener('pagehide',save_)}
+  addEventListener('hashchange',()=>{const h=readHash();if(!h||!G)return;if(h.seed!==G.seed||h.path&&h.path!==G.path||h.pace&&h.pace!==G.pace||h.cyc!==(G.prev?G.cyc:1)||h.up&&G.prev&&!sameUp(h.up,G.prev))begin(h.seed,h,h.t,()=>{if(h.page)READ_.open(h.page)});else{if(h.t&&Math.abs(h.t-T)>1.5)jump(h.t);if(h.page&&h.page!==READ_.cur)READ_.open(h.page)}});addEventListener('pagehide',save_)}
 let hov=null,hovAt=0,pokeT=0;function poke(){pokeT=NOW;document.body.classList.remove('idle')}
 /* One frame, and the loop that asks for them. The screen saver draws every other one, 30 a second, and all of them while the camera
    moves. */
 let lastF=0,FRAMES=0,rafAt=-1e9;
-function frame_(ms){const now=ms/1000+saverOff,dt=clamp(now-lastF,0,.1);if(SAVER&&now>=lastF&&now-lastF<(moving()?.012:.028))return;lastF=NOW=now;FRAMES++;const off=saverOff;runWaiting();if(!G||off!==saverOff)return;tick(now,dt);seasonStep(dt,T);DIR.step();unsnap();stepCam(dt,T);snapCam();drawScene(T,now);capStep();if(SAVER){saverStep();return}drawHud(now);soundStep(now);
+function frame_(ms){const now=ms/1000+saverOff,dt=clamp(now-lastF,0,.1);if(SAVER){if(now>=lastF&&now-lastF<(moving()?.012:.028))return;saverCount(now-lastF)}lastF=NOW=now;FRAMES++;const off=saverOff;runWaiting();if(!G||off!==saverOff)return;tick(now,dt);seasonStep(dt,T);DIR.step();unsnap();stepCam(dt,T);snapCam();drawScene(T,now);capStep();if(SAVER){saverStep();return}drawHud(now);soundStep(now);
   if(hov&&now-hovAt>.08){hovAt=now;const z=hitAt(hov.x,hov.y);scr.classList.toggle('hit',!!z)}if(now-pokeT>14&&DIR.on&&!READING&&$('dlg').hidden&&document.hasFocus())document.body.classList.add('idle')}
-function run_(){const loop=ms=>{requestAnimationFrame(loop);rafAt=performance.now();frame_(ms)};requestAnimationFrame(loop)}
+function run_(){const loop=ms=>{requestAnimationFrame(loop);rafAt=performance.now();saverRun.own++;frame_(ms)};requestAnimationFrame(loop)}
 function start(){scr=cv=$('c');scrX=ctx=cv.getContext('2d');bufCv=document.createElement('canvas');resize();if(SAVER){saverStart();return}const q=new URLSearchParams(location.search),cd=q.get('card')||store('gfx'),ck=CARDS[cd]?cd:'vga';if(ck!=='svga')setCard(ck);cardMarks();addEventListener('resize',()=>{resize();if(LOW){skinOn();tlDirty=1}});hands();readerEvents();const h=readHash(),l=last_(h),at=sess('at');if(h&&l)h.prev=l.prev;if(h&&at&&at.h===location.hash&&at.t)h.t=at.t;MARG=store('marg')===0?0:1;$('cMarg').checked=!!MARG;const sp=store('spd');if(sp)setSpeed(sp);
   const o=h?h:q.get('seed')?{seed:+q.get('seed'),path:q.get('path')||'',pace:q.get('pace')||'',t:q.get('t')?+q.get('t'):null,page:q.get('page')}:l?l:{seed:HOME.seed,path:HOME.path,pace:HOME.pace,t:null};
   begin(o.seed,o,o.t,()=>{if(q.get('speed')!==null&&q.get('speed')!==undefined){SPD=+q.get('speed')}if(q.get('watch')==='0')setWatch(false);if(q.get('z')){setWatch(false);AUTO=0;cam.s=+q.get('z')*DPR;cam.x=+(q.get('x')||0)-VW/cam.s/2;cam.y=+(q.get('y')||-60)-VH/cam.s/2;clampCam()}if(o.page)READ_.open(o.page);if(store('snd')&&!q.get('seed')){const f=()=>{sndOn(1);removeEventListener('pointerdown',f)};addEventListener('pointerdown',f)}});
@@ -11038,7 +11158,8 @@ const HOME={seed:5,path:'neon',pace:'steady'};
      display   which screen this is (each has its own valley); preview, in the little window in System Settings
      state     what BAS2_STATE said last time
    There is no window, no pointer, no sound and no network here, and nothing waits for the browser's timers (see after()): the
-   Mac calls BAS2_TICK 60 times a second, in case the browser takes the page for hidden and stops giving it frames. Fades are drawn in the picture, because CSS ones can stop too.
+   Mac calls BAS2_TICK 60 times a second, in case the browser takes the page for hidden and stops giving it frames. Fades are drawn in
+   the picture, because CSS ones can stop too.
 
    Starting the page and growing the valley takes a few seconds. Rather than wait in the dark, the Mac puts up the last picture of
    the whole valley at once (an old card's picture is small enough to keep), behind the page, which is see-through until it has
@@ -11047,22 +11168,25 @@ const HOME={seed:5,path:'neon',pace:'steady'};
    `still` in BAS2_SAVER says that it is up.
    ============================================================ */
 let saverT0=-1,saverY='',saverV='',saverU='',saverOff=0,saverPic=null,saverPicAt=-1e9;
+/* for the Mac's tests, how smooth it was: frames drawn while the camera moved, the seconds they took, the longest wait for one, and who
+   asked for frames, the browser itself or the Mac */
+const saverRun={f:0,s:0,w:0,own:0,asked:0};function saverCount(d){if(moving()&&d>0&&d<.5){saverRun.f++;saverRun.s+=d;saverRun.w=Math.max(saverRun.w,d)}}
 /* the whole valley, and the camera staying where it is */
 const saverWide=()=>!fly&&(LOW?cam.s<=.26:cam.s/DPR<1.35);
 function saverStart(){const S=SAVER,k=S.display|0;document.body.classList.add('saver');setCard(CARDS[S.gfx]?S.gfx:'vga');SPD=[.04,.3,1.5,8].includes(+S.speed)?+S.speed:.3;addEventListener('resize',()=>{resize();if(LOW)skinOn()});
   saverV=String(S.valley||'').trim();saverU=PATHS[S.future]?S.future:'';const h=saverV?readHash(saverV.includes('#')?saverV.slice(saverV.indexOf('#')):'#'+saverV):null;
   let st=S.state;if(typeof st==='string')try{st=JSON.parse(st)}catch(e){st=null}
-  let o;if(st&&st.s&&(st.v||'')===saverV){/* on from where it stopped */const b=st.c>1&&st.b&&Array.isArray(st.b.relics)?st.b:null;o={seed:st.s,path:saverU&&saverU!==st.u?saverU:st.f,pace:st.p,t:st.t,cyc:b?st.c:1,prev:b}}
+  let o;if(st&&st.s&&(st.v||'')===saverV){/* on from where it stopped */const b=st.c>1&&st.b&&Array.isArray(st.b.relics)?dated(st.b):null;o={seed:st.s,path:saverU&&saverU!==st.u?saverU:st.f,pace:st.p,t:st.t,cyc:b?st.c:1,prev:b}}
   else if(h)o=k?{seed:1+hx(h.seed,k,0x5A7E)%999998,path:saverU,pace:'',t:null}:{...h,path:saverU||h.path};
   else o={seed:1+Math.floor(Math.random()*999998),path:saverU,pace:'',t:null};
   const yr=document.createElement('div');yr.id='yr';yr.hidden=!S.year;document.body.appendChild(yr);
   /* the browser's own frames come exactly when the screen can show them, so the Mac's only count when there are none */
-  window.BAS2_TICK=()=>{const p=performance.now();if(p-rafAt>100)frame_(p);return G?FRAMES:0};
+  window.BAS2_TICK=()=>{const p=performance.now();if(p-rafAt>100){saverRun.asked++;frame_(p)}return G?FRAMES:0};
   window.BAS2_STATE=()=>{if(!G)return'';if(LOW&&!S.preview&&NOW-saverPicAt>9&&saverT0<NOW-2&&saverWide()&&!FXS.some(f=>/^(dark|quiet|flood|ice)$/.test(f.k))){saverPicAt=NOW;try{saverPic={i:scr.toDataURL('image/png'),n:Math.round(NOW*100)/100,z:SEAP,q:Math.round(T*100)/100,x:Math.round((cam.x+(SUB.on?SUB.x:0))*100)/100}}catch(e){}}
     return JSON.stringify({s:G.seed,f:G.path,p:G.pace,t:Math.round(T*100)/100,c:G.cyc,b:G.prev||undefined,v:saverV,u:saverU,z:Math.round((LOW&&saverPic&&saverPic.z||SEAP)*1000)/1000,...(LOW&&saverPic?{i:saverPic.i,n:saverPic.n,q:saverPic.q,x:saverPic.x,w:VW,h:VH,e:PIXEL,g:CARD.k,y:saverLabel()}:{})})};
   /* is the picture behind this page the one it goes on from? */
   const still=!!(S.still&&LOW&&st&&o.seed===st.s&&st.i&&st.w===VW&&st.h===VH&&st.g===CARD.k);if(still){saverPic={i:st.i,n:st.n,z:st.z,q:st.q,x:st.x};if(st.q<=st.t&&st.t-st.q<8)o.t=st.q;if(S.year&&st.y)yr.innerHTML=saverY=st.y}
-  if(st&&st.z>=0&&st.z<1)SEAP=st.z;const at=window.BAS2_TIMES={start:performance.now(),ready:0};
+  if(st&&st.z>=0&&st.z<1)SEAP=st.z;const at=window.BAS2_TIMES={start:performance.now(),ready:0,run:saverRun};
   begin(o.seed,o,o.t,()=>{at.ready=performance.now();if(still){saverT0=-99;/* and now it moves */saverOff=st.n-performance.now()/1000;NOW=lastF=st.n-.033;const a=autoCam(T);cam.s=a.s;cam.x=st.x===undefined?a.x:st.x;cam.y=a.y;SUB.on=0;clampCam();DIR.hold=NOW+16;DIR.last=NOW-3}});run_()}
 /* up out of the black, when there is something to see: as a fade, or on the old cards dot by dot, over whatever is behind */
 function saverFade(now){if(saverT0===-1)saverT0=now;const q=(now-saverT0)/1.6;if(q>=1)return;ctx.globalAlpha=1-smooth(q);ctx.fillStyle='#000000';ctx.fillRect(0,0,VW,VH);ctx.globalAlpha=1}

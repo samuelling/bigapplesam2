@@ -209,7 +209,7 @@ doc.seed Two halves of one small thing, photographed together on a kitchen table
 =apology
 s {a} read a formal apology on behalf of the city to {b}, who had taken a half day off for it.
 a We had four lawyers on the wording. I read it out in the rain. {b} listened to all of it, and then {b.he} said, "Thank you. Who wrote that?"
-b They apologized to me. For a thing that happened to someone in 1584. I said it was all right. It isn't mine to say it's all right. I said it because the man was getting wet.
+b They apologized to me. For a thing that happened to someone in {y=1584}. I said it was all right. It isn't mine to say it's all right. I said it because the man was getting wet.
 b.seed They offered me a commemorative plate. I asked if I could have half of it. Nobody laughed but me and the man holding the umbrella.
 b.graves They've put up a sign. It has the word "regrettable" on it. I go and eat my lunch there. I tell them what I'm having.
 w They've apologized. They're keeping the holiday. There's a moment of silence now, and then there's the band.

@@ -16,7 +16,7 @@ const MET={village:['harvest','the well','a lambing','the mill','church','a wake
   city:['a stuck elevator','the laundromat','a blackout','the night shift','a rooftop party','a wrong number','jury duty','the diner','a union meeting','the bus'],mega:['an app','the building chat','an evacuation','a bike lane argument','a work call with the camera left on','the dog run','a support group','the flood shelter'],cyber:['a debt queue','a shared dream lease','the noodle bar','a lift failure','the undernet','a memory swap','a rooftop during the black rain'],collapse:['the water line','the fire','a salvage run','the road','the last radio','the seed store']};
 
 function found(W){
-  const r=W.R,t=1584.27;W.y=1584;W.famous=[];
+  const r=W.R,t=W.EB[1]+.27;W.y=W.EB[1];W.famous=[];
   const tn=makeTown(r);W.townV=tn[0];W.town=tn[1];
   const marks=r.sh([1,2,3,4,5,6,7,8]),used=new Set();let mi=0;
   const sur=k=>{let s;do s=r.k(HOUSEN[k]);while(used.has(s));used.add(s);return s};
@@ -193,9 +193,9 @@ function simYear(W){
 }
 /* run a whole cycle, a few years at a time so the page can keep drawing */
 function*annals(W){
-  W.y=1584;found(W);plan(W);if(W.sagas)W.sagas(W);houseAll(W);
+  W.y=W.EB[1];found(W);plan(W);if(W.sagas)W.sagas(W);houseAll(W);
   const end=Math.floor(W.EB[8]);
-  for(let y=1584;y<=end+42;y++){W.y=y;if(y===W.EB[5]){setAside(W);for(const p of W.P)if(p){p.s5=p.star;p.g5=p.sgs?p.sgs.length:0}}if(y===end-1)ending(W,y+.72);simYear(W);W.bld.push(W.live.length);if((y&3)===3&&y<end)yield y}
+  for(let y=W.EB[1];y<=end+42;y++){W.y=y;if(y===W.EB[5]){setAside(W);for(const p of W.P)if(p){p.s5=p.star;p.g5=p.sgs?p.sgs.length:0}}if(y===end-1)ending(W,y+.72);simYear(W);W.bld.push(W.live.length);if((y&3)===3&&y<end)yield y}
   W.fin=1;finish(W);yield end}
 /* how it ends: most go, one stays with the one who can't */
 function ending(W,t){

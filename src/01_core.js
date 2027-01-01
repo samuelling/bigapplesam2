@@ -24,7 +24,7 @@ function mk(seed){
   return r}
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
-const aan=s=>/^(a|an|the|some|somebody) /i.test(s)?s:(/^[aeiou]/i.test(s)&&!/^(uni|one|eu|use)/i.test(s)?'an ':'a ')+s;
+const aan=s=>/^(a|an|the|some|somebody|two|three|four|five|six|seven) /i.test(s)?s:(/^[aeiou]/i.test(s)&&!/^(uni|one|eu|use)/i.test(s)?'an ':'a ')+s;
 const list=(A,and='and')=>A.length<2?(A[0]||''):A.length===2?`${A[0]} ${and} ${A[1]}`:`${A.slice(0,-1).join(', ')}, ${and} ${A[A.length-1]}`;
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const ORD=n=>{const a=n%100,b=n%10;return n+(a>10&&a<14?'th':b===1?'st':b===2?'nd':b===3?'rd':'th')};
@@ -45,7 +45,7 @@ function tOf(y,m,d){let n=d-1;for(let i=0;i<m;i++)n+=MDAY[i];return y+(n+.5)/365
 const dow=t=>{const y=Math.floor(t+1e-9);return(y*365+Math.min(364,Math.floor((t-y)*365+1e-6)))%7};
 function fdate(t,f='full'){const[y,m,d]=ymd(t);
   switch(f){case'full':return`${d} ${MON[m]} ${y}`;case'us':return`${MON[m]} ${d}, ${y}`;case'md':return`${MON[m]} ${d}`;case'dm':return`${d} ${MON[m]}`;
-    case'my':return`${MON[m]} ${y}`;case'num':return`${m+1}/${d}/${String(y).slice(2)}`;case'iso':return`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    case'my':return`${MON[m]} ${y}`;case'num':return`${m+1}/${d}/${String(y).slice(-2)}`;case'iso':return`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     case'dow':return`${DOW[dow(t)]}, ${MON[m]} ${d}`;case'old':return`${d}${['th','st','nd','rd'][d%10<4&&(d<11||d>13)?d%10:0]} ${MON[m]}`;case'y':return String(y)}}
 const season=t=>{const f=t-Math.floor(t);return f<.16||f>=.92?'winter':f<.42?'spring':f<.67?'summer':'autumn'};
 const ageAt=(p,t)=>Math.floor(t-p.b+1e-9);
