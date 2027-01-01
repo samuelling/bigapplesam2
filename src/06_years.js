@@ -176,7 +176,7 @@ function plan(W){const r=W.R,H=W.house,P=k=>W.P[H[k].cur];
   put(1931,()=>{const h=cast(W,p=>!p.keep&&!p.runs&&p.lit&&W.y-p.b>25&&W.y-p.b<50,80,p=>p.tr[CUR]/40);const g=o('library',h);build(W,'library',W.y+.5,{org:g,keep:1,cx:-18})});
   put(2032+r.n(-3,5),()=>S(0,'hq2','mill',W.org.mill,{n:6,why:'to build it taller'}));
   put(2101,()=>{const h=cast(W,p=>!p.keep&&!p.runs&&W.y-p.b>26&&W.y-p.b<50,90,p=>p.tr[AMB]/40+(100-p.tr[HON])/60);const g=o('ghost',h,{nm:r.k(['Evergreen','Afterward','Stillhere','Perennial','Second Voice','Keepsake'])});build(W,'office',W.y+.5,{org:g,fl:30,cx:-8})});
-  put(2104+r.n(0,6),()=>S(0,'hq3','mill',W.org.mill,{n:6,why:'to build it taller again'}))}
+  put(2104+r.n(0,6),()=>{if(W.path==='neon'||W.path==='ash')S(0,'hq3','mill',W.org.mill,{n:6,why:'to build it taller again'})})}
 
 function simYear(W){
   const y=W.y,cy=can(W,y),r=W.R,k=kb(eraK(W,y));
