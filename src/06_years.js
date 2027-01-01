@@ -131,7 +131,7 @@ function houseAll(W){
       const s=r()*2-Math.abs(u.w*u.h-(n>4?2:1))*.4-(LAND.has(b.k)?1.4:0)+(b.k==='mansion'?(poor>=3?2:-3):0)-(b.y0<y-120?.5:0);if(s>bs){bs=s;best=uid}}
     if(k==='village'||(k==='town'&&W.vac.length<3)||!best||bs<-3){let kk=r.w(HOMEK[k]||HOMEK[kb(k)]);if(kk==='mansion'&&poor<3)kk='rowhouse';
       if(k==='village'&&best&&r()<.5){moveHH(W,h,best,Math.max(t,y+.02));continue}
-      const b=build(W,kk,Math.min(t,y+.97),k==='village'?{empty:1,by:h.ms[0]}:{own:null})||build(W,kb(k)==='collapse'||k==='village'?'hut':'rowhouse',Math.min(t,y+.97),{minAge:3});if(b&&b.us.length){moveHH(W,h,r.k(b.us),Math.min(t+.01,y+.98));continue}}
+      const b=build(W,kk,Math.min(t,y+.97),k==='village'?{empty:1,by:h.ms[0]}:{own:null})||({city:1,mega:1,cyber:1}[kb(k)]?build(W,{city:'slab',mega:'stack',cyber:'hive'}[kb(k)],Math.min(t,y+.97),{minAge:5}):null)||build(W,kb(k)==='collapse'||k==='village'?'hut':'rowhouse',Math.min(t,y+.97),{minAge:3});if(b&&b.us.length){moveHH(W,h,r.k(b.us),Math.min(t+.01,y+.98));continue}}
     if(best){moveHH(W,h,best,Math.min(t,y+.98))}else W.homeless.push(h)}
   /* cottages nobody lives in fall down */
   if(k==='village'||k==='town'||k==='smallcity')for(const uid of W.vac.slice()){const u=W.U[uid],b=W.B[u.b];if(b.y1===Infinity&&!b.keep&&!LAND.has(b.k)&&b.us.length<3&&b.us.every(i=>!W.U[i].hh)&&y-b.y0>14&&r()<.09)raze(W,b,y+r()*.9,'fell down')}

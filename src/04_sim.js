@@ -7,7 +7,8 @@
 const TR=['warm','temper','ambition','honest','curious','pious','gloom','wit'];
 const WARM=0,TEMP=1,AMB=2,HON=3,CUR=4,PIE=5,GLO=6,WIT=7;
 const MARKS=['','a white streak at the left temple','a crooked little finger','a gap between the front teeth','one green eye and one brown','a strawberry mark on the neck','the left hand','webbed toes','a habit of humming without noticing'];
-const LOTN=40,LOTW=20,CELL=16,FLH=8;     // 40 lots each side of the middle; a room is 16 by 8
+const LOTN=40,LOTW=27,CELL=24,FLH=20;     // 40 lots each side of the middle; a room is 16 by 12 pixels in a 24 by 20 cell, as in the first Big Apple Sam
+const SIDEW=cw=>cw===1?1:cw===2?2:4;
 /* fixed places along the river: the green and its tree, the church and its yard, the inn, the mill by the creek */
 const SPOT={green:[-2,0],yard:[-11,-9],church:[-8,-6],hall:[-5,-4],inn:[2,3],hold:[5,5],mill:[8,9],creek:[10,12]};
 

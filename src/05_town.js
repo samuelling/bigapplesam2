@@ -12,26 +12,26 @@ const BK={
  rowhouse:{cw:1,fl:[3,4],plan:(b)=>b.fl>3?[[0,0,1,2],[2,0,1,1],[3,0,1,1]]:[[0,0,1,1],[1,0,1,2]]},
  tenement:{cw:3,fl:[5,6],shop:1,plan:(b)=>rep(b.shop?1:0,b.fl-1,[1,1,1])},
  walkup:{cw:3,fl:[5,6],shop:1,plan:(b,r)=>{let o=[];for(let f=b.shop?1:0;f<b.fl;f++)o=o.concat(rep(f,f,r()<.5?[1,1,1]:r()<.5?[2,1]:[1,2]));return o}},
- apartment:{cw:4,fl:[9,15],shop:1,plan:(b,r)=>{let o=[];for(let f=1;f<b.fl;f++)o=o.concat(rep(f,f,r()<.45?[1,1,1,1]:r()<.5?[2,2]:[1,2,1]));return o}},
+ apartment:{cw:4,fl:[10,16],shop:1,plan:(b,r)=>{let o=[];for(let f=1;f<b.fl;f++)o=o.concat(rep(f,f,r()<.45?[1,1,1,1]:r()<.5?[2,2]:[1,2,1]));return o}},
  slab:{cw:5,fl:[13,18],plan:(b)=>rep(1,b.fl-1,[1,1,1,1,1])},
- deco:{cw:4,fl:[20,32],shop:1,off:1,plan:(b)=>{const s=Math.floor(b.fl*.62);return rep(s,b.fl-2,[2,2])}},
- office:{cw:4,fl:[15,34],off:1,plan:()=>[]},
- tower:{cw:4,fl:[36,58],off:1,plan:(b,r)=>{const n=13+r.i(8),s=r()<.5?b.fl-n-2:Math.floor(b.fl*.35);return rep(s,s+n-1,r()<.5?[1,1,1,1]:[2,1,1])}},
- stack:{cw:5,fl:[28,40],off:1,plan:(b,r)=>{const n=19+r.i(6);return rep(2,2+n-1,[1,1,1,1,1])}},
- hive:{cw:5,fl:[44,66],off:1,plan:(b,r)=>{const n=17+r.i(7),s=3+r.i(16);return rep(s,s+n-1,[1,1,1,1,1])}},
+ deco:{cw:4,fl:[16,26],shop:1,off:1,plan:(b)=>{const s=Math.floor(b.fl*.62);return rep(s,b.fl-2,[2,2])}},
+ office:{cw:4,fl:[12,28],off:1,plan:()=>[]},
+ tower:{cw:4,fl:[24,44],off:1,plan:(b,r)=>{const n=13+r.i(8),s=Math.min(b.fl-n-1,r()<.5?b.fl-n-2:Math.floor(b.fl*.35));return rep(s,s+n-1,r()<.5?[1,1,1,1]:[2,1,1])}},
+ stack:{cw:5,fl:[22,30],off:1,plan:(b,r)=>{const n=Math.min(b.fl-3,19+r.i(6));return rep(2,2+n-1,[1,1,1,1,1])}},
+ hive:{cw:5,fl:[32,50],off:1,plan:(b,r)=>{const n=17+r.i(7),s=Math.min(b.fl-n-1,3+r.i(16));return rep(s,s+n-1,[1,1,1,1,1])}},
  camp:{cw:1,fl:[1,1],plan:()=>[[0,0,1,1]]},
  oldhouse:{cw:1,fl:[2,2],plan:()=>[[0,0,1,2]]},
  /* places that belong to everyone */
  chapel:{cw:3,fl:[2,2],plan:()=>[[0,2,1,1]]},church:{cw:3,fl:[3,3],plan:()=>[[0,2,1,1]]},
  watermill:{cw:2,fl:[2,2],plan:()=>[[1,0,2,1]]},brickmill:{cw:4,fl:[4,4],off:1,plan:()=>[]},works:{cw:4,fl:[6,6],off:1,plan:()=>[]},
- hq1:{cw:4,fl:[38,38],off:1,plan:(b)=>rep(b.fl-2,b.fl-2,[4])},hq2:{cw:4,fl:[66,66],off:1,plan:(b)=>rep(b.fl-3,b.fl-3,[4])},hq3:{cw:4,fl:[78,78],off:1,plan:(b)=>rep(b.fl-3,b.fl-3,[4])},
+ hq1:{cw:4,fl:[32,32],off:1,plan:(b)=>rep(b.fl-2,b.fl-2,[4])},hq2:{cw:4,fl:[50,50],off:1,plan:(b)=>rep(b.fl-3,b.fl-3,[4])},hq3:{cw:4,fl:[58,58],off:1,plan:(b)=>rep(b.fl-3,b.fl-3,[4])},
  inn:{cw:2,fl:[2,2],shop:1,plan:()=>[[1,0,1,1],[1,1,1,1]]},inn2:{cw:2,fl:[3,3],shop:1,plan:()=>[[1,0,2,1],[2,0,1,1],[2,1,1,1]]},hotel:{cw:2,fl:[6,6],shop:1,plan:()=>rep(1,5,[1,1])},
  hall:{cw:2,fl:[2,2],off:1,plan:()=>[]},cityhall:{cw:2,fl:[4,4],off:1,plan:()=>[]},school:{cw:2,fl:[1,1],off:1,plan:()=>[]},school2:{cw:4,fl:[3,3],off:1,plan:()=>[]},
  hospital:{cw:4,fl:[5,5],off:1,plan:()=>[]},station:{cw:4,fl:[2,2],off:1,plan:()=>[]},theater:{cw:3,fl:[3,3],off:1,plan:()=>[]},library:{cw:3,fl:[3,3],off:1,plan:()=>[]},bank:{cw:2,fl:[3,3],off:1,plan:()=>[]},press:{cw:2,fl:[3,3],off:1,plan:()=>[[2,0,2,1]]}
 };
 const LAND=new Set(['chapel','church','watermill','brickmill','works','hq1','hq2','hq3','inn','inn2','hotel','hall','cityhall','school','school2','hospital','station','theater','library','bank','press']);
 function construct(W,k,row,n0,t,o={}){
-  const r=W.R,K=BK[k],b={id:W.B.length,k,row,n:n0,cw:K.cw,x:n0*LOTW+Math.round((K.cw*LOTW-(K.cw*CELL+2))/2),w:K.cw*CELL+2,fl:o.fl||r.n(K.fl[0],K.fl[1]),y0:t,y1:Infinity,us:[],shop:0,off:K.off?1:0,org:o.org?o.org.id:0,
+  const r=W.R,K=BK[k],b={id:W.B.length,k,row,n:n0,cw:K.cw,x:n0*LOTW+Math.round((K.cw*LOTW-(K.cw*CELL+2*SIDEW(K.cw)))/2),w:K.cw*CELL+2*SIDEW(K.cw),fl:o.fl||r.n(K.fl[0],K.fl[1]),y0:t,y1:Infinity,us:[],shop:0,off:K.off?1:0,org:o.org?o.org.id:0,
     nm:o.nm||'',nmOf:0,seed:r.i(1e9),lot:lotAt(W,row,n0).i,own:o.own?o.own.id:0,keep:o.keep?1:0,shops:[]};
   if(K.shop&&(r()<.62||LAND.has(k)))b.shop=1;
   W.B.push(b);
