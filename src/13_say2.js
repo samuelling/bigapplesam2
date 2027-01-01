@@ -76,7 +76,7 @@ ma my>{a} died. still have a voicemail from her about parsnips
 ma k>{a} died. I have her hands. I didn't notice till I was folding hers.
 pa {a} is dead. {x.cause}. [I have his hat on. I do not know when I put it on.|We had eleven good conversations. I have been counting.|He asked if the gate was shut. I said it was. It was not.]
 sib {a} is dead. {x.cause}. [There is nobody left now who will take my side for no reason.|We had not spoken since the spring.|I had {a.his} good knife. I was going to give it back.]
-gp {a} has died. [{a.He} told me a story once about a white deer and I have forgotten the end of it, and now that's the end of it.|{a.His} house smells of {a.him} still. I went round and shut all the windows to keep it.]
+gp {a} has died. [{a.He} told me a story once about {beast} and I have forgotten the end of it, and now that's the end of it.|{a.His} house smells of {a.him} still. I went round and shut all the windows to keep it.]
 gc We have buried {a}, our {a.son}'s child. I am {me.age}. They take them in the wrong order.
 fr {a} is dead. {x.cause}. [I went to the funeral and had nobody to whisper to.|I keep seeing things {a.he} would laugh at. Today it was a hat.|We had a joke. Now I have half of a joke.]
 w {a} died. {x.cause}. [The blind has been down three days.|We sent a pie.|There was a good turnout, considering the rain, and considering {a.nm}.]
@@ -257,14 +257,6 @@ a.7 My [needles|glasses|keys] are never where I left them, they're always somewh
 a.8 I talk to {g} now. {yrs} years dead and a better listener than most.
 a.9 Something turned me round on the stairs, by the shoulders. A moment after, the landing came down. I have put flowers out for {g}.
 w {a} says there's a ghost. {g}, that died there. [I told {a.him} it's the pipes. It's always the pipes. I don't go in there after dark.|My grandmother knew {g}. She said {g.he} was restless alive.]
-
-=deer
-s {a} saw the white deer.
-a v>I saw the white deer at the water's edge. It looked at me as a landlord looks. I told none but this page.
-a ts>I have seen it. My grandmother's deer, the white one. I had always supposed she had been at the cider.
-a c>It was four in the morning and there was a deer standing in the street. White. The light changed to green and it went.
-a my>white deer. in the middle of the avenue. it looked at me and every drone on the block landed
-a k>The white deer walked through the lobby. I was on watch. I didn't shoot. Nobody will ever know I had the shot.
 
 =owed
 s {a} owed {b} money, and {b} was not the kind to forget it.

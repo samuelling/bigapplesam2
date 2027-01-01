@@ -5,14 +5,15 @@
    ghosts, a rhyme made of old crimes, a line of dogs, and Sam.
    ============================================================ */
 const hadHome=(p,t)=>p.homes.length>0&&p.homes[0][1]<=t;
-function peopleAt(W,t,f){const o=[];for(const p of W.P)if(p&&p.b<=t&&p.d>t&&!p.out&&(!p.left||p.left>t||(p.back&&p.back<=t))&&(!p.arr||p.arr<=t)&&hadHome(p,t)&&(!f||f(p)))o.push(p);return o}
+function peopleAt(W,t,f){const o=[];for(const p of W.P)if(p&&p.b<=t&&p.d>t&&!p.out&&!awayAt(p,t)&&(!p.arr||p.arr<=t)&&hadHome(p,t)&&(!f||f(p)))o.push(p);return o}
 function homeAt(W,p,t){for(let i=p.homes.length-1;i>=0;i--){const h=p.homes[i];if(h[1]<=t)return h[2]>t?W.U[h[0]]:null}return null}
 function houseAt(W,p,t){const u=homeAt(W,p,t);return u?u.occ.filter(o=>o[1]<=t&&o[2]>t).map(o=>W.P[o[0]]):[p]}
 function neighborsAt(W,p,t,wide){const u=homeAt(W,p,t);if(!u)return[];const b=W.B[u.b],o=[];const add=bb=>{for(const id of bb.us)if(id!==u.id)for(const x of W.U[id].occ)if(x[1]<=t&&x[2]>t)o.push(W.P[x[0]])};add(b);if(o.length<4||wide)for(const d of[-1,1,-2,2,-3,3]){const l=W.lots[b.lot+(d>0?b.cw-1+d:d)];if(!l||l.row!==b.row)continue;for(const bi of l.st){const q=W.B[bi];if(q.y0<=t&&q.y1>t&&q!==b){add(q);break}}if(o.length>24)break}return o}
 function finish(W){
   W.R=mk(hx(W.seed,909));let fk=0;const rr=()=>mk(hx(W.seed,910,++fk));   // every part has its own dice, so another future never changes the past
   for(const p of W.P)if(p){if(p.d===Infinity&&p.left){p.dx=Math.max(p.left+.2,p.d0);p.d=p.dx;p.lost=1}if(p.d===Infinity)p.d=p.d0}
-  haunting(W,rr());rhyme(W,rr());watchers(W,rr());dogs(W,rr());prophecy(W,rr());smallThings(W);sams(W,rr());bark(W,rr());relics(W,rr());deerline(W);
+  const dice=k=>mk(hx(W.seed,911,hs(k)));const F=folk(W,dice('folk')),own={haunt:haunting,rhyme,watch:watchers,dogs,proph:prophecy,beast:deerline};for(const e of W.E)if(e&&e.ty==='deer')e.x.k=beastOf(W).k;
+  for(const k of Object.keys(FOLKW))if(F.includes(k))(own[k]||FOLKT[k])(W,dice(k));W.folk=F;sams(W,rr());bark(W,rr());relics(W,rr());retitle(W);
   for(const p of W.P)if(p)p.ev.sort((a,b)=>W.E[a].t-W.E[b].t||a-b);
   for(const a of W.EY.values())a.sort((x,y)=>W.E[x].t-W.E[y].t||x-y);
   for(const s of W.saga)s.ev.sort((a,b)=>W.E[a].t-W.E[b].t||a-b);
@@ -51,7 +52,7 @@ function rhyme(W,r){
   const by={};for(const x of C)(by[x.snd]=by[x.snd]||[]).push(x);let pairs=[];for(const k in by){const A=r.sh(by[k]);for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++)if(A[i].e!==A[j].e)pairs.push([A[i],A[j],r()])}
   pairs.sort((a,b)=>b[2]-a[2]);const used=new Set(),pick=[];for(const[a,b]of pairs){if(used.has(a.e)||used.has(b.e)||pick.some(p=>p[0].snd===a.snd))continue;pick.push([a,b]);used.add(a.e);used.add(b.e);if(pick.length===3)break}
   if(!pick.length)return;const N=['One','Two','Three','Four','Five','Six'];let n=0;const lines=[];for(const[a,b]of pick)for(const x of[a,b]){lines.push({n:N[n]+' ',tx:x.tx,e:x.e});n++}
-  const tmax=Math.max(...lines.map(l=>W.E[l.e].t));const s=saga(W,'rhyme','A counting rhyme',{lines,out:r.k(['and out goes the one with the light','and out you go into the snow','and you are the one who must stay','and nobody\'s counting but you','and round and round and it\'s you','and the last one is holding the door'])});
+  const tmax=Math.max(...lines.map(l=>W.E[l.e].t));const s=saga(W,'rhyme',`“${lines[0].n}${lines[0].tx}”`,{lines,out:r.k(['and out goes the one with the light','and out you go into the snow','and you are the one who must stay','and nobody\'s counting but you','and round and round and it\'s you','and the last one is holding the door'])});
   const ys=[tmax+9,...[1752,1841,1899,1958,1998,2058,2126,2209].map(y=>yr(W,y))].filter(y=>y>=tmax+5);
   for(const y of ys){const t=y+(h1(W.seed,78,Math.floor(y))-.5)*8;const A=peopleAt(W,t,p=>t-p.b>5&&t-p.b<12);if(!A.length)continue;const a=notable(W,A,mk(hx(W.seed,77,Math.floor(y))),s,t);sev(W,s,'rhyme',t,{a},{sw:1,w:4,c:s.ev.length?undefined:lines[0].e})}}
 
@@ -63,33 +64,26 @@ function watchers(W,r){
     if(!best)continue;const[p,q,us]=best;if(k==='page')p.web=1;const pick=r.sh(us).sort((a,b)=>star1(W,b,t)-star1(W,a,t)).slice(0,6);sev(W,s,'watch',t,{a:p},{sw:2,w:5,c:s.ev.length?undefined:0,x:{k,b:q.id,us:pick}})}}
 const star1=(W,uid,t)=>W.U[uid].occ.reduce((a,o)=>o[1]<=t&&o[2]>t?Math.max(a,starAt(W,W.P[o[0]],t)):a,0);
 
-/* ---------- one line of brindle dogs ---------- */
+/* ---------- one line of animals ---------- */
 const DOGN={v:sp('Biter Moll Captain Ruff Tansy Gyp Nettle Turk Bran'),t:sp('Juno Pompey Towser Sable Caesar Fan Ranger Duchess'),s:sp('Prince Nell Bounce Jip Flossie General Patch Queenie'),c:sp('Skipper Rusty Duke Peanut Sparky Ginger Lucky Checkers Biscuit Waffles'),m:sp('Mochi Pixel Oat Beans Pickle Tofu Noodle'),y:sp('Error Diesel Volt Sixer Null Gasket'),k:sp('Dog Ash Tin Bones Wolf Friend')};
-function dogs(W,r){const D=W.dogs=[];const s=saga(W,'dogs','The brindle dogs',{});let own=W.leader,t=1584.3,nm=W.sg.buried&&W.sg.buried.x.what==='dog'?W.sg.buried.x.dog:r.k(DOGN.v),i=0;
-  while(t<W.EB[8]-3&&i<140){const life=r.r(9,14);D.push({i,t0:t-1,t1:t+life,nm,own:own?own.id:0});const e=sev(W,s,'pup',t,{a:own,b:i&&D[i-1].own&&W.P[D[i-1].own]!==own?W.P[D[i-1].own]:null},{sw:.4,w:2,c:s.ev.length?undefined:0,x:{i,nm}});D[i].e=e.id;
-    const t2=t+r.r(5,8.5);let n=null;if(own&&own.d>t2&&(!own.left||own.left>t2)){const q=r();const A=q<.42?neighborsAt(W,own,t2).filter(p=>t2-p.b>7):q<.7?own.rel.concat(own.relx||[]).filter(x=>x.t<=t2).sort((a,b)=>a.t-b.t||a.q-b.q).map(x=>W.P[x.q]).filter(p=>p.b<t2-7&&p.d>t2&&(!p.left||p.left>t2)&&(!p.arr||p.arr<t2)&&hadHome(p,t2)):own.ch.map(c=>W.P[c]).filter(p=>p.b<t2-6&&p.d>t2&&(!p.left||p.left>t2));if(A.length)n=r.k(A)}
-    if(!n||n===own){const A=own&&homeAt(W,own,t2-1)?neighborsAt(W,own,Math.min(t2,own.d-.1),1).filter(p=>p.d>t2&&t2-p.b>6&&(!p.left||p.left>t2)):[];n=A.length?r.k(A):null}
+function dogs(W,r){const D=W.dogs=[];const K=r.k(PETK),s=saga(W,'dogs',K.t,{one:K.one,look:K.look,all:K.all,pk:K.k});W.petk=K.k;const tn=K.k==='tort'?r.k(TORTN):'';let own=W.leader,t=1584.3,nm=tn||(K.k==='dogs'&&W.sg.buried&&W.sg.buried.x.what==='dog'?W.sg.buried.x.dog:r.k(DOGN.v)),i=0;
+  while(t<W.EB[8]-3&&i<140){const life=K.k==='tort'?r.r(22,48):r.r(9,14);D.push({i,t0:t-1,t1:t+life,nm,own:own?own.id:0});const e=sev(W,s,'pup',t,{a:own,b:i&&D[i-1].own&&W.P[D[i-1].own]!==own?W.P[D[i-1].own]:null},{sw:.4,w:K.k==='tort'?3:2,c:s.ev.length?undefined:0,x:{i,nm,k:K.k}});D[i].e=e.id;
+    const t2=t+(K.k==='tort'?life-1:r.r(5,8.5));let n=null;if(own&&own.d>t2&&!awayAt(own,t2)){const q=r();const A=q<.42?neighborsAt(W,own,t2).filter(p=>t2-p.b>7):q<.7?own.rel.concat(own.relx||[]).filter(x=>x.t<=t2).sort((a,b)=>a.t-b.t||a.q-b.q).map(x=>W.P[x.q]).filter(p=>p.b<t2-7&&p.d>t2&&!awayAt(p,t2)&&(!p.arr||p.arr<t2)&&hadHome(p,t2)):own.ch.map(c=>W.P[c]).filter(p=>p.b<t2-6&&p.d>t2&&!awayAt(p,t2));if(A.length)n=r.k(A)}
+    if(!n||n===own){const A=own&&homeAt(W,own,t2-1)?neighborsAt(W,own,lastHere(own,t2),1).filter(p=>p.d>t2&&t2-p.b>6&&!awayAt(p,t2)):[];n=A.length?r.k(A):null}
     if(!n){const A=peopleAt(W,t2,p=>t2-p.b>7&&t2-p.b<70);n=A.length?notable(W,A,r,s,t2):null}
-    if(!n)break;own=n;t=t2;nm=r.k(DOGN[eraC(W,t)]||DOGN.k);i++}
-  const l=D[D.length-1],L=W.P[l.own];l.t1=Math.min(W.EB[8]-1,l.t0+12);sev(W,s,'dogleft',l.t1,{a:L&&L.d>l.t1?L:W.P[W.E[W.stayed].r.a]},{w:5,x:{i:l.i,nm:l.nm}})}
+    if(!n)break;own=n;t=t2;nm=tn||r.k(DOGN[eraC(W,t)]||DOGN.k);i++}
+  const l=D[D.length-1],L=W.P[l.own];l.t1=Math.min(W.EB[8]-1,l.t0+12);sev(W,s,'dogleft',l.t1,{a:L&&L.d>l.t1?L:W.P[W.E[W.stayed].r.a]},{w:5,x:{i:l.i,nm:l.nm,k:K.k}})}
 const dogAt=(W,p,t)=>W.dogs?W.dogs.find(d=>d.own===p.id&&d.t0+1<=t&&d.t1>t):null;
 
 /* ---------- what somebody said in 1618 and what it turned out to mean ---------- */
 const pubE=(...k)=>W=>{for(const x of k)if(W.pubs[x])return W.pubs[x];return 0};
 const bldE=k=>W=>{const b=W.B.find(b=>b&&b.k===k);return b?b.e:0};
-const PROPH=[['When the river stands up and walks into the houses',pubE('flood','flood2','risen','surge')],['When they tie the night to a post and make it shine',W=>firstOf(W,'gaslight')],['When a man talks to his wife and she is not in the room',W=>firstOf(W,'telephone')],['When there is a room that climbs',bldE('hq1')],['When everyone walks looking into the palm of one hand',W=>firstOf(W,'cell phone')],['When the sea comes up the river to ask for its salt',pubE('flood2','risen')],['When the dead are put to work',W=>firstOf(W,'ghost')],['When it rains ink',pubE('rain')],['When every star comes down and sits in a window, and then goes home again',pubE('quiet')],['When the deer walks in at the front door',W=>{const e=W.E.find(e=>e&&e.ty==='deer'&&e.t>W.EB[7]+6);return e&&e.id}],
+const PROPH=[['When the river stands up and walks into the houses',pubE('flood','flood2','risen','surge')],['When they tie the night to a post and make it shine',W=>firstOf(W,'gaslight')],['When a man talks to his wife and she is not in the room',W=>firstOf(W,'telephone')],['When there is a room that climbs',bldE('hq1')],['When everyone walks looking into the palm of one hand',W=>firstOf(W,'cell phone')],['When the sea comes up the river to ask for its salt',pubE('flood2','risen')],['When the dead are put to work',W=>firstOf(W,'ghost')],['When it rains ink',pubE('rain')],['When every star comes down and sits in a window, and then goes home again',pubE('quiet')],['When {beast} comes in at the front door',W=>{const e=W.E.find(e=>e&&e.ty==='deer'&&e.t>W.EB[7]+6);return e&&e.id}],
  ['When a great grey beast walks up the high street and eats a hat',pubE('elephant')],['When a whale looks in at an upper window',pubE('whale')],['When they give the tower back to the birds',pubE('takedown','handback')],['When the houses go on lighting their own lamps',pubE('goodnight','lights2')],['When there is not one tree, and then there is one',W=>W.path==='ash'?W.quietE||W.pubs.gone3:0],['When nobody owes anybody',pubE('debt','opening','forgiving')],['When they all meet in one room and agree',pubE('enoughvote','longmeeting')],['When a man floats over the church in a basket',pubE('balloon')],['When bread is made by nobody, for nobody, every morning',pubE('bakery2')],['When people go up to bed by boat',pubE('risen')]];
 const firstOf=(W,w)=>{const e=W.E.find(e=>e&&e.ty==='first'&&e.x.what===w);return e&&e.id};
 /* she says the same things whatever happens; each future makes different ones come true */
 function prophecy(W,r){const t=yr(W,1618+r()*9);const A=peopleAt(W,t,p=>t-p.b>24&&p.cl<2&&!p.cam);if(!A.length)return;const a=A.reduce((x,y)=>y.tr[CUR]+y.tr[PIE]+h1(y.id,4)*50>x.tr[CUR]+x.tr[PIE]+h1(x.id,4)*50?y:x);a.star+=4;
-  const P=r.ks(PROPH,8).map(([l,f])=>({l,e:f(W)||0}));const s=saga(W,'proph',`What ${a.f} said`,{a:a.id,lines:P});W.proph=s;sev(W,s,'prophecy',t,{a},{w:6,c:0,x:{n:P.length}});for(const x of P)if(x.e&&!s.ev.includes(x.e))s.ev.push(x.e)}
-
-/* ---------- a joke, a cake and a saying, and who had them from whom ---------- */
-function smallThings(W){
-  const chain=(k,title,y0,n)=>{const r=mk(hx(W.seed,920,hs(k))),s=saga(W,k,title,{});let t=y0,own=null;const B=W.EB;const step=(B[8]-4-y0)/n;for(let i=0;i<n;i++,t=y0+step*i+r.r(-5,5)){let p=null;if(own&&own.d>t&&homeAt(W,own,t)){const A=[...neighborsAt(W,own,t),...own.ch.map(c=>W.P[c])].filter(q=>q.d>t&&t-q.b>9&&q.b<t&&homeAt(W,q,t));if(A.length)p=r.k(A)}
-      if(!p){const A=peopleAt(W,t,q=>t-q.b>10&&t-q.b<75);if(!A.length)continue;p=notable(W,A,r,s,t)}
-      sev(W,s,k,t,{a:p,b:own&&own!==p&&own.d>t-40?own:null},{sw:.6,w:2.5,c:s.ev.length?undefined:0});own=p}return s};
-  chain('cake','Apple cake',yr(W,1641),17);chain('joke','The joke about the miller',yr(W,1652),15);chain('saying','A thing people say',yr(W,1606),13)}
+  const P=r.ks(PROPH,6+r.i(4)).map(([l,f])=>({l:l.replace('{beast}',beastOf(W).nm).replace('eats a hat','eats a '+pubD(W,'elephant','hat')),e:f(W)||0}));const s=saga(W,'proph',`What ${a.f} said`,{a:a.id,lines:P});W.proph=s;sev(W,s,'prophecy',t,{a},{w:6,c:0,x:{n:P.length}});for(const x of P)if(x.e&&!s.ev.includes(x.e))s.ev.push(x.e)}
 
 /* ---------- Sam ---------- */
 function sams(W,r){const s=W.sg.sam||saga(W,'sam','The same man',{});
@@ -124,5 +118,5 @@ function leftovers(W){const o=[];const add=(k,as,was,t,who)=>o.push({k,as,was,t:
   const sn=W.sg.sin;if(sn)add('token',`two halves of a ${sn.x.tok2} that fit`,'the two halves, together again',1584,'');
   add('box','a box under the roots of an apple tree','the last box',W.E[W.lastbox?W.O[W.lastbox].ev[0]||W.lastday:W.lastday].t,nm(W.last));
   return{seed:W.seed,cyc:W.cyc,town:W.town,path:W.path,last:nm(W.last),relics:mk(hx(W.seed,414)).sh(o)}}
-function deerline(W){const s=saga(W,'deer','The white deer',{});for(const e of W.E)if(e&&e.ty==='deer'){s.ev.push(e.id);if(!e.sg)e.sg=s.id}if(!s.ev.length)W.saga.pop()}
+function deerline(W){const s=saga(W,'deer',beastOf(W).t,{});for(const e of W.E)if(e&&e.ty==='deer'){s.ev.push(e.id);if(!e.sg)e.sg=s.id}if(!s.ev.length)W.saga.pop()}
 const nextSeed=s=>hx(s,0x5A17)>>>0;

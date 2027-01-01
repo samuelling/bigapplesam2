@@ -40,7 +40,7 @@ function construct(W,k,row,n0,t,o={}){
   if(b.org)W.G[b.org].b=b.id;
   if(!b.nm)nameBuilding(W,b,t);
   b.e=ev(W,'built',t,{a:o.own||o.by||null},{b:b.id,lot:b.lot,g:o.org||0,w:o.w!==undefined?o.w:LAND.has(k)?5:b.fl>12?2.5:.8,x:{k}}).id;
-  if(b.fl>8||b.off){for(let i=0;i<K.cw;i++){const L=lotAt(W,row,n0+i);for(const h of L.hid.slice())if(h.how==='buried'||h.how==='ground')if(r()<.35)unearth(W,h,L,t,'digging the foundations')}}
+  if(b.fl>8||b.off){for(let i=0;i<K.cw;i++){const L=lotAt(W,row,n0+i);for(const h of L.hid.slice())if(h.how==='buried'||h.how==='ground')if(r()<.35)unearth(W,h,L,t,gen(r,'foundbig',medS(W,t)))}}
   return b}
 function raze(W,b,t,why,next){
   if(b.y1<Infinity)return;b.y1=t;b.why=why;const r=W.R;
@@ -49,7 +49,7 @@ function raze(W,b,t,why,next){
   const e=ev(W,'razed',t,{},{b:b.id,lot:b.lot,w:b.us.length>8||t-b.y0>90||LAND.has(b.k)?3:.6,x:{why,k:b.k,age:Math.floor(t-b.y0)},c:next&&0});b.e1=e.id;
   for(let i=0;i<b.cw;i++){const L=lotAt(W,b.row,b.n+i);if(L.b===b.id)L.b=0;
     for(const h of L.hid.slice()){if(h.b!==b.id||h.how==='buried')continue;const q=r();
-      if(why==='fire'?q<.2:q<.62)unearth(W,h,L,t,why==='fire'?'in the ashes':'pulling the walls down',b);
+      if(why==='fire'?q<.2:q<.62)unearth(W,h,L,t,gen(r,why==='fire'?'burnt':'founddown',medS(W,t)),b);
       else if(q<.86){h.how='ground';W.O[h.o].at.wall='ground'}else{const ob=W.O[h.o];give(W,ob,{gone:1},why==='fire'?'burned':'thrown out with the rubble',t);ob.gone=t}}}}
 /* a hidden thing comes to light: found by whoever would plausibly be there */
 function unearth(W,h,L,t,how,b,by){

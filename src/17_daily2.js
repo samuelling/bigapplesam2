@@ -48,6 +48,20 @@ dog 2>{b}'s dog {x.dog} knows my name. I don't know how I know that.
 dog 345>{x.dog} (who belongs to {b}) (legally) spent the afternoon on my couch
 dog m>{b}'s dog {x.dog} has more followers than the mayor and a better attendance record
 dog k>{b}'s {x.dog} came round at dark, looked at each of us, counted us I think, and went home.
+cat vts>{b}'s {x.dog} came in over the roof, and looked at what we had for supper, and went out again.
+cat c>{x.dog} is {b}'s. I know that. {x.dog} has never been told.
+cat my>{x.dog} has a door at {b}'s and a door at ours and i think one on the fourth floor
+cat k>{b}'s {x.dog} brought us a rat. We said thank you. We meant it.
+cat Somebody's been feeding {b}'s {x.dog}. It's me. I think that it's all of us.
+tort {b}'s tortoise was on the step. I went to the shop and came back, and it was on the other end of the step.
+tort {x.dog} got out from {b}'s, and the whole street went looking, slowly.
+tort vts>{b} has {x.dog} out on the grass with a string round it. I said, "Is that to stop it running off?" {b.He} didn't laugh. I think that it has, before.
+hen {b}'s hen {x.dog} was on our sill, looking in, like an aunt.
+hen {b}'s {x.dog} got into the church. She sat in the front.
+hen c>There are not supposed to be any hens in this building. {b} says, "What hens?" And {x.dog} says what she says.
+pigeon {b}'s pigeons went round the chimney all evening like somebody stirring tea.
+pigeon {b} stood on the roof with an arm out for an hour. Then {x.dog} came down on it, as if it had only popped out.
+pigeon {b}'s {x.dog} walked along our sill and looked in at every window. I've been left out of something, I think.
 dog Met {b} out with {x.dog}. I talked to {x.dog} the whole time. {b} didn't seem to mind. I think it's the same for {b.him}.
 best v>{b} came over the field. We sat on the wall and threw small stones at a large one.
 best t>Passed the Evening with {b}. We solved everything. It will all need solving again on Thursday.

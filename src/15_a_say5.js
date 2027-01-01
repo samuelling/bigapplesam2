@@ -1002,37 +1002,10 @@ s.contract {a} was paid by the hour to watch a building for signs of happiness.
 a There's one over there looking out at me. I have wondered what they write down.
 a.contract I've got eleven confirmed and one pending. The pending one's just standing at the sink. But there's something about her back.
 
-=pup
-s {a} got a brindle pup, {nm}, from {b}.
-s {a} had a brindle dog called {nm}.
-a {nm} is a brindle, one ear up and one ear down. They say they have always been like that, the ones from round here.
-a {nm} has eaten a [shoe|hymnbook|cushion] and is very pleased with it.
-
-=dogleft
-s {nm} was the last of the brindle dogs. It went off with {a}, one ear up and one ear down.
-a {nm} looked back at the city and sneezed. Then we went.
-
 =prophecy
 s {a} stood up in church and told them {nlines} things that were going to happen. They thought it was the sun.
 a I do not know what I said. They told me after. They say I spoke of things I have never seen. I should like to.
 w {a} had a turn in church, and prophesied. {proph1} We've put a cold cloth on {a.him}.
-
-=cake
-s {a} had the recipe for the apple cake from {b}.
-s {a} had a recipe for apple cake.
-a I've the cake off {b} at last. {b.He} watched me write it down and then said, "You've left something out," and wouldn't say what.
-a I made the apple cake. It's never as good as {b}'s. {b} says it was never as good as whoever's {b.he} got it from.
-a I made the apple cake. It wants something. Everyone who's ever made it has said so, and nobody has ever said what.
-
-=joke
-s {a} told the one about the miller. {a.He} had it from {b}.
-s {a} told the one about the miller.
-a I told the one about the miller and the bishop, and got to the end, and nobody laughed, and I realized I've never understood it either.
-
-=saying
-s {a} used to say it, having got it from {b}.
-s {a} said something, and people began to say it.
-a I said "{sayingw}" today, and heard my [mother|neighbor] come out of my own mouth.
 
 =metsam
 s {a} met {b} by the tree.

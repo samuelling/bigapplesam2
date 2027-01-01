@@ -9,27 +9,27 @@ s.sickness The sickness came in summer and took {cdead}.
 s.flood The river came into the houses. {cdead} drowned.
 s.pox The smallpox. {cdead} died of it. The rest were marked.
 s.war1 The war in the south. {cwent} went from here; {cdead} did not come back.
-s.fire The great fire took {cburn} houses and {cdead} lives in one night.
+s.fire The great fire began at {pd.at}, and took {cburn} houses and {cdead} lives by morning.
 s.riot The price of bread went up again, and the street went in through the windows of the hall.
-s.comet There was a comet. It hung over the hill for nine nights and meant something different to everyone.
+s.comet There was a comet. It hung over the hill for {pd.n} nights and meant something different to everyone.
 s.cholera Cholera. {cdead} died in one summer. It was the pump.
 s.war2 The river war. {cwent} went; {cdead} did not come back.
 s.millfire The mill burned in the working day, with the doors locked. {cdead} died.
-s.strike The long strike. Eleven weeks.
+s.strike The long strike. {pd.wk!} weeks.
 s.crash The crash. The bank's doors were shut at noon, and by one there was a crowd, being very quiet.
 s.flu The influenza took {cdead}, most of them young.
 s.war3 The long war. {cwent} went from the city's streets here; {cdead} did not come back.
-s.blackout The lights went out all over the city at 9:34 in the evening and did not come back until morning.
-s.blizzard The blizzard. Thirty-one inches. For two days nobody was late for anything.
+s.blackout The lights went out all over the city at {pd.time} in the evening and did not come back until morning.
+s.blizzard The blizzard. {pd.in!} inches. For two days nobody was late for anything.
 s.hush The quiet spring. Everybody stayed in. {cdead} people from these blocks died of it.
 s.flood2 The sea came up the river. {cdead} drowned, most of them indoors.
 s.heat The week of the heat. {cdead} died, nearly all of them old, nearly all of them alone.
-s.outage Nothing worked for nine days.
-s.incorporated The city became a company. There was cake.
-s.rain It rained black for two days. {cdead} died.
+s.outage Nothing worked for {pd.d} days.
+s.incorporated The city became a company, on a {pd.day}. There was cake.
+s.rain It rained black for {pd.d} days. {cdead} died.
 s.debt The debt riots. Somebody got into the Tower and erased nearly everything. {cdead} died.
 s.ghoststrike The dead stopped working.
-s.liftfall Lift 9 came down. {cdead} were in it.
+s.liftfall Lift {pd.lift} came down. {cdead} were in it.
 s.quiet The first night of the Quiet. Everything stopped. {cdead} died before morning.
 s.firesummer The fire summer. There was nobody left whose job it was. {cdead} died.
 s.books The winter of books. They burned the library to stay alive, one shelf at a time. {cdead} died anyway.
@@ -71,7 +71,7 @@ w.war2 I have knitted forty socks. I think about the feet.
 w.war3 Every window with a son gone has a star in it. I walk to work and count the stars.
 w.war3 The telegraph boy got off his bicycle at our corner today and the whole street held its breath, and he was only fixing the chain.
 w.war3 It's over. They were kissing in the street. I kissed a [mailman|nun]. I kissed {q}. I'd do it again.
-w.fire It began at the [chandler's|bakery]. By midnight you could read by it a mile off. I know, because somebody was reading.
+w.fire It began at {pd.at}. By midnight you could read by it a mile off. I know, because somebody was reading.
 w.fire We passed buckets till the well gave mud. I had {q} on my left hand all night and never saw {q.his} face till dawn.
 w.fire I saved the clock, and the other shoe. I don't know where the sense was in it.
 w.fire {hero} went in four times. {hero.He} came out three times with somebody, and once with nobody, and that was the time {hero.he} would not look at us.
@@ -146,7 +146,7 @@ w.heat They sent us all an alert that said HYDRATE, and then the water went off.
 hero.heat I knocked on every door from nine to thirty. That's all I did. I only wish I'd started at thirty.
 w.outage Day 3. We've found out which of us knows how to do anything. It's {q}. It's just {q}.
 w.outage Day 5. Somebody has made a [newspaper|library|choir]. I've been asked to be the weather.
-w.outage Day 9. It's back. Four thousand messages. I liked it better when I was the weather.
+w.outage Day {pd.dd}. It's back. Four thousand messages. I liked it better when I was the weather.
 w.incorporated We're a company now. They gave us each a share certificate and a slice of cake. The cake was good.
 w.incorporated I asked what I was before, if now I'm a "resident asset." The boy checked. He said, "It doesn't say."
 w.incorporated {q} wouldn't sign. They were very nice to {q.him} about it. It was horrible how nice they were.
@@ -160,7 +160,7 @@ hero.debt They asked me afterward who the leader was. There was no leader. I jus
 w.ghoststrike The dead have stopped. All of them, at nine o'clock. My mother was in the middle of a word.
 w.ghoststrike They want to be let go. That's the whole list of demands. It's one line.
 w.ghoststrike I went to {q}'s to sit with {q.him}, as {q.he}'s got three of them at home and they'd all gone quiet at once.
-w.liftfall Lift 9. I was on my way to Lift 9. I'd gone back for my [hat|charger].
+w.liftfall Lift {pd.lift}. I was on my way to Lift {pd.lift}. I'd gone back for my [hat|charger].
 w.liftfall We all stood at the rail and looked down and nobody said how many floors.
 w.liftfall They say it was inspected. It was. I've seen the sticker. It's still on the door, and the door is on 4.
 fled.liftfall I'd signed the sheet. I hadn't looked. Nobody ever looks. I've signed four hundred of them.
@@ -200,16 +200,16 @@ n.crash BANK CLOSES DOORS. Depositors Calm, Say Depositors' Hats.
 n.flu INFLUENZA: {Cdead} DEAD. All Gatherings Forbidden. Spitting, Singing, Shaking of Hands To Cease.
 n.war3 IT IS OVER. 
 n.blackout LIGHTS OUT. City Dark 9 Hours. {hero} Directs Traffic in Bathrobe.
-n.blizzard 31 INCHES. City Stops. City Likes It.
+n.blizzard {pd.inn} INCHES. City Stops. City Likes It.
 n.hush CITY ASKED TO STAY HOME. "For a couple of weeks."
 n.flood2 WATER. {Cdead} confirmed dead. This page will be updated when the office is dry.
 n.heat WHAT WE KNOW ABOUT THE {Cdead} PEOPLE WHO DIED THIS WEEK. They were mostly over 60. They mostly lived alone. Their neighbors mostly thought someone else had checked.
-n.outage (There was no edition for nine days. This one was written out by hand, forty copies, and {q} drew the weather.)
+n.outage (There was no edition for {pd.d} days. This one was written out by hand, forty copies, and {q} drew the weather.)
 n.incorporated The Courier is pleased to announce its acquisition.
 n.rain DO NOT GO OUT. DO NOT TOUCH THE GLASS. IF YOU CAN READ THIS YOU ARE TOO CLOSE TO THE WINDOW.
 n.debt BALANCE: 0. For eleven hours on Thursday nobody in this city owed anybody anything.
 n.ghoststrike OUR OBITUARIES DESK HAS STOPPED WORK IN SOLIDARITY.
-n.liftfall LIFT 9. The names, as far as we have them. The company has asked us not to print the names.
+n.liftfall LIFT {pd.lift}. The names, as far as we have them. The company has asked us not to print the names.
 n.quiet (Chalked on the wall of the press room:) NO POWER. NO PAPER. EVERYONE ON THIS STREET IS ALIVE EXCEPT THE ONES WE HAVE CROSSED OUT. COME AND CROSS OUT.
 n.firesummer (On the wall:) FIRE AT 9TH. NEED HANDS. BRING ANYTHING THAT HOLDS WATER.
 n.books (On the wall:) TONIGHT: POETRY, A–F.

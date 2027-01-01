@@ -36,7 +36,13 @@ function ev(W,ty,t,r,o={}){
   if(e.g){const g=W.G[e.g];if(g)g.ev.push(e.id)}
   return e}
 const at=(W,t,fn)=>{const y=Math.floor(t);let a=W.sched.get(y);if(!a)W.sched.set(y,a=[]);a.push([t,a.length,fn])};
-const alive=(p,t)=>p&&p.b<=t&&p.d>t&&!(p.left&&p.left<=t);
+/* everybody who goes away has a list of when, and of when they came back */
+const awayAt=(p,t)=>{const g=p.gone;if(!g)return false;for(let i=0;i<g.length;i++)if(g[i][0]<=t&&g[i][1]>t)return true;return false};
+/* when somebody left for good, or 0 */
+const leftFor=p=>{const g=p.gone&&p.gone[p.gone.length-1];return g&&g[1]===Infinity?g[0]:0};
+/* the last moment, up to t, that somebody was here */
+const lastHere=(p,t)=>{const z=Math.min(t,p.d-.05);const g=p.gone&&p.gone.find(g=>g[0]<=z&&g[1]>z);return g?g[0]-.05:z};
+const alive=(p,t)=>p&&p.b<=t&&p.d>t&&!awayAt(p,t);
 const here=p=>p&&p._i>=0;                       // in town, right now in the simulation
 const age=(W,p)=>W.y-p.b;
 const full=p=>p.l?p.f+' '+p.l:p.f;
@@ -116,7 +122,7 @@ function kin(W,p){const o=[],s=new Set([p.id]);const add=i=>{if(i&&!s.has(i)){s.
   add(p.ma);add(p.pa);for(const i of[p.ma,p.pa])if(i)for(const c of W.P[i].ch)add(c);for(const i of[p.ma,p.pa])if(i){const q=W.P[i];add(q.ma);add(q.pa);for(const j of[q.ma,q.pa])if(j)for(const c of W.P[j].ch)add(c)}
   for(const c of p.ch)add(c);return o}
 function related(W,a,b){const A=new Set();const up=(i,n,f)=>{if(!i||n<0)return;f(i);const q=W.P[i];up(q.ma,n-1,f);up(q.pa,n-1,f);if(q.ra)up(q.ra,n-1,f)};up(a.id,3,i=>A.add(i));let hit=false;up(b.id,3,i=>{if(A.has(i))hit=true});return hit}
-function depart(W,p,t,why,o={}){if(p._i<0)return null;const e=ev(W,'left',t,{a:p},{x:{why,to:o.to||''},w:o.w||2,c:o.c,s:o.s,kn:o.kn});p.left=t;p.lw=why;p.de=e.id;
+function depart(W,p,t,why,o={}){if(p._i<0)return null;const e=ev(W,'left',t,{a:p},{x:{why,to:o.to||''},w:o.w||2,c:o.c,s:o.s,kn:o.kn});p.left=t;(p.gone=p.gone||[]).push([t,Infinity]);p.lw=why;p.de=e.id;
   for(const uid of p.sp){const u=W.N[uid];if(u.end===Infinity&&!o.together){u.end=t;u.how='left'}}
   const hh=p.hh;exit(W,p);if(hh){leaveHH(W,p,t);orphans(W,hh,t,p)}
   for(const g of p.runs||[])orgPass(W,W.G[g],t);

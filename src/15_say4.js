@@ -352,7 +352,7 @@ b I sat down in my own pew, in my usual place. If there was somebody in it I did
 w I've never known a better-attended service. The parson preached on loving your neighbor and had to stop.
 
 =feudlove
-s {a}, who was a {X}, and {b}, who was a {Y}, had been meeting on the quiet for a year. They were married at dawn by a parson from elsewhere.
+s {a}, who was {aX}, and {b}, who was {aY}, had been meeting on the quiet for a year. They were married at dawn by a parson from elsewhere.
 a I've married {b}. I said it out loud to the horse. They don't know at home. They are going to have to be told by somebody very fast on their feet.
 a We used to leave things in the wall, where the stone's loose. A [ribbon|walnut] and a [button|feather]. I said, "What's it about, the quarrel?" and {b} said, "I thought _you_ knew."
 b I have gone over to them for good. They've turned my chair to face the corner.
@@ -434,7 +434,7 @@ doc 345>Message 42 of 42. "You know what, {a}? Your grandmother made my grandmot
 =feudname
 s The council had to name the new school. {a} wanted it called {X}. {b} wanted it called {Y}. It was named Public School 9.
 a They have called it _Nine_. I said, "Nine of what?"
-b I can live with Nine. I could not have sent my children to a {X}.
+b I can live with Nine. I could not have sent my children to {aX}.
 w They argued till one in the morning about the name, and then somebody asked if there was any money for chalk.
 
 =feuddna
@@ -473,7 +473,7 @@ b {a} came and told me. All of it, over {over}: the barn, and the courts, and my
 g It was me. Is it still going?
 
 =lastfire
-s Two people shared a fire in the lobby of a fallen tower. One was a {X} and one was a {Y}. They had heard there'd once been some trouble between two families.
+s Two people shared a fire in the lobby of a fallen tower. One was {aX} and one was {aY}. They had heard there'd once been some trouble between two families.
 a {b} gave me half {b.his} potato. I asked {b.him} what {b.his} people were called, and {b.he} said, and I said, "Huh." I think I'm meant to do something about it. I'm not sure what.
 b {a}'s people and mine had a quarrel once. {a} said, "What about?" I said, "{wlast}" {a.He} said, "Is there any more potato?"
 

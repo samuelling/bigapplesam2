@@ -258,3 +258,152 @@ z>a spoon that had been made by a person
 h>a wheelbarrow
 h>a jar of plums
 `);
+/* more things to lose, hide and turn up */
+GRAM(String.raw`
+~loot
+v>a cheese, with a bite out of it
+v>a pair of sheep shears
+v>a bell off a cow
+v>somebody's place on the bench by the fire
+vt>a cooking pot
+vt>a lace collar
+t>a snuffbox with a ship on it
+t>a looking glass
+t>a set of bone buttons
+t>a clay pipe with a face
+t>a book of sermons, hollow
+ts>a fiddle bow
+ts>a silver thimble
+s>a music box
+s>a jar of boiled sweets
+s>a stuffed owl
+s>an umbrella
+s>a glass eye
+s>a prize ribbon for somebody else's pig
+12>a catcher's mitt
+12>a bottle of scent
+12>a set of false teeth
+12>a saxophone
+2>a color television, somehow
+2>a fondue set
+2>a parking space
+345>a mix tape
+345>a bowling trophy
+345>a garden gnome
+45>a laptop
+45>a parcel
+m>an electric scooter
+m>somebody's lunch, four times
+m>a doorbell
+m>a sourdough starter
+m>a year of somebody's television
+y>an hour of somebody's sleep
+y>a name, hardly used
+y>a real lemon
+y>a pair of lungs, one owner
+y>a window
+k>a can opener
+k>a bicycle wheel
+k>a pair of glasses, near enough
+k>a box of nails
+g>a wheel of the good goat cheese
+g>the cup for the best marrows
+w>a dry sock, and its friend
+w>a bag of soil
+z>a mistake, the only one in the building
+e>somebody else's turn with the good chair
+h>a pot with a lid that fits
+~letterset
+bundle of letters, never sent
+letter of eleven pages, never sent
+packet of letters tied with [a bootlace|a hair ribbon|kitchen string], never sent
+vts>sonnet with a blot where the name should be
+vts>hymnbook with a letter pressed in it
+ts>valentine, never sent
+ts>box of letters with [no name|only an initial] on them
+s1>dance card with one name on it, eleven times
+s12>packet of postcards, with no stamps on them
+12>letter in a hatbox, never sent
+23>tape of somebody [starting to sing|clearing their throat|saying a name]
+345>shoebox of letters, never sent
+45>printout of forty e-mails, never sent
+m>phone with one message in it, never sent
+y>chip with a letter on it, never sent
+~boxy
+v>stone jar
+v>wooden box
+v>leather bottle
+vt>clay pot with a lid
+t>snuffbox
+t>tea chest, a small one
+ts>tin box
+ts>stoneware jar
+s>biscuit tin
+s>tea caddy
+s1>cigar box
+s1>hatbox
+s12>jam jar
+12>lunch pail
+12>cocoa tin
+12>coffee can
+2>film can
+2>cookie tin
+234>shoebox in three plastic bags
+34>lunch box with a spaceship on it
+5m>cookie tin
+m>takeout tub
+m>water bottle with the label off
+y>battery case
+y>ration tin
+y>sealed sample tube
+k>saucepan with the lid wired on
+k>tin box
+k>helmet, stuffed with rags
+~foundin
+looking for the leak
+looking for the draft
+behind a loose board
+under the floor
+mending the wall
+chasing a mouse
+hanging a shelf
+looking for the cat
+after the ceiling came down
+moving the stove
+putting up a hook
+following a smell
+vts>sweeping the chimney
+vts>taking up the hearth
+s12>stripping the wallpaper
+12345m>running a wire
+45m>looking for the studs
+y>tracing a hum
+k>breaking up a wall for the wood
+~foundout
+digging the garden
+putting in a post
+burying the cat
+planting a pear tree
+after a week of rain
+chasing a mole
+digging a drain
+looking for the gas main
+k>digging for water
+gh>planting out the beans
+~foundbig
+digging the foundations
+digging the footings
+when the shovel rang on something
+sinking the piles
+with the whole street watching the hole
+~founddown
+pulling the walls down
+taking the roof off
+carting away the bricks
+when the chimney fell
+on the last day of taking it down
+~burnt
+in the ashes
+raking through the ashes
+under what had been the stairs
+`);

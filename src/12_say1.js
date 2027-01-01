@@ -366,11 +366,11 @@ a {yrs} years, and I said it out loud, in the middle of a sentence about [onions
 b {a} told me something today. {yrs} years! I said, "Why did you not say?" and {a.he} said, "You were always in the middle of something."
 
 =delivered
-s {a} found letters in a wall, never sent, {yrs} years old, from {c} to {d}, and carried them to {b}, {d}'s descendant.
+s {a} found {o.a}, {yrs} years old, from {c} to {d}, and carried it to {b}, {d}'s descendant.
 a cmyk>Found the family. {b} came to the door. I said, "This is going to sound strange," and handed {b.him} {yrs} years of somebody else's heart.
-b cmyk>Someone named {a} knocked and gave me a bundle of letters to {d}, who was my [great-great-something|blood]. From {c}. Every one of them begins with an apology for writing.
-w {a} found old love letters in the wall and tracked down who they belonged to. I asked how it felt. {a.He} said, "Like being a very slow postman."
-n c>LETTERS REACH ADDRESS, LATE. Workmen at the home of {a} uncovered a bundle of letters written {yrs} years ago by {c} to {d}. They have been delivered to {b}, a descendant. None had been sent.
+b Someone named {a} knocked, and gave me {o.a}. It was to {d}, who was my [great-great-something|blood]. From {c}. It begins with an apology for writing.
+w {a} found {o.a} in the wall, and tracked down whose it was. I asked how it felt. {a.He} said, "Like being a very slow postman."
+n c>MAIL {yrs} YEARS LATE. {a} has found {o.a}, in a wall, from {c} to {d}. It has been delivered to {b}, a descendant, who signed for it.
 
 =saved
 s {a} saved {b}'s life.

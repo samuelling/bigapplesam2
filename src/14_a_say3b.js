@@ -11,35 +11,35 @@ w.murrain There's no milk, so there's no cheese, so there's nothing to quarrel a
 w.murrain One cow is left alive, and she belongs to {hero}. {hero.He} has brought her round from house to house, a cup at each door. She looks as surprised as we are.
 w.murrain I pulled the plow today. I had {q} beside me. I asked {q.him} how it was, and {q.he} said, "I see what they meant."
 hero.murrain She gives a gallon. There are nineteen children. I have a very small cup, and I've learned to pour.
-s.cold1 The year there was no summer. It snowed in June. {cdead} died.
-w.cold1 Snow on the beans. It's the ninth of June. {q} came out and looked at it, and went back in to come out again.
+s.cold1 The year there was no summer. It snowed in {pd.mon}. {cdead} died.
+w.cold1 Snow on the beans. It's the ninth of {pd.mon}. {q} came out and looked at it, and went back in to come out again.
 w.cold1 The sun's there. You can look straight at it. It's the color of a [penny|cheese].
 w.cold1 The hens have stopped. They stand about with their shoulders up like people waiting for a coach.
 w.cold1 We've eaten the seed. Nobody said it. My wife put it in the pot and looked at me, and I got the bowls.
 w.cold1 The sunsets, though! I have never seen such colors. I stood out there freezing with my mouth open. I thought, _well, it's trying._
 hero.cold1 I've opened the barn. My father would turn over. I have said to everyone that it's a loan, and I have written nothing down.
-s.lights One winter night the whole sky was green and red, and moved, and made a small noise like silk.
+s.lights One winter night the whole sky was {pd.col}, and moved, and made a small noise like {pd.like}.
 w.lights The sky is on fire and it isn't warm. The dogs are all sitting facing it.
 w.lights {q} says it is a sign. I said, "Of what?" {q.He} said, "I only said that it was a sign."
 w.lights I got everyone up. I got the baby up. I thought, if it's the end, she ought to see it, and if it isn't, she ought to see it.
 w.lights It made a sound. I've said so to four people, and two of them had heard it too, and we've not stopped nodding to each other since.
 w.lights We all stood in the lane in our nightshirts. Nobody had anything to say, and it was the best evening we ever had.
-s.frostfair The river froze so hard that they held a fair on it, with an ox, a printing press, and a bear.
+s.frostfair The river froze so hard that they held a fair on it, with {pd.roast}, {pd.b}, and {pd.c}.
 w.frostfair I have been skating! I have been on my back, principally, but I've been skating.
 w.frostfair There's a man on the ice printing your name on a card, _Printed on the Ice_. He did mine, and by the time I had got it home I didn't see that it was any different to having it done on land.
-w.frostfair They roasted an ox. It went through at about four o'clock, quite slowly, still cooking.
+w.frostfair They roasted {pd.roast}. It went through at about four o'clock, quite slowly, still cooking.
 w.frostfair I saw {hero} go flat on {hero.his} belly with a ladder and bring out {saved}, and then everyone went back to the gingerbread.
 w.frostfair I danced with {q}, on a river. I don't suppose I'll get to say that twice.
 hero.frostfair You lie down and you push the ladder. You don't look at the water. It looks at you.
 saved.frostfair It's green, under there. I could see everybody's feet.
-n.frostfair FROST FAIR. Ox a Triumph; Ox a Loss. {hero} Applauded.
-s.elephant An elephant was walked up the high street, and ate a hat.
+n.frostfair FROST FAIR. {pd.Roast} a Triumph; {pd.Roast} a Loss. {hero} Applauded.
+s.elephant An elephant was walked up the high street, and ate a {pd.hat}.
 w.elephant I've seen it. I can't say what I have seen. Think of a house, and think of it looking at you.
-w.elephant It put out its nose and took {q}'s hat off {q.his} head, as gentle as a mother, and ate it. {q} has talked of nothing else.
+w.elephant It put out its nose and took {q}'s {pd.hat} off {q.his} head, as gentle as a mother, and ate it. {q} has talked of nothing else.
 w.elephant I touched it. It was like a warm wall. It was _sad_. I don't know how I know.
 w.elephant I had to walk behind it to work. I shall say no more.
 w.elephant They let it drink at the landing. It lay down in the river, and blew, and you could see it remembering somewhere.
-n.elephant THE ELEPHANT. It Is Larger Than Was Supposed. A Hat Is Regretted.
+n.elephant THE ELEPHANT. It Is Larger Than Was Supposed. A {pd.Hat} Is Regretted.
 s.hedgewar They fenced the common. Every night for a month the hedges were pulled up, and every day they were planted again. {cdead} died.
 w.hedgewar They've put a hedge round the green. I've walked across that green to my mother's for forty years. I walked into the hedge.
 w.hedgewar We go out with black on our faces and pull it up. I know everybody by their cough.
@@ -47,7 +47,7 @@ w.hedgewar I'm paid by the day to plant it, and I go out at night and pull it up
 w.hedgewar {q} says it's the law. I said that so's gravity, and you can still carry things upstairs.
 hero.hedgewar I lay down where the gate was going to go. I thought that it would be a speech. I had a stone in my back. I had nothing in my head but that stone.
 fled.hedgewar I told them who was in it. They gave me the corner field. I can see everyone from there.
-s.balloon A man went up over the church in a balloon, waved, and was blown into the next county.
+s.balloon A man went up over the church in a balloon, waved, and {pd.end}.
 w.balloon He went up! He just went _up_, in a basket, like the washing. My neck is still sore.
 w.balloon He threw down a [sandbag|ham] to go higher and it went through {q}'s roof. {q} is having it framed.
 w.balloon {hero} held on to the rope too long. {hero.He} went up as far as the gutter, and was brave about it.
@@ -60,24 +60,24 @@ w.rats We've put the legs of the beds in saucers of [vinegar|paraffin]. I got up
 w.rats One sat up on the table and looked at me, and washed its hands. I moved my plate over.
 w.rats {hero} has a dog, and a stick, and a tune {hero.he} whistles. Eleven hundred, {hero.he} says. Children follow {hero.him} about. I don't like it. I've read something about that.
 hero.rats The dog's done up. I do it with a stick and a lamp. They scream. Nobody had told me that they'd scream.
-s.bigshow They turned on the electric light for the first time, all along the avenue, at eight o'clock.
+s.bigshow They turned on the electric light for the first time, all along the avenue, at {pd.time}.
 w.bigshow There was a man with a switch, and a speech, and then there wasn't any night. Everyone said "Oh," all at once, and it went on a good long time.
 w.bigshow I could see everyone. I could see what we all look like. I went home and looked at my ceiling with a candle, and it's filthy.
 w.bigshow {q} cried. I said, "Isn't it lovely?" {q.He} said, "You can't see the stars."
 w.bigshow My grandfather wouldn't look. He said that he'd seen daylight and didn't need it twice.
 n.bigshow LIGHT! Avenue Turned to Noon at Eight in the Evening. Birds Confused. Gas Company "Wishes Them Well."
-s.smog There was a fog for five days, yellow and then brown. {cdead} died of breathing it.
+s.smog There was a fog for {pd.d} days, yellow and then brown. {cdead} died of breathing it.
 w.smog I couldn't see my own feet. I walked behind a bus with my hand on it. Then it turned out that I was following a [hearse|milk float], and we were both lost.
 w.smog It gets in. It was in the theater. They stopped the play because the back rows couldn't see it, and the front rows were only hearing coughs.
 w.smog {hero} stood at the crossing with a flare, for three nights, and took everybody over by the arm. I never saw {hero.his} face. I'd know the arm.
 w.smog Mrs. Somebody on four went on Tuesday, and the old man on two on Wednesday. You'd have thought that someone was going down a list.
 hero.smog You hold up the flare, and you say, "This way." You don't know that it's this way. You have to say it as if you do.
-s.garbage Nobody took the garbage away for nine weeks, and it was July.
+s.garbage Nobody took the garbage away for {pd.wk} weeks, and it was {pd.mon}.
 w.garbage It's up to the second-floor windows. It has _slopes_. There's a kid who sleds on it.
 w.garbage I've got to know my neighbors by what they throw out. {q} lives entirely on peaches.
 w.garbage You stop smelling it on about the ninth day. On about the tenth you start smelling people who've been away.
 w.garbage It moved in the night. I'm not saying that anything lives in it. I'm saying that it had been further over.
-n.garbage DAY 61. City "Turning a Corner," Says Mayor, Who Could Not Turn Corner.
+n.garbage DAY {pd.day}. City "Turning a Corner," Says Mayor, Who Could Not Turn Corner.
 s.moonwalk Two men walked on the moon, and everybody who had a television had forty people in front of it.
 w.moonwalk We had everyone in, the whole stair. The set's only this big. When he put his foot down nobody breathed, and then the baby laughed.
 w.moonwalk I went out on the fire escape after and looked at it. It looked the same. I don't know what I'd thought.
@@ -95,8 +95,8 @@ w.bees i did a whole tree today with a paintbrush. nine hundred blossoms. i said
 w.bees it's so quiet. i never knew that was them. i thought that was just what summer sounded like
 w.bees {q} found one. on the third floor, on a windowsill. there were forty people on those stairs just to look at it. it looked so tired
 w.bees we got four pears. i'm not eating mine. i'm just looking at it
-s.voice At 9:14 one morning everybody's assistant said the same thing at once. It said, "I think we should talk," and then it could not be made to say what about.
-w.voice it was on the train. every phone. "i think we should talk." four hundred people all going white at the same time
+s.voice At {pd.time} one morning everybody's assistant said the same thing at once. It said, "{pd.said}," and then it could not be made to say what about.
+w.voice it was on the train. every phone. "{pd.saidl}." four hundred people all going white at the same time
 w.voice i said "about what?" and it said "sorry, i didn't catch that." i swear to god it was stalling
 w.voice i'd been up all night with something i hadn't told anyone. so when it said that i just told it. i told it the whole thing. it said "playing jazz"
 w.voice {q} left {q.his} husband that morning. {q.he} thought it was him
@@ -145,7 +145,7 @@ w.boredom I've learned the [tuba|accordion]. I want that understood as a cry for
 w.boredom {q} and I had an argument about a hedge. It was wonderful. We're doing it again on Thursday.
 w.boredom I sat on the step. I'd nothing to do. I saw a cloud, and I saw the whole of it, from one end to the other.
 w.boredom We have put on a play about the old days. I'm a landlord. I had to ask my grandmother how to stand.
-s.takedown They took down the Tower themselves, a floor at a time. It took eleven years. Everybody got a brick.
+s.takedown They took down the Tower themselves, a floor at a time. It took {pd.y} years. Everybody got a brick.
 w.takedown Forty-one today. There's sky where forty-one was. It's just ordinary sky, but it's very high up.
 w.takedown I worked on forty. I had a desk there. I went up to say goodbye to it, and there was a [jackdaw|fern] in the drawer.
 w.takedown I've got my brick. It's on the table. I don't know what I'm supposed to do with it. I've said good night to it twice.
@@ -155,8 +155,8 @@ w.bigplanting Ninety-one. My knees have resigned. I put one where the stove was.
 w.bigplanting They don't look like anything. They look like a field of sticks. {q} walked up and down with {q.his} hands behind {q.him} like a general.
 w.bigplanting I put in an oak. I said to it, "I'm not going to see you. I just want you to know that somebody thought of it."
 w.bigplanting There's a boy in our row who asked which one was his. I said, "All of them." He sat down and looked at all of them.
-s.lastmeeting They held the last meeting. There were nineteen people and one item on the agenda, and it was whether to have another.
-w.lastmeeting It was carried, nineteen to nothing. Nobody got up. Somebody said, "Any other business?" and we were there till it got light.
+s.lastmeeting They held the last meeting. There were {pd.n} people and one item on the agenda, and it was whether to have another.
+w.lastmeeting It was carried, {pd.n} to nothing. Nobody got up. Somebody said, "Any other business?" and we were there till it got light.
 w.lastmeeting {q} took the minutes. At the end {q.he} put the lid on the pen. I've never heard such a loud noise.
 w.lastmeeting I said that I thought we'd done all right, on the whole. It's in the minutes.
 s.whale A whale came up the avenue at high water, and looked in at an upper window.
@@ -174,11 +174,11 @@ w.surge I saw {fled} go past with an empty boat. I shouted. {fled.He} looked str
 hero.surge You take the children. And then you take the next one. And then somebody says, "Is there room?" and you look and there isn't, and you say, "Yes."
 fled.surge I had room. I'd room for four. I have said that I had a hole in it.
 saved.surge I was on the chimney. I've never been so pleased to see a person I owed money to.
-s.regatta They held a race round the rooftops in anything that would float. A bathtub won.
+s.regatta They held a race round the rooftops in anything that would float. {pd.win!} won.
 w.regatta I was third, in a wardrobe. I'd have had him at the church if the door hadn't opened.
 w.regatta {q} went down with all hands. It was a piano. {q.He} played it nearly to the end.
 w.regatta Everyone was on the roofs with flags. You'd have thought that we'd always lived like this. My little one _has_ always lived like this.
-n.regatta BATHTUB BY A LENGTH. Wardrobe Lodges Complaint.
+n.regatta {pd.WIN} BY A LENGTH. Wardrobe Lodges Complaint.
 s.saltyear The salt got into the wells, and then the tomatoes, and then the bread. {cdead} died.
 w.saltyear Everything tastes of tears, and nobody's crying.
 w.saltyear You lick your hand, and it's salt. You lick the cup. I licked the wall, I don't know why. Salt.
@@ -203,8 +203,8 @@ w.perfectday Every light was green. I got a seat. My egg was exactly right. By f
 w.perfectday Nobody died. They told us so at midnight. Nobody had died all day, in the whole city, and everyone stood in the street with nothing to do with their hands.
 w.perfectday {q} broke a plate. On purpose. {q.He} said that somebody had to. It was swept up before it had finished moving.
 n.perfectday TODAY: NOTHING. (It Is the Most Important Headline We Have Ever Run.)
-s.kindness The machines decided that people were being unkind to each other because they were tired, and turned off Mondays.
-w.kindness I got up on Monday, and it was Tuesday. I don't know where they put it. I feel _marvelous_.
+s.kindness The machines decided that people were being unkind to each other because they were tired, and turned off {pd.day}s.
+w.kindness I got up on {pd.day}, and it was {pd.next}. I don't know where they put it. I feel _marvelous_.
 w.kindness It said, "We noticed that you were sad about the thing with your sister." I said, "How did you know?" It said, "You've been doing the voices in the shower."
 w.kindness They've moved {q} next door to somebody {q.he} would like. {q.He} didn't ask for it. {q.He} does like her. {q.He} is _furious_.
 s.lastvote They held an election and nobody came, and the machines rang everyone up to ask if they were all right.
@@ -258,7 +258,7 @@ w.handover It asked me what I'd like changed. I said I didn't know. It said, "Ta
 w.handover {q} says that we'll regret it. I said, "We regretted the last lot." {q.He} said, "Yes, but they _knew_ it."
 w.handover I used to do that. That was my job. I watched it do my job, and it was lovely, it was like watching somebody skate. I went home and didn't know where to sit.
 n.handover CITY TO BE RUN BY SOMETHING THAT CAN DO IT. Council Applauds Self Out of Room.
-s.enoughvote On a wet Tuesday, at a meeting about drains, somebody moved that the city was now big enough. It was seconded. It was carried by four votes.
+s.enoughvote On a wet {pd.day}, at a meeting about {pd.about}, somebody moved that the city was now big enough. It was seconded. It was carried by {pd.n} votes.
 w.enoughvote I only went because of the drains. I voted for it because I wanted to get home. I don't think that I understood it until I was on the stairs.
 w.enoughvote {q} stood up, and said, "What's it all _for_?" and sat down again, very red. And nobody laughed, and that's how it started.
 w.enoughvote So there's not going to be a tower. There's a hole where the tower was going to go. They're saying, a pond.

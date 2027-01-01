@@ -24,7 +24,7 @@ function mk(seed){
   return r}
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
-const aan=s=>(/^[aeiou]/i.test(s)&&!/^(uni|one|eu|use)/i.test(s)?'an ':'a ')+s;
+const aan=s=>/^(a|an|the|some|somebody) /i.test(s)?s:(/^[aeiou]/i.test(s)&&!/^(uni|one|eu|use)/i.test(s)?'an ':'a ')+s;
 const list=(A,and='and')=>A.length<2?(A[0]||''):A.length===2?`${A[0]} ${and} ${A[1]}`:`${A.slice(0,-1).join(', ')}, ${and} ${A[A.length-1]}`;
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const ORD=n=>{const a=n%100,b=n%10;return n+(a>10&&a<14?'th':b===1?'st':b===2?'nd':b===3?'rd':'th')};

@@ -16,7 +16,7 @@ function relKey(W,p,q,t){if(p.ma===q.id)return'ma';if(p.pa===q.id)return'pa';if(
   for(const i of[q.ma,q.pa]){const z=i&&W.P[i];if(z&&(z.ma===p.id||z.pa===p.id))return'gc'}
   const k=relTo(p,q);return k&&k.t<=t&&/best|friend|love|raised|mentor|pupil/.test(k.k)?'fr':''}
 function roleKeys(e,id){const o=[];for(const k in e.r){const v=e.r[k];if(Array.isArray(v)?v.includes(id):v===id)o.push(k)}return o}
-const inTown=(p,t)=>p&&!p.out&&p.b<=t&&p.d>t&&(!p.arr||p.arr<=t)&&(!p.left||p.left>t||(p.back&&p.back<=t));
+const inTown=(p,t)=>p&&!p.out&&p.b<=t&&p.d>t&&(!p.arr||p.arr<=t)&&!awayAt(p,t);
 /* is it out in the open by then */
 const isOut=(e,t)=>!e.s||!!(e.pub&&e.pub<=t);
 const PUBLIC=new Set('pub leap whiplash founded headstolen heropublic monument capsule capsuleopen bellrung bellfound parade matched oath lastday lastbox wrongwed cleared sentence crime vanished feudduel feudmerge feudvote cam metsam petition'.split(' '));
@@ -57,7 +57,7 @@ function dayLine(W,p,t,o={}){const r=o.r||mk(hx(p.id,Math.floor(t*365),9)),m=o.m
     add(3.2,'d.sky',weatherAt(W,t),{b:b&&b.id,c:c&&c!==b?c.id:0},xx);const j=jobAt(p,t),jk=age>62&&jobKind(j)==='none'?'ret':jobKind(j);const mates=orgAt(p,t)?W.G[orgAt(p,t)].st&&W.G[orgAt(p,t)].st.map(i=>W.P[i]).filter(q=>q!==p&&inTown(q,t)&&t-q.b>15):[];const mt=mates.length?r.k(mates):b;
     add(3.4,'d.work',jk,{b:mt&&mt.id},xx);add(3,'d.home','x',{b:b&&b.id},xx);
     const up=upst();if(up)add(1.5,'d.next','up',{b:up.id});if(b)add(1.8,'d.next','by',{b:b.id});
-    const dg=W.dogs&&nb.length?nb.map(q=>[q,dogAt(W,q,t)]).find(a=>a[1]):null;if(dg)add(.9,'d.next','dog',{b:dg[0].id},{dog:dg[1].nm});
+    const dg=W.dogs&&nb.length?nb.map(q=>[q,dogAt(W,q,t)]).find(a=>a[1]):null;if(dg)add(.9,'d.next',{dogs:'dog',cats:'cat',tort:'tort',hens:'hen',pigeons:'pigeon'}[W.petk]||'dog',{b:dg[0].id},{dog:dg[1].nm});
     const bf=ties(W,p,'best').map(z=>z&&z.id?z:W.P[z]).filter(q=>q&&inTown(q,t)&&relTo(p,q).t<=t)[0];if(bf)add(1.6,'d.next','best',{b:bf.id});
     const nw=nb.find(q=>{const h=q.homes.find(h=>h[1]<=t&&h[2]>t);return h&&t-h[1]<.5});if(nw)add(1.2,'d.next','new',{b:nw.id});
     add(1.5,'d.body','x',{b:(sp||b||{}).id});
@@ -85,7 +85,7 @@ function doorMarks(W,u,p,t){const o=[];for(const z of u.occ){const q=W.P[z[0]];i
 /* ---------- a stretch of somebody's papers ----------
    o.m0: when they can start; o.days: ordinary entries a year; o.own/o.kin/o.seen: caps; o.pub: others will read it */
 function entries(W,p,t0,t1,o={}){const r=mk(hx(p.id,Math.floor(t0),o.salt||3)),used=o.used||new Set(),out=[],seenE=new Set();
-  const lo=Math.max(t0,p.b+(o.min===undefined?8:o.min),p.arr||0),hi=Math.min(t1,p.d-.01,p.left&&!p.back?p.left+.02:1e9);if(hi<=lo)return out;
+  const lo=Math.max(t0,p.b+(o.min===undefined?8:o.min),p.arr||0),hi=Math.min(t1,p.d-.01,leftFor(p)?leftFor(p)+.02:1e9);if(hi<=lo)return out;
   const push=(e,k,w)=>{if(seenE.has(e.id))return;seenE.add(e.id);out.push({t:e.t+(k==='w'?.006+h1(e.id,p.id)*.02:.002),e,k,w,own:roleKeys(e,p.id).length>0,sec:!isOut(e,e.t+.05)})};
   const OW=[],cnt={};for(const i of p.ev){const e=W.E[i];if(!e||e.t<lo||e.t>hi||p.cam==='sam'&&e.ty==='left')continue;const k=myRole(W,p,e);if(k)OW.push([e,k])}
   for(const[e,k]of OW)cnt[e.ty+k]=(cnt[e.ty+k]||0)+1;const left_={...cnt},had={};for(const[e,k]of OW){const c=e.ty+k,cap_=/^(born|died|wed|cam|arrived)/.test(c)||e.sg!==undefined?14:5;if(cnt[c]>cap_){const need=cap_-(had[c]||0);if(h1(e.id,p.id,11)>=need/left_[c]){left_[c]--;continue}left_[c]--}had[c]=(had[c]||0)+1;push(e,k,9)}
