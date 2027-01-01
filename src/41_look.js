@@ -20,7 +20,7 @@ const NEONHAIR=['#ff3ad8','#3af0ff','#b4ff3a','#f4f4ff','#ff8a2a','#8a5aff'];
 /* the families keep a little of themselves in every age */
 const CAMWEAR={sam:{t:'#3a4a5a',hat:{v:'#6a5a3a',t:'#26221e',s:'#2a241e'}},emma:{t:'#7a3a4a',long:1},emmy:{t:'#5a4a8a',long:1},maya:{t:'#3a8a6a',long:1},everett:{t:'#d85a2a'},matt:{t:'#2a6a7a'},jenn:{t:'#a86a3a',long:1}};
 const LOOKS=new Map();
-function lookNow(p,t){const c=eraC(G,t),a=t-p.b,key=p.id*64+('vtscmykfghwzex'.indexOf(c)+1)+(a>58?16:0)+(a<13?32:0);let L=LOOKS.get(key);if(L){L.small=a<11;L.tiny=a<4;return L}
+function lookNow(p,t){const c=eraS(t),a=t-p.b,key=p.id*64+('vtscmykfghwzex'.indexOf(c)+1)+(a>58?16:0)+(a<13?32:0);let L=LOOKS.get(key);if(L){L.small=a<11;L.tiny=a<4;return L}
   const E=WEAR[c]||WEAR.c,h=k=>hx(p.look.s,p.id,k,c.charCodeAt(0)),pk=(A,k)=>A[h(k)%A.length],q=k=>h(k)/4294967296,fem=p.g==='f',ck=p.cam;
   L={id:p.id,cS:SKINS[clamp(p.look.sk,0,8)],cH:a>58&&q(1)<.8?pk(GREYS,2):HAIRS[clamp(p.look.hr,0,6)],cT:pk(E.t,3),cP:pk(E.p,4),cF:pk(E.f,5),cK:pk(E.k,6),skirt:fem&&a>4&&q(7)<E.sk,longHair:fem?h1(p.look.s,8)<.8:h1(p.look.s,8)<.08,kid:a<13,small:a<11,tiny:a<4};
   if(q(9)<E.hq&&a>5)L.hat=pk(E.hat,10);

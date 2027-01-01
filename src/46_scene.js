@@ -6,9 +6,11 @@ function resize(){DPR=Math.min(2,window.devicePixelRatio||1);const w=Math.round(
 function clampCam(){cam.s=clamp(cam.s,sMin,sMax);const vw=VW/cam.s,vh=VH/cam.s;cam.x=vw>2240?-vw/2:clamp(cam.x,-1120,1120-vw);const maxY=Math.max(RIVER-vh,-vh*.86),minY=-1500;cam.y=clamp(cam.y,Math.min(minY,maxY),maxY)}
 /* how much of the world there is to see this year */
 let EXT={x0:-120,x1:120,top:40},extAt=-1e9;
-function extent(t){if(Math.abs(t-extAt)<.4)return EXT;extAt=t;let x0=-70,x1=70,top=46;const W=G;if(t>=W.EB[1])for(const b of W.B){if(!b||b.y0>t||b.y1<=t)continue;if(b.x<x0)x0=b.x;if(b.x+b.w>x1)x1=b.x+b.w;const h=floorsAt(b,t)*CH+(b.row?HILL:0)+(b.k==='hq1'||b.k==='hq3'?90:b.k==='church'?72:26);if(h>top)top=h}if(t>W.EB[7]){const q=clamp((t-W.EB[7])/(W.EB[8]-W.EB[7]),0,1);x0=lerp(x0,-230,q*.0);x1=lerp(x1,230,q*.0)}
+function extent(t){if(Math.abs(t-extAt)<.4)return EXT;extAt=t;let x0=-70,x1=70,top=46;const W=G;if(t>=W.EB[1])for(const b of W.B){if(!b||b.y0>t||b.y1<=t||t>W.EB[7]&&floorsAt(b,t)<3)continue;if(b.x<x0)x0=b.x;if(b.x+b.w>x1)x1=b.x+b.w;const h=floorsAt(b,t)*CH+(b.row?HILL:0)+(b.k==='hq1'||b.k==='hq3'?90:b.k==='church'?72:26);if(h>top)top=h}if(t>W.EB[7]){const q=clamp((t-W.EB[7])/(W.EB[8]-W.EB[7]),0,1);x0=lerp(x0,-230,q*.0);x1=lerp(x1,230,q*.0)}
   if(t<W.EB[1]||t>W.EB[8]+2){x0=-240;x1=240;top=Math.max(60,top)}EXT={x0,x1,top};return EXT}
-function autoCam(t){const e=extent(t),m=34;const s0=clamp(Math.min(VW/(e.x1-e.x0+2*m),VH*.8/(e.top+20)),sMin,4.6*DPR),s=Math.max(s0,Math.min(2.3*DPR,lerp(2.3,0,clamp((popNow(t)-90)/420,0,1))*DPR));const cx=t<G.EB[3]?lerp(APX+30,(e.x0+e.x1)/2,clamp(popNow(t)/500,0,1)):(e.x0+e.x1)/2;return{s,x:cx-VW/s/2,y:-(VH*.835)/s}}
+function autoCam(t){const e=extent(t),m=34;const s0=clamp(Math.min(VW/(e.x1-e.x0+2*m),VH*.8/(e.top+20)),sMin,4.6*DPR),late=t>G.EB[7]+4,near=late?0:lerp(2.3,lerp(1.75,0,smooth((t-G.EB[3]+20)/50)),clamp((popNow(t)-90)/420,0,1))*DPR,s=late?Math.min(s0,2.3*DPR):Math.max(s0,Math.min(2.3*DPR,near));let cx=t<G.EB[3]?lerp(APX+30,(e.x0+e.x1)/2,clamp(popNow(t)/500,0,1)):(e.x0+e.x1)/2;
+  /* when it doesn't all fit, drift along the street and back */
+  const room=Math.max(0,(e.x1-e.x0)/2-VW/s/2+20);if(room>0)cx+=Math.sin(NOW*.021)*Math.min(room,600)*(t<G.EB[1]+40?.3:.85);return{s,x:cx-VW/s/2,y:-(VH*.835)/s}}
 let fly=null;
 const ease=e=>e<.5?4*e*e*e:1-Math.pow(-2*e+2,3)/2;
 function flyTo(wx,wy,s1,dur=1.3){fly={c0:{x:cam.x+VW/2/cam.s,y:cam.y+VH/2/cam.s},c1:{x:wx,y:wy},s0:cam.s,s1:clamp(s1,sMin,sMax),t0:NOW,dur:reduce?.01:dur}}

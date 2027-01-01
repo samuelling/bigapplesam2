@@ -50,7 +50,7 @@ function cellsOf(b){if(b._cells)return b._cells;const C=new Array(b.fl*b.cw).fil
 const PUBR={chapel:['chap'],church:['chap'],watermill:['mill'],brickmill:['loomr'],works:['loomr'],inn:['inn'],inn2:['inn'],hotel:['inn'],hall:['offs','lib'],cityhall:['offs'],school:['sch'],school2:['sch'],hospital:['hosp'],station:['lobby'],theater:['stage'],library:['lib'],bank:['bankr'],press:['press'],office:['off'],tower:['off'],deco:['off'],hq1:['off'],hq2:['off'],hq3:['off'],stack:['k_store'],hive:['y_rig'],slab:['lobby'],apartment:['lobby','shop']};
 /* people at work, by place, refreshed as the years go by */
 let LIVE=[],ORGP=new Map(),liveAt=-1e9;
-function refreshLive(t){if(Math.abs(t-liveAt)<.5)return;liveAt=t;LIVE=[];ORGP=new Map();if(!G)return;for(const p of G.P){if(!p||p.out||p.b>t||p.d<=t||(p.left&&p.left<=t&&!(p.back&&p.back<=t))||(p.arr&&p.arr>t)||!hadHome(p,t))continue;LIVE.push(p);const o=orgAt(p,t);if(o){let A=ORGP.get(o);if(!A)ORGP.set(o,A=[]);A.push(p)}}}
+function refreshLive(t){if(Math.abs(t-liveAt)<.5)return;liveAt=t;LIVE=[];ORGP=new Map();if(!G)return;for(const p of G.P){if(!p||p.out||p.b>t||p.d<=t||(p.left&&p.left<=t&&!(p.back&&p.back<=t))||(p.arr&&p.arr>t)||!hadHome(p,t)||p.sam===10&&t>G.EB[7]+2)continue;LIVE.push(p);const o=orgAt(p,t);if(o){let A=ORGP.get(o);if(!A)ORGP.set(o,A=[]);A.push(p)}}}
 /* ---------- how much of a building is there ---------- */
 function floorsAt(b,t){const gt=.25+b.fl*.028;let f=b.fl;if(t<b.y0+gt)f=Math.max(1,Math.ceil(b.fl*clamp((t-b.y0)/gt,0,1)));const q=ruinAt(b,t);if(q>0)f=Math.min(f,Math.ceil(b.fl*(1-q)));return f}
 function ruinAt(b,t){const W=G,z=W.EB[7];if(t<z+3||b.k==='camp'||b.y0>z)return 0;const end=W.EB[9]-4,keepT=W.path==='clockwork'?W.EB[8]:z+6;if(t<keepT)return 0;const t0=keepT+(end-keepT)*(.06+h1(b.id,61)*.72)*(b.k==='church'?1.1:1),len=Math.max(3,(end-keepT)*.16);return clamp((t-t0)/len,0,1)}
@@ -67,7 +67,7 @@ const FONT3=(()=>{const d={A:".X.X.XXXXX.XX.X",B:"XX.X.XXX.X.XXX.",C:".XXX..X..X
 const signText=b=>{if(b._sg!==undefined)return b._sg;const g=b.org?G.G[b.org]:null;let s=g?(g.nm||g.sur||''):b.nm||'';s=s.normalize('NFD').replace(/[^A-Za-z0-9 \-]/g,'').toUpperCase().replace(/^THE /,'');return b._sg=s.slice(0,12)};
 function bodyOf(b,t,now,f8,vis,back){
   const pl=PAL[b.k]||PAL.walkup,sil=FARSIL[back?1:0];const m=FAR?c=>LH(c,sil,.66):back?c=>LH(c,'#0e1020',.3):c=>c;const tint=shade(pl[0],(h1(b.seed,3)-.5)*.24),wall=m(tint),tr=m(pl[1]),rf=m(pl[2]),trD=shade(wall,-.4);
-  const x=b.x,w=b.w,H=vis*CH,y=-H,full=vis>=b.fl,c=eraC(G,t),sd=b.seed%97,fine=!FAR||cam.s>1.1*DPR;const small='hut longhouse cottage farmhouse timber camp oldhouse chapel inn watermill school'.includes(b.k);
+  const x=b.x,w=b.w,H=vis*CH,y=-H,full=vis>=b.fl,c=eraS(t),sd=b.seed%97,fine=!FAR||cam.s>1.1*DPR;const small='hut longhouse cottage farmhouse timber camp oldhouse chapel inn watermill school'.includes(b.k);
   const live=t<G.EB[7]||b.k==='camp';
   /* the wall */
   R2(x,y,w,H,wall);
@@ -98,7 +98,7 @@ const GLY=['EAT','SLEEP','YOU','ME','SOON','WAKE','PAY','OPEN','HEART','FACE','S
 function advert(b,x,y,now){const q=Math.floor(now/6+b.seed)%9973,c=NEON_O[hx(b.seed,q)%5],s=GLY[hx(q,b.seed)%GLY.length];R2(x-1,y-1,14,s.length*13+4,'#0c0716');R2(x-1,y-1,14,1,c);R2(x-1,y+s.length*13+2,14,1,c);for(let j=0;j<s.length;j++)if(hx(j,Math.floor(now*4))%31)letters(s[j],x+1.5,y+2+j*13,2,c);R2(x-5,y-5,22,s.length*13+12,c,.08)}
 /* ---------- a building and everybody in it ---------- */
 const BUCK=new Map();
-function drawB(b,t,now,f8){const vis=floorsAt(b,t),back=b.row===1;if(vis<=0)return;const ru=ruinAt(b,t),c=eraC(G,t),st=bodyOf(b,t,now,f8,vis,back),C=cellsOf(b),sx=b.x+SIDEW(b.cw),post=t>=G.EB[7]&&b.y0<G.EB[7]-1,gr=greenAt(b,t),ix=eraIx(G,t),sea=seaAt(t);
+function drawB(b,t,now,f8){const vis=floorsAt(b,t),back=b.row===1;if(vis<=0)return;const ru=ruinAt(b,t),c=eraS(t),st=bodyOf(b,t,now,f8,vis,back),C=cellsOf(b),sx=b.x+SIDEW(b.cw),post=t>=G.EB[7]&&b.y0<G.EB[7]-1,gr=greenAt(b,t),ix=eraIx(G,t),sea=seaAt(t);
   const oy=back?HILL:0,y0v=cam.y-CH+(FAR?0:oy),y1v=cam.y+VH/cam.s+2+(FAR?0:oy);
   for(let f=0;f<vis;f++){const wy=-(f+1)*CH+4;if(wy>y1v||wy+RH<y0v)continue;
     for(let k=0;k<b.cw;k++){const wx=sx+k*CW+4;if(FAR?(wx-cam.x)*cam.s>VW||(wx+RW-cam.x)*cam.s<0:wx>BX+BW||wx+RW<BX)continue;const q=C[f*b.cw+k];let kind=null,on=false,id=b.id*997+f*13+k,col=null,A=[],robot=0;

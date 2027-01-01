@@ -19,6 +19,8 @@ function clipTo(x,y,w,h){KX0=Math.max(BX,x);KY0=Math.max(BY,y);KX1=Math.min(BX+B
 function fr(x,y,w,h,c){const x0=x<KX0?KX0:x,y0=y<KY0?KY0:y,x1=x+w>KX1?KX1:x+w,y1=y+h>KY1?KY1:y+h;if(x0>=x1||y0>=y1)return;
   const a=(x0-BX)*S,b=(x1-BX)*S;for(let yy=(y0-BY)*S,ye=(y1-BY)*S;yy<ye;yy++){const o=yy*BWs;B32.fill(c,o+a,o+b)}}
 let SIL=false,HIACC=null;
+/* the era as the picture sees it: o is the long empty stretch after Ash, when nobody and nothing keeps house */
+const eraS=t=>{const c=eraC(G,t);return c==='x'&&G.path!=='clockwork'?'o':c};
 function blRaw(i,r,g,b,a){const v=B32[i],va=v>>>24;
   if(va===0){B32[i]=((((a*255)|0)<<24)|(b<<16)|(g<<8)|r)>>>0;return}
   const ia=1-a;B32[i]=((va<<24)|(((((v>>16)&255)*ia+b*a)|0)<<16)|(((((v>>8)&255)*ia+g*a)|0)<<8)|(((v&255)*ia+r*a)|0))>>>0}
