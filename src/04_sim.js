@@ -151,7 +151,7 @@ function heir(W,p,t,ok){const f=q=>here(q)&&q!==p&&q.d0>t&&(!ok||ok(q));const ki
 
 /* ---------- ties ---------- */
 function bond(W,a,b,k,w,t,e,back){if(a===b||!a||!b)return;const add=(p,q,kk)=>{for(const x of p.rel)if(x.q===q.id&&x.k===kk){x.w=Math.min(12,x.w+w*.5);return}
-    p.rel.push({q:q.id,k:kk,w,t,e:e?e.id:0});if(p.rel.length>22){let m=0;for(let i=1;i<p.rel.length;i++)if(p.rel[i].w<p.rel[m].w)m=i;p.rel.splice(m,1)}};
+    p.rel.push({q:q.id,k:kk,w,t,e:e?e.id:0});if(p.rel.length>22){let m=0;for(let i=1;i<p.rel.length;i++)if(p.rel[i].w<p.rel[m].w)m=i;(p.relx||(p.relx=[])).push(p.rel[m]);p.rel.splice(m,1)}};
   add(a,b,k);add(b,a,back||({mentor:'pupil',pupil:'mentor',saved:'savedby',savedby:'saved',raised:'raised',owes:'owed',owed:'owes'}[k]||k))}
 function relTo(p,q,k){for(const x of p.rel)if(x.q===q.id&&(!k||x.k===k))return x;return null}
 const ties=(W,p,ks)=>p.rel.filter(x=>ks.includes(x.k)).map(x=>W.P[x.q]).filter(here);

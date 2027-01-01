@@ -1,5 +1,1 @@
-/* start */
-function bootWorld(seed,o){const W=newWorld(seed,1,null,o);for(const y of history(W));W.ET=W.E.filter(Boolean).map(e=>e.id).sort((a,b)=>W.E[a].t-W.E[b].t);return W}
-if(typeof document!=='undefined'){const q=new URLSearchParams(location.search);cv=document.getElementById('c');ctx=cv.getContext('2d');bufCv=document.createElement('canvas');resize();addEventListener('resize',resize);
-  G=bootWorld(+(q.get('seed')||7),{path:q.get('path')||undefined,pace:q.get('pace')||undefined});makeSky(G.seed);T=+(q.get('t')||1590);SPDNOW=+(q.get('speed')||0);seekEvents(T);if(q.get('z')){AUTO=0;cam.s=+q.get('z')*DPR;cam.x=+(q.get('x')||0)-VW/cam.s/2;cam.y=+(q.get('y')||-60)-VH/cam.s/2;clampCam()}else{const a=autoCam(T);cam.s=a.s;cam.x=a.x;cam.y=a.y;clampCam()}
-  let last=0;const loop=ms=>{const now=ms/1000,dt=Math.min(.1,now-last);last=now;NOW=now;const t1=T+dt*SPDNOW;if(SPDNOW>0){stepEvents(t1);T=t1}stepCam(dt,T);drawScene(T,now);requestAnimationFrame(loop)};requestAnimationFrame(loop);window.__ready=1}
+if(typeof document!=='undefined')start();

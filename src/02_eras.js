@@ -26,7 +26,7 @@ const PATHS={
   pop:[[2016,2100],[2055,1500],[2094,1150],[2130,900],[2168,620],[2185,330],[2200,170],[2215,70],[2228,22],[2234,6],[2238,0]]}};
 /* how fast: every era gets its own stretch, and "sudden" means some of them go by in a few years */
 const PACES={slow:'Slow',steady:'As it comes',quick:'Quick',sudden:'Sudden leaps'};
-function makePath(seed,o={}){const r=mk(hx(seed,11)),r2=mk(hx(seed,12));const pace=o.pace&&PACES[o.pace]?o.pace:r.w([['steady',5],['slow',1.4],['quick',1.6],['sudden',2.2]]);const path=o.path&&PATHS[o.path]?o.path:r2.w([['neon',3],['garden',2],['ash',2],['tide',1.6],['clockwork',1.6],['enough',1.2]]);
+function makePath(seed,o={}){const r=mk(hx(seed,11)),r2=mk(hx(seed,12));const dp=r.w([['steady',5],['slow',1.4],['quick',1.6],['sudden',2.2]]),dq=r2.w([['neon',3],['garden',2],['ash',2],['tide',1.6],['clockwork',1.6],['enough',1.2]]);const pace=o.pace&&PACES[o.pace]?o.pace:dp,path=o.path&&PATHS[o.path]?o.path:dq;
   const P=PATHS[path],EK=['forest','village','town','smallcity','city',...P.k],EB=[1500,1584],leaps=[];
   for(let i=1;i<8;i++){const q=i<5?r:r2,n=ERABASE[i+1]-ERABASE[i];let f=.78+q()*.5;if(pace==='slow')f*=1.4;if(pace==='quick')f*=.58;if(pace==='sudden'){const z=q();f=z<.4?.14+q()*.12:z<.75?.8+q()*.5:1.3+q()*.5;if(i===1)f=Math.max(f,.7);if(i===7)f=Math.max(f,.55);if(i===4)f=Math.max(f,.62)}
     let L=Math.round(n*f);L=Math.max(L,i===1?60:i===7?38:11);if(f<.34&&i>1)leaps.push(i);EB.push(EB[i]+L)}

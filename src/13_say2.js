@@ -642,7 +642,7 @@ const CONTN=['the pie','the race','the biggest pumpkin','singing','chess','arm-w
 const tok0=tok;tok=function(k,x){const{W,e,t}=x;switch(k){
   case'date':return fdate(e.t,x.m==='v'||x.m==='t'?'dm':'md');case'dow':return DOW[dow(e.t)];case'ord':return ORD(ageAt(W.P[e.r.a],e.t)+1);
   case'u':if(!('q'in x)){const u=e.r.a&&x.me?W.P[e.r.a].sp.map(i=>W.N[i]).find(u=>u.a===x.me.id||u.b===x.me.id):null;const n=u?Math.max(0,Math.floor(e.t-u.t)):0;return n<1?'not a year wed':n===1?'one year wed':`${numw(n)} years wed`}break;
-  case'x.again':return e.r.pa&&W.P[e.r.pa].ch[0]!==e.r.a?' again':'';case'x.s':return e.r.kids?'s':'';
+  case'x.again':return e.r.pa&&W.P[e.r.pa].ch[0]!==e.r.a?' again':'';case'x.againc':return e.r.pa&&W.P[e.r.pa].ch[0]!==e.r.a?', another one':'';case'x.s':return e.r.kids?'s':'';
   case'tok':return TOKF[e.x.tok];case'tokn':return TOKN[e.x.tok];case'cn':{const p=W.P[e.r.b];return numw(houseAt(W,p,e.t).length)}
   case'na':return NICK[e.x.na];case'nb':return NICK[e.x.nb];
   case'nm':return e.x.nm||'';case'x.what':if(e.ty==='contest')return CONTN[e.x.what];return String(e.x.what||'');

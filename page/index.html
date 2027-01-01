@@ -1,6 +1,66 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Big Apple Sam 2</title><style>html,body{margin:0;background:#020309;overflow:hidden;height:100%}canvas{position:fixed;inset:0;width:100vw;height:100vh;touch-action:none;image-rendering:pixelated}/*CSS*/</style></head>
-<body><canvas id="c"></canvas><script>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Big Apple Sam 2</title>
+<meta name="description" content="One valley, seven hundred years: a forest, a village, a city, whatever comes after, and a forest again. Everyone in it wrote something down.">
+<meta name="theme-color" content="#03040b">
+<meta property="og:title" content="Big Apple Sam 2">
+<meta property="og:description" content="One valley from forest to city to forest. Zoom into any lit window, and read what they wrote.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23070a1c'/%3E%3Cpath d='M4 7h8v5h-1v1H5v-1H4z' fill='%23d83a2a'/%3E%3Cpath d='M8 3h1v4H8z' fill='%236a4a2a'/%3E%3Cpath d='M9 4h3v2H9z' fill='%233a7a3e'/%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body>
+<canvas id="c" aria-label="A valley at night, seen from across the river. Scroll or pinch to zoom into lit windows."></canvas>
+<div id="load"><div class="ldin"><b id="ldy">1500</b><div class="ldbar"><i id="ldb"></i></div><span id="ldt">Forest</span></div></div>
+
+<div id="hud" class="win" role="region" aria-label="Big Apple Sam 2 controls" hidden>
+  <div class="in">
+    <div class="tb" id="hudTb"><span class="sys" aria-hidden="true"></span><span class="tt">Big Apple Sam 2</span><button class="mm min" id="hudMin" aria-label="Minimize" title="Minimize"></button></div>
+    <div class="cl">
+      <div class="lcd"><span id="clk">1500</span><span id="era"></span></div>
+      <canvas id="tl" width="784" height="92" role="slider" tabindex="0" aria-label="The years. Drag to go to another one." aria-valuemin="1500" aria-valuemax="2300" aria-valuenow="1500"></canvas>
+      <div class="row" role="group" aria-label="How fast the years go">
+        <button class="btn" id="pause" aria-pressed="false" title="Space">Pause</button>
+        <button class="btn" data-sp="0.04" aria-pressed="false" title="A year in 25 seconds (1)">Slow</button>
+        <button class="btn" data-sp="0.3" aria-pressed="true" title="A year in 3 seconds (2)">Steady</button>
+        <button class="btn" data-sp="1.5" aria-pressed="false" title="A year and a half a second (3)">Fast</button>
+        <button class="btn" data-sp="8" aria-pressed="false" title="Eight years a second (4)">Centuries</button>
+      </div>
+      <div class="row">
+        <button class="btn" id="watch" aria-pressed="true" title="The camera goes where things are happening (W)">Watch for me</button>
+        <button class="btn" id="peek" title="P">Look in on someone</button>
+        <button class="btn" id="out" title="Esc">Zoom out</button>
+      </div>
+      <div class="row">
+        <button class="btn" id="desk" title="R">Read the papers</button>
+        <button class="btn" id="fut">Another future&hellip;</button>
+        <button class="btn" id="new">New valley&hellip;</button>
+        <button class="btn" id="snd" aria-pressed="false" title="M">Sound</button>
+      </div>
+      <div id="hint">Scroll or pinch to zoom in, drag to look around, and click anyone to read what they left behind.</div>
+    </div>
+  </div>
+</div>
+
+<div id="cap" class="win" role="status" hidden><div class="in"><button class="cl" id="capb"></button></div></div>
+
+<div id="web" class="win" hidden role="dialog" aria-label="The papers">
+  <div class="in">
+    <div class="tb" id="wTb"><button class="sys" id="wClose" aria-label="Close" title="Close"></button><span class="tt" id="wTitle">The papers</span><button class="mm max" id="wMax" aria-label="Maximize" title="Maximize"></button></div>
+    <div class="wbar"><button class="btn" id="wBack" title="Back">&#9668;<span class="lg"> Back</span></button><button class="btn" id="wFwd" title="Forward"><span class="lg">Forward </span>&#9658;</button><button class="btn" id="wHome">Desk</button><form id="wFind"><input class="fld" id="wQ" type="search" placeholder="a name, a year" aria-label="Find somebody" autocomplete="off" spellcheck="false"><button class="btn" type="submit">Find</button></form><button class="btn" id="wGo" title="Show me where">Show me</button></div>
+    <div class="wview" id="wView" tabindex="0"><div id="pg"></div></div>
+    <div class="wst"><label class="chk"><input type="checkbox" id="cMarg" checked><span>What they didn't know</span></label><label class="chk"><input type="checkbox" id="cAhead"><span>Read ahead</span></label><span class="sp"></span><button class="lnk" id="wCopy">Copy link</button></div>
+  </div>
+</div>
+
+<div id="dlg" class="win" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="in"><div class="tb"><button class="sys" id="dX" aria-label="Close"></button><span class="tt" id="dlgT"></span></div><div class="cl" id="dlgB"></div></div></div>
+
+<div id="icons"><button class="ico" id="hudIco" hidden><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect width="16" height="16" fill="#070a1c"/><path d="M4 7h8v5h-1v1H5v-1H4z" fill="#d83a2a"/><path d="M8 3h1v4H8z" fill="#8a6a3a"/><path d="M9 4h3v2H9z" fill="#3a7a3e"/></svg><span>Big Apple Sam 2</span></button></div>
+<script>
 "use strict";
 /*JS*/
-</script></body></html>
+</script>
+</body>
+</html>

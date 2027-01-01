@@ -30,6 +30,9 @@ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'
 const ORD=n=>{const a=n%100,b=n%10;return n+(a>10&&a<14?'th':b===1?'st':b===2?'nd':b===3?'rd':'th')};
 const NUMW=['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
 const numw=n=>n>=0&&n<=12?NUMW[n]:String(n);
+/* ages and years in words, for people writing by hand */
+const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'],TEENS=['ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const nwords=n=>n<0||n>999?String(n):n<10?NUMW[n]:n<20?TEENS[n-10]:n<100?TENS[Math.floor(n/10)]+(n%10?'-'+NUMW[n%10]:''):NUMW[Math.floor(n/100)]+' hundred'+(n%100?' and '+nwords(n%100):'');
 const ORDW=['zeroth','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth'];
 const ordw=n=>ORDW[n]||ORD(n);
 
