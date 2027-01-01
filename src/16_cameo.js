@@ -147,7 +147,7 @@ b.engine It's three in the morning, and it is going _whoooom_. I said, "Is that 
 c.engine Matt's built it again. It's the same one every time. It's always better.
 w.engine There's a noise from Matt's. It's not music, but it's thinking about it.
 s.wall {a} has been building the same dry stone wall since before anyone can remember. He puts up a yard a year. It doesn't go round anything.
-a.wall One on two, two on one. I found a stone today that I put in in 1612. It still fits.
+a.wall One on two, two on one. I found a stone today that I put in in {y=1612}. It still fits.
 b.wall I asked Sam what the wall's for. He said, "It's for later." We moved one rock for four hours. I think it was the best day of the year.
 w.wall Sam's at his wall. There's a bit of it that's so old it's got a tree growing out of it, and he says, "Oh, yes, I did that bit quickly."
 s.sheet v>{a} and {b} pinned a folded sheet to the apple tree, with small strange things written on it. The parson took it down. By then everybody had read it.

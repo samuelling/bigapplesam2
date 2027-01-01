@@ -46,3 +46,4 @@ function fdate(t,f='full'){const[y,m,d]=ymd(t);
     case'dow':return`${DOW[dow(t)]}, ${MON[m]} ${d}`;case'old':return`${d}${['th','st','nd','rd'][d%10<4&&(d<11||d>13)?d%10:0]} ${MON[m]}`;case'y':return String(y)}}
 const season=t=>{const f=t-Math.floor(t);return f<.16||f>=.92?'winter':f<.42?'spring':f<.67?'summer':'autumn'};
 const ageAt=(p,t)=>Math.floor(t-p.b+1e-9);
+const plur=n=>/(s|x|z|ch|sh)$/.test(n)?n+'es':n+'s';

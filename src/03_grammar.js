@@ -4,10 +4,12 @@
    The same event always expands the same way, so everybody who mentions it agrees about the details. */
 const GR={};
 function GRAM(src){let cur=null;for(const ln of src.split('\n')){const s=ln.trim();if(!s||s[0]==='#')continue;if(s[0]==='~'){cur=GR[s.slice(1).trim()]=GR[s.slice(1).trim()]||[];continue}
-  const m=/^([vtscmykf0-9]+)>/.exec(s);cur.push({tx:m?s.slice(m[0].length).trim():s,er:m?m[1].replace('c','12345'):''})}}
-function gen(r,key,m,depth=0){const A=GR[key];if(!A)return'<'+key+'?>';const c=A.filter(l=>!l.er||!m||l.er.includes(m));let s=(c.length?c:A)[Math.floor(r()*(c.length?c:A).length)].tx;
+  const m=/^([vtscmykfghwzex0-9]+)>/.exec(s);cur.push({tx:m?s.slice(m[0].length).trim():s,er:m?m[1].replace('c','12345'):''})}}
+function gen(r,key,m,depth=0){const A=GR[key];if(!A)return'<'+key+'?>';const mb=m&&typeof BASEC!=='undefined'?BASEC[m]:'';let c=A.filter(l=>!l.er||!m||l.er.includes(m)||(mb&&l.er.includes(mb)));let s=(c.length?c:A)[Math.floor(r()*(c.length?c:A).length)].tx;
   for(let i=0;i<12&&s.indexOf('[')>=0;i++)s=s.replace(/\[([^\[\]]*)\]/g,(_,a)=>{const B=a.split('|');return B[Math.floor(r()*B.length)]});
   if(depth<7)s=s.replace(/<(\w+)>/g,(_,k)=>gen(r,k,m,depth+1));return s}
+/* settle the [a|b] choices in a sentence once, so that everyone who repeats it says the same thing */
+function alt(r,s){for(let i=0;i<14&&s.indexOf('[')>=0;i++)s=s.replace(/\[([^\[\]]*)\]/g,(_,a)=>{const B=a.split('|');return B[Math.floor(r()*B.length)]});return s}
 /* the wordless part of any story: things, places, weather, food */
 GRAM(String.raw`
 ~thing

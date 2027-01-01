@@ -27,6 +27,31 @@ function war(W,k,t,yrs,go,die){const r=W.R;const men=W.live.filter(p=>t-p.b>17.5
   for(const p of A){const e2=ev(W,'towar',t+r()*.3,{a:p,b:spouse(W,p)||W.P[p.ma]&&here(W.P[p.ma])&&W.P[p.ma]||null},{x:{k},w:3,c:e});p.warfrom=t;
     if(r()<die){lost.push(p);kill(W,p,t+.4+r()*(yrs-.4),PUBN[k],{c:e2,w:4})}else at(W,t+yrs+r()*.4,(W,t2)=>{if(okT(t2,p))ev(W,'fromwar',t2,{a:p},{x:{k,how:r.i(7)},w:3,c:e2})})}
   e.x.n=lost.length;e.r.dead=lost.map(p=>p.id);return e}
+GRAM(String.raw`
+~invention
+t>built an engine that pumped water by itself // pumps water by itself
+t>made a boat that went up the river with nobody pulling // goes up the river with nobody pulling
+t>worked out how to make a hundred pins in the time it took to make one // makes pins, more pins than anyone could want
+s>put a fire in a box and made the box move // moves, with a fire in it
+s>made a loom that did not need anybody // weaves, with nobody at it
+s>found that a wire could be made to carry a message // carries a message down a wire
+c>made a light that you could leave on // stays on
+c>made a voice come out of a box // talks, out of a box
+c>taught a machine to add, and then forgot to tell it when to stop // adds
+m>taught a machine to finish people's sentences // finishes your sentences
+m>made a battery out of sand // runs on sand
+m>made a wall that could be told where to go // goes where it's told
+y>worked out how to keep somebody talking after they had died // keeps people talking, after
+y>printed a heart, and it caught // prints hearts
+y>found out how to sell people their own weather // sells you weather
+g>found that a house could be grown // grows houses
+g>worked out how to get meetings down to an hour // keeps meetings to an hour
+w>made a glue that set under water // sets under water
+w>made a house that did not mind floating // floats, and has a kitchen
+z>made a machine that could make a better one // makes better ones
+z>asked a machine what it would do if it were us, and it did it // does what we'd have done, sooner
+e>worked out, on the back of a menu, how much was enough // tells you when to stop
+`);
 /* Which of these a cycle gets, and when, is drawn fresh each time: a few from each era's list. */
 const t_old=(W,p)=>{const a=W.y-p.b;return a>58||a<3};
 function publicTimes(W){
@@ -55,6 +80,8 @@ function publicTimes(W){
   const start={cyber:'incorporated',garden:'opening',tide:'risen',machine:'handover',enough:'enoughvote'}[W.EK[6]];put(B[W.path==='enough'?5:6]+.35,t=>disaster(W,start,t,start==='risen'?{dead:.012,fam:.4,fled:1,met:3,span:.05}:{dead:0,saved:0,hero:0,n0:7}));
   const endk={collapse:W.path==='ash'?'gone3':'quiet',hush:'handback',marsh:'lastpump',empty:'goodnight'}[W.EK[7]];put(B[7]+.02,t=>{disaster(W,endk,t,endk==='quiet'?{dead:.03,span:.1,w:10,cause:'the first night of the Quiet',met:2}:endk==='gone3'?{dead:.02,span:.1,w:10,cause:'the last rush'}:{dead:0,saved:0,w:10});W.quietAt=t});
   r=mk(hx(W.seed,811));
+  for(const i of W.leaps||[])put(B[i]+Math.min(1.5,(B[i+1]-B[i])*.1),t=>{const q=mk(hx(W.seed,812,i));const a=jobP(W,t,/engineer|smith|clockmaker|apothecary|machinist|programmer|student|carpenter|tinker|electrician|artist|doctor/);if(!a)return;const[inv,invw]=gen(q,'invention',medS(W,t)).split(' // '),s=saga(W,'leap','The year it all happened',{inv,invw});const L=Math.round(B[i+1]-B[i]),N=ERABASE[i+1]-ERABASE[i];
+    sev(W,s,'leap',t,{a},{w:8,c:0,x:{n:N,yrs:L,k:W.EK[i]}});a.star+=5;if(!W.famous.includes(a))W.famous.push(a);for(const f of[.45,.95,1.4])at(W,t+L*f,(W,t2)=>{const p=part_(W,t2,p=>p!==a,{min:48,s:p=>(t2-p.b)/60});if(p)sev(W,s,'whiplash',t2,{a:p},{w:4,sw:1})})});
   /* the first of everything belonged to somebody */
   const FIRST=[['printed book',1640],['clock',1668],['window glass',1650],['cup of coffee',1712],['umbrella',1781],['gaslight',TECH.gas],['camera',TECH.photo],['bicycle',1880],['telephone',TECH.phone],['motorcar',1908],['radio',TECH.radio],['refrigerator',1931],['television',TECH.tv],['computer',TECH.computer],['modem',TECH.bbs],['homepage',TECH.web],['cell phone',TECH.cell],['robot dog',2047],['printed heart',2069],['neural lace',2091],['ghost',TECH.ghost],['leased face',2119]];
   for(const[w,y]of FIRST)put(yr(W,y+r()*2),t=>{const p=cast(W,q=>grown(q,t,20)&&!q.sam,50,q=>q.cl*.3+q.tr[CUR]/50);if(p&&okT(t,p))ev(W,'first',t,{a:p},{x:{what:w},w:3.5})});

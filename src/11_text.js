@@ -21,16 +21,19 @@ const MEDC=m=>'12345'.includes(m)?'c':m;
 
 /* ---------- the banks ---------- */
 const TX={};
-const DK={quarrel:'topic',spite:'act',madeup:'why',court:'topic',kind:'act',stole:'',affair:'where',caught:'how',pined:'detail',saved:'hz',hurt:'k',ranaway:'note',postcard:'line',madeart:'',rumor:'what',bet:'what',haunted:'sign',owed:'why',paidup:'how',vow:'what',vowkept:'what',vowbroke:'what',ill:'k',evicted:'why',contest:'what',obsess:'what',obsessed:'what',foundling:'tok',alias:'why',refused:'how',jilted:'why',mail:'what',buriedbox:'oath',informed:'of',questioned:'of',signal:'code',wish:'what',lent:'what',killed:'how',willquarrel:'over',oldgrudge:'act',pub:'k',towar:'k',fromwar:'how',first:'what',starter:'k',tune:'k',herb:'k',face:'k',flowersday:'k',watch:'k',sawbit:'k',saw:'k',tree:'k',metsam:'said',golddig:'k',sin:'v',oath:'v',slip:'v',stranger:'v',hidhalf:'v',misread:'v',matched:'v',apology:'v',ghosttells:'v',stayed:'v',feudstart:'over',feudtruth:'over',vanished:'how',vanishtruth:'how',crime:'why',accused:'proof',hanged:'words',sat:'why',feudduel:'out',wed:'kind',built:'k',razed:'k',left:'why'};
+const DK={quarrel:'topic',spite:'act',madeup:'why',court:'topic',kind:'act',stole:'',affair:'where',caught:'how',pined:'detail',saved:'hz',hurt:'k',ranaway:'note',postcard:'line',madeart:'',rumor:'what',bet:'what',haunted:'sign',owed:'why',paidup:'how',vow:'what',vowkept:'what',vowbroke:'what',ill:'k',evicted:'why',contest:'what',obsess:'what',obsessed:'what',foundling:'tok',alias:'why',refused:'how',jilted:'why',mail:'what',buriedbox:'oath',informed:'of',questioned:'of',signal:'code',wish:'what',lent:'what',killed:'how',willquarrel:'over',oldgrudge:'act',pub:'k',towar:'k',fromwar:'how',first:'what',wed:'kind',built:'k',razed:'k',left:'why',
+  tune:'k',herb:'k',face:'k',alive:'k',watch:'k',sawbit:'k',saw:'k',tree:'k',metsam:'said',golddig:'k',sin:'v',oath:'v',slip:'v',singame:'v',stranger:'v',hidhalf:'v',toldstray:'v',misread:'v',holiday:'v',matched:'v',apology:'v',ghosttells:'v',stayed:'v',feudstart:'over',feudtruth:'over',feudnobody:'over',sat:'why',feudduel:'out',sentence:'how',klost:'how',kfound:'how',kmuseum:'fake',kheist:'fake',samebuilding:'k',boxopened:'key',keepnight:'kk',leap:'k',monument:'form'};
 /* "a.footsteps text" is a line for role a when the quarrel is about footsteps; "vt>" in front of a line keeps it to those years */
 function BANK(src){let cur=null;for(const ln of src.split('\n')){const s=ln.trim();if(!s||s.startsWith('#'))continue;if(s[0]==='='){const k=s.slice(1).trim();cur=TX[k]=TX[k]||{};continue}
-  const i=s.indexOf(' ');const key=s.slice(0,i);let tx=s.slice(i+1).trim(),er='';const m=/^([vtscmykf0-9]+)>/.exec(tx);if(m){er=m[1].replace('c','12345');tx=tx.slice(m[0].length).trim()}
+  const i=s.indexOf(' ');const key=s.slice(0,i);let tx=s.slice(i+1).trim(),er='';const m=/^([vtscmykfghwzex0-9]+)>/.exec(tx);if(m){er=m[1].replace('c','12345');tx=tx.slice(m[0].length).trim()}
   for(const k of key.split(','))(cur[k]=cur[k]||[]).push({tx,er,need:needs(tx)})}}
 const RTOK=/\{([a-z]+)!?(?:\.[a-zA-Z]+)?\}/g,ROLES=new Set('a b c d g h k ma pa hero fled saved win kids'.split(' '));
 function needs(tx){const o=[];if(typeof tx==='string')tx.replace(RTOK,(_,k)=>{if(ROLES.has(k)&&!o.includes(k))o.push(k);return''});return o}
-const LISTS={};const LIST=(k,src)=>{LISTS[k]=src.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const m=/^([vtscmykf0-9]+)>/.exec(s);return{tx:m?s.slice(m[0].length).trim():s,er:m?m[1].replace('c','12345'):'',need:[]}})};
+const LISTS={};const LIST=(k,src)=>{LISTS[k]=src.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const m=/^([vtscmykfghwzex0-9]+)>/.exec(s);return{tx:m?s.slice(m[0].length).trim():s,er:m?m[1].replace('c','12345'):'',need:[]}})};
+/* things people would not say there */
+const NOTHERE={g:/credit|\brent\b|landlord|\bdebt|brand|\bboss|\bsell|\bsold|invoice|promot/i,z:/credit|\brent\b|landlord|\bdebt|promot|\bboss/i,h:/credit|brand|promot/i};
 /* choose a line: right years, all its people present, not already used on this page; lines written for these years are likelier */
-function choose(A,x,used){if(!A||!A.length)return null;const c=[];let tot=0;for(let i=0;i<A.length;i++){const l=A[i];if(l.er&&!l.er.includes(x.m))continue;if(l.need.length&&x.e&&l.need.some(k=>!x.e.r[k]))continue;let w=(l.er?2.2:1)*(l.sp||1);if(used&&used.has(l))w*=.02;c.push([l,w]);tot+=w}
+function choose(A,x,used){if(!A||!A.length)return null;const c=[];let tot=0;const mb=BASEC[x.m];for(let i=0;i<A.length;i++){const l=A[i];let ew=1;if(l.er){if(l.er.includes(x.m))ew=mb?4:2.2;else if(mb&&l.er.includes(mb)&&!(NOTHERE[x.m]&&NOTHERE[x.m].test(l.tx)))ew=.8;else continue}else if(NOTHERE[x.m]&&NOTHERE[x.m].test(l.tx))continue;if(l.need.length&&x.e&&l.need.some(k=>!x.e.r[k]))continue;let w=ew*(l.sp||1);if(used&&used.has(l))w*=.02;c.push([l,w]);tot+=w}
   if(!c.length)return null;let q=x.r()*tot;for(const[l,w]of c)if((q-=w)<0){if(used)used.add(l);return l}return c[c.length-1][0]}
 /* all the lines a role could say about an event */
 function linesFor(e,role){const b=TX[e.ty];if(!b)return[];const k=DK[e.ty],v=k?e.x[k]:undefined;const A=(b[role]||[]).slice();if(v!==undefined&&b[role+'.'+v])for(const l of b[role+'.'+v])A.push({tx:l.tx,er:l.er,need:l.need,sp:3,src:l});return A}
@@ -39,15 +42,18 @@ function speak(x,role,used){const A=linesFor(x.e,role);if(!A.length)return null;
 /* ---------- filling a line in ----------
    x = {W, e, me: who is writing (or null for the record), t, m, r, said:Set of people already introduced} */
 const PR={he:['she','he'],him:['her','him'],his:['her','his'],hers:['hers','his'],himself:['herself','himself'],He:['She','He'],His:['Her','His'],kid:['girl','boy'],son:['daughter','son'],sis:['sister','brother'],man:['woman','man'],wife:['wife','husband'],lad:['lass','lad'],mam:['mother','father']};
-function fill(tpl,x){let s=tpl;
+/* some people don't use capitals, and mean it */
+const LOWER=/^[a-z]|(^|[\s"(])i[\s',.]|[a-z]\. [a-z]/;
+function fill(tpl,x){const s=fillIn(tpl,x);return LOWER.test(tpl)?tidy(s):sentence(s,x)}
+const tidy=s=>s.replace(/  +/g,' ').replace(/\bone (year|hour|week|day|month|vote|line|time)s\b/g,'one $1').replace(/,(\u0003?),/g,',$1').replace(/,(\u0003?)([.;:!?])/g,'$1$2').replace(/\b(Co|Mrs|Mr|St)\.(\u0003?)\.(?!\.)/g,'$1.$2').replace(/\b([Tt]he) (\u0001[^\u0002]*\u0002)?[Tt]he /g,'$1 $2');
+function fillIn(tpl,x){let s=tpl;
   for(let i=0;i<14&&s.indexOf('[')>=0;i++){const n=s.replace(/\[([^\[\]]*)\]/g,(_,a)=>{const A=a.split('|');return A[Math.floor(x.r()*A.length)]});if(n===s)break;s=n}
   s=s.replace(/_([^_{}]+)_/g,'\u0004$1\u0005');
   for(let i=0;i<5&&s.indexOf('@')>=0;i++)s=s.replace(/@(\w+)@/g,(_,k)=>{const l=choose(LISTS[k],x,x.used);let q=l?l.tx:'';for(let j=0;j<8&&q.indexOf('[')>=0;j++)q=q.replace(/\[([^\[\]]*)\]/g,(_,a)=>{const A=a.split('|');return A[Math.floor(x.r()*A.length)]});return q});
-  s=s.replace(/\{([^{}]+)\}/g,(_,k)=>tok(k,x));
-  return sentence(s,x)}
+  return s.replace(/\{([^{}]+)\}/g,(_,k)=>tok(k,x)).replace(/(^|[\s"(\u0002])_([^_\n]+)_(?=[\s.,;:!?")\u0003]|$)/g,'$1\u0004$2\u0005')}
 function sentence(s,x){ // capitals at the start of sentences, through links
-  return s.replace(/(^|[.!?]["')\u0005]?\s+|\n\s*)(\u0001[^\u0002]*\u0002|[“"'(\u0004])?([a-z])/g,(m,a,b,c)=>a+(b||'')+c.toUpperCase())}
-let tok=function(k,x){const{W,e,t}=x;const bang=k.endsWith('!');if(bang)k=k.slice(0,-1);
+  return tidy(s).replace(/(^|[.!?][)\u0005]?\s+|\.["']\s+|\n\s*)(\u0001[^\u0002]*\u0002|[“"'(\u0004])?([a-z])/g,(m,a,b,c)=>a+(b||'')+c.toUpperCase())}
+let tok=function(k,x){const{W,e,t}=x;if(k[0]==='y'&&/^y[-+=]\d+$/.test(k))return String(k[1]==='='?Math.floor(yr(W,+k.slice(2))):Math.floor(t)+(+k.slice(1)));const bang=k.endsWith('!');if(bang)k=k.slice(0,-1);
   let m=/^([a-z]+)\.([a-zA-Z]+)$/.exec(k);let role=m?m[1]:k,form=m?m[2]:'';
   if(role==='x')return String(XN(form,x));
   if(role==='me'){const p=x.me;if(!p)return'I';return form?formOf(x,p,form):nmAt(W,p,t).join(' ').trim()}
@@ -62,15 +68,15 @@ let tok=function(k,x){const{W,e,t}=x;const bang=k.endsWith('!');if(bang)k=k.slic
     case'shop':return e&&e.g&&W.G[e.g]?lk('g'+e.g,orgName(W,W.G[e.g],t)):e&&e.x.nm||'the shop';
     case'house':{const u=x.me?homeAt(W,x.me,t):null;return u?lk('b'+u.b,bname(W,W.B[u.b],t)):'the house'}
     case'season':return season(t);case'msur':return W.house.mill.sur;case'osur':return W.house.orchard.sur;case'hsur':return W.house.hearth.sur;case'lsur':return W.house.heal.sur;
-    case'tune':return W.sg.tune?lk('s'+W.sg.tune.id,tuneAt(W,t)):'the tune';case'starter':return W.sg.starter?lk('s'+W.sg.starter.id,W.sg.starter.x.nm):'the starter';
+    case'tune':return W.sg.tune?lk('s'+W.sg.tune.id,tuneAt(W,t)):'the tune';case'starter':return W.sg.alive&&W.sg.alive.x.kind==='starter'?lk('s'+W.sg.alive.id,W.sg.alive.x.nm):'the starter';
     case'pub':return e?lk('e'+e.id,PUBN[e.x.k]):''}
   return x[k]!==undefined?String(x[k]):''};
-const TUNEN=(W,t)=>{let n='';for(const i of W.sg.tune.ev){const e=W.E[i];if(e.t>t)break;if(e.x.nm)n=e.x.nm}return n};
+const TUNEN=(W,t)=>{let n='';if(W.sg.tune)for(const i of W.sg.tune.ev){const e=W.E[i];if(e.t>t)break;if(e.x.nm)n=e.x.nm}return n};
 const tuneAt=(W,t)=>TUNEN(W,t)||'that tune';
 function XN(k,x){const v=x.e.x[k];return v===undefined?'':v}
 const PGN=p=>p.g==='f'?0:1;
 let formOf=function(x,p,f){const{W,t}=x;if(PR[f])return PR[f][PGN(p)];const[a,b]=nmAt(W,p,t);
-  switch(f){case'f':return lk('p'+p.id,a);case'l':return lk('p'+p.id,b||a);case'full':return lk('p'+p.id,(a+' '+b).trim());case'mr':return lk('p'+p.id,mr(W,p,t,x.m));case'job':return jobAt(p,t)||'neighbor';case'age':return String(ageAt(p,t));case'agew':return numw(ageAt(p,t));case'lit':return lk('p'+p.id,'little '+a);case'nm':return a;case'sur':return b||a;
+  switch(f){case'f':return lk('p'+p.id,a);case'l':return lk('p'+p.id,b||a);case'full':return lk('p'+p.id,(a+' '+b).trim());case'mr':return lk('p'+p.id,mr(W,p,t,x.m));case'job':return jobAt(p,t)||'neighbor';case'age':return String(ageAt(p,t));case'agew':return numw(ageAt(p,t));case'lit':return lk('p'+p.id,'little '+a);case'nm':return a;case'sur':return b||a;case'surs':return plur(b||a);
     case'handle':return lk('p'+p.id,handle(p));case'real':return p.alias||a}return a};
 /* names change with marriages; this is what they were called then */
 function nmAt(W,p,t){let l=p.l;if(p.nh){l=p.nh[0][1];for(const[y,s]of p.nh)if(y<=t)l=s}return[p.f,l]}
@@ -106,10 +112,11 @@ function who(x,p,bang){const{W,me,t,m}=x;const[f,l]=nmAt(W,p,t),fl=(f+' '+l).tri
   if(!me)return first||x.fullnames?L(fl):L(x.short===0?fl:(x.r()<.5||!l?f:x.m&&'sv1t'.includes(x.m)&&t-p.b>16?mr(W,p,t,x.m):f));
   if(p===me)return'me';
   const R=relOf(W,me,p,t),my=(w,n)=>L(first?`my ${w} ${n||f}`:f);
-  if(R){if(KINW[R])return L(x.r.k(KINW[R][m]||['my '+R]));
+  if(R){if(KINW[R])return L(x.r.k(KINW[R][m]||KINW[R][BASEC[m]]||['my '+R]));
     switch(R){case'wife':case'husband':return L(first&&x.r()<.55?(x.r()<.5?`my ${R}`:`my ${R} ${f}`):f);case'latewife':case'latehusband':return L(first?`my poor ${f}`:f);case'ex':return L(can(W,t)>1950?`my ex, ${f},`.replace(/,$/,first?',':''):f);
       case'son':case'daughter':return L(t-p.b<7?(x.r()<.5?'little '+f:f):first&&x.r()<.5?`our ${f}`:f);case'brother':case'sister':return my(R);case'aunt':case'uncle':return L(cap(R)+' '+f);case'niece':case'nephew':case'cousin':case'grandson':case'granddaughter':return my(R);
       case'mil':return L(first?`my ${'12345m'.includes(m)?'mother-in-law':'husband\'s mother'.replace('husband',me.g==='f'?'husband':'wife')}`:mr(W,p,t,m));case'fil':return L(first?'my father-in-law':mr(W,p,t,m))}}
+  if(p.vanish)return L(first&&x.r()<.3?fl:f);
   const k=relTo(me,p),a=t-p.b,close=k&&/friend|best|love|lover|raised|mentor|pupil|nod/.test(k.k)&&k.t<=t;let s;
   if(a<14)s=first&&l?`${x.r()<.5?'little ':''}${fl}`:f;
   else if(close&&k.k==='nod'&&!x.named)s=first?NODN[x.r.i(NODN.length)]:f;
@@ -120,6 +127,14 @@ function who(x,p,bang){const{W,me,t,m}=x;const[f,l]=nmAt(W,p,t),fl=(f+' '+l).tri
   else s=first?fl:f;
   let o=L(s);if(bang&&first&&x.r()<.42){const c=epithet(W,p,t,x);if(c)o+=`, ${c},`}return o}
 const NODN=['the one I nod to'];
+/* a few words to place somebody by, the first time they come up; only what the whole street would know */
+const EPI={vanished:{b:'whose {k} never came home'},feudburn:{b:'whose barn burned'},feudwell:{b:'whose well went bad'},foundling:{a:'who was left on a step as a baby'},contest:{win:'who never lets you forget that prize',a:'who never lets you forget that prize'},refused:{a:'who was turned down in front of everyone'},jilted:{b:'who was left at the church'},caught:{a:'who was caught that time'},saved:{a:'who went in after somebody and came out with them',b:'who nearly drowned, or whatever it was'},madeart:{a:'who makes things'},obsess:{a:'who has only the one subject'},obsessed:{a:'who has only the one subject'},heropublic:{a:'the hero'},novel:{a:'the writer'},birdcame:{a:'who has the parrot'},holdout:{a:'who would not sell'},kmuseum:{a:'whose old thing is in the museum'},evicted:{a:'who lost the place'},closed:{a:'whose shop closed'},opened:{a:'who opened the shop'},hurt:{a:'with the limp'},deer:{a:'who saw the deer'},camehome:{a:'who came back'},feudduel:{a:'who fought the duel'},capsuleopen:{b:'who read out the letters'},cleared:{a:'who found that paper'},headstolen:{},bannsrefused:{a:'who never married',b:'who never married'},fromwar:{a:'who came back from it'},first:{a:'who had the first {w} anyone ever saw'}};
+function epithet(W,p,t,x){const r=x.r,o=[];const j=jobAt(p,t);if(j&&!/^(child|none|at home|retired)/.test(j))o.push([/^(works|lives)/.test(j)?'who '+j:'the '+j,1.4]);
+  const me=x.me;if(me){const u=homeAt(W,me,t),q=homeAt(W,p,t);if(u&&q&&u!==q){if(u.b===q.b){const d=(q.fl||0)-(u.fl||0);o.push([d>1?`up on ${FLOORW(q.fl)}`:d===1?'upstairs':d<0?'downstairs':'across the landing',2.4])}else{const a=W.B[u.b],b=W.B[q.b];if(a.row===b.row&&Math.abs(a.lot-b.lot)<=3&&a.fl<3)o.push(['next door but one'.slice(0,Math.abs(a.lot-b.lot)>a.cw?99:9),1.6])}}}
+  const w=widowedAt(W,p,t);if(w&&t-w.d<4)o.push([`who buried ${w.f} ${t-w.d<1.2?'this year':'not long since'}`,1.5]);
+  for(const i of p.ev){const e=W.E[i];if(!e||e.t>=t||t-e.t>30||e.s)continue;const d=EPI[e.ty];if(!d)continue;for(const k in d)if(e.r[k]===p.id){let s=d[k];if(s.includes('{k}')){const q=W.P[e.r.a];s=s.replace('{k}',q?(q.ma===p.id||q.pa===p.id?(q.g==='f'?'girl':'boy'):q.g==='f'?'wife':'husband'):'child')}if(s.includes('{w}'))s=s.replace('{w}',e.x.what||'one');o.push([s,2])}}
+  if(!o.length)return'';return r.w(o)}
+const FLOORW=n=>['the ground floor','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'][n]||String(n);
 /* ---------- a plain sentence for anything that happened ---------- */
 function capt(W,e,o={}){const r=mk(hx(e.id,17,o.v||0));const x={W,e,me:null,t:e.t,m:med(W,e.t),r,said:new Set(),fullnames:o.full===undefined?1:o.full};const A=linesFor(e,'s');const l=choose(A,x);let s=l?fill(l.tx,x):`${e.ty}: ${Object.keys(e.r).map(k=>Array.isArray(e.r[k])?'':full(W.P[e.r[k]])).join(', ')}`;return s.replace(/,([.,;:!?])/g,'$1')}
 const TOPN={stone:'the boundary stone',pig:'the pig',well:'the well',grain:'short measure of grain',axe:'a borrowed axe',oath:'an oath',smoke:'the smoke',hedge:'the hedge',cart:'the cart',dog:'the dog',pew:'the pew',debt:'four shillings',hat:'a hat',drain:'the drain',soot:'the soot',piano:'the piano',washing:'the washing line',stairs:'whose turn it is to wash the stairs',boarder:'the boarder',cat:'the cat',coal:'the coal',

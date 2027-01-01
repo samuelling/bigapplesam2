@@ -194,13 +194,13 @@ function simYear(W){
 function*history(W){
   W.y=1584;found(W);plan(W);if(W.sagas)W.sagas(W);houseAll(W);
   const end=Math.floor(W.EB[8]);
-  for(let y=1584;y<=end+42;y++){W.y=y;if(y===W.EB[5])for(const p of W.P)if(p){p.s5=p.star;p.g5=p.sgs?p.sgs.length:0}if(y===end-1)ending(W,y+.72);simYear(W);W.bld.push(W.live.length);if((y&3)===3&&y<end)yield y}
+  for(let y=1584;y<=end+42;y++){W.y=y;if(y===W.EB[5]-1)for(const p of W.P)if(p){p.s5=p.star;p.g5=p.sgs?p.sgs.length:0}if(y===end-1)ending(W,y+.72);simYear(W);W.bld.push(W.live.length);if((y&3)===3&&y<end)yield y}
   finish(W);yield end}
 /* how it ends: most go, one stays with the one who can't */
 function ending(W,t){
   const r=W.R,L=W.live.filter(p=>p.d0>t+.1&&!p.cam);if(!L.length){newcomers(W,2);return ending(W,t)}
   const v=W.sg&&W.sg.sin?W.sg.sin.x.v:'left';const by=(f,s)=>{const A=L.filter(f);return A.length?A.reduce((a,b)=>s(b)>s(a)?b:a):null};
-  let b=v==='spring'?by(p=>t-p.b>38,p=>p.b*-1):by(p=>t-p.b<15&&t-p.b>4,p=>-Math.abs(t-p.b-9));
+  let b=v==='spring'||v==='graves'?by(p=>t-p.b>38,p=>p.b*-1):by(p=>t-p.b<15&&t-p.b>4,p=>-Math.abs(t-p.b-9));
   if(!b){const g=r()<.5?'f':'m';b=person(W,{f:firstName(r,g,2225,null),l:L[0].l,g,b:t-r.r(6,11),tr:newTraits(r),look:newLook(r,null,null,FOLK[0]),cl:0,folk:FOLK[0]});b.arr=t-4;b.lit=1;enter(W,b,t-4);household(W,[b],t-4);const e=ev(W,'arrived',t-4,{a:b},{w:3,x:{from:'the road',why:'nobody asked',folk:'hill'}});b.are=e.id}
   const a=by(p=>p!==b&&t-p.b>12&&t-p.b<66,p=>p.star+p.tr[WARM]/8+h1(p.id,5)*3)||by(p=>p!==b,p=>p.star)||newStayer(W,b,t);
   a.stay=b.stay=1;a.d0=Math.max(t+r.r(9,15),a.d0>t+22?t+15:0);b.d0=t+80;b.lit=1;a.lit=1;a.nowed=b.nowed=1;a.star+=8;b.star+=8;

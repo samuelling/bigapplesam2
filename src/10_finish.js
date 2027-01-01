@@ -36,25 +36,21 @@ function haunting(W,r){
 
 /* ---------- a counting rhyme, every line of it something that happened ---------- */
 function rhyme(W,r){
-  const E=k=>{const s=W.sg[k];return s?s.ev.map(i=>W.E[i]):[]},one=(k,ty)=>E(k).find(e=>e.ty===ty)||null,pub=k=>W.pubs&&W.pubs[k]?W.E[W.pubs[k]]:null;const L=[];
-  const add=(e,a,b)=>{if(e)L.push([e.id,a,b])};const v=W.sg.sin?W.sg.sin.x.v:'';const sn=one('sin','sin');
-  /* [event, ending in "-ell/-ide/…" pairs]: each candidate carries a rhyme sound */
-  const C=[];const c=(e,snd,tx)=>{if(e)C.push({e:e.id,snd,tx})};
-  if(v==='left'){c(sn,'one','for the girl that they left by the stone');c(sn,'ed','for the girl and her three loaves of bread')}
-  if(v==='spring'){c(sn,'ell','for the woman who lived at the well');c(sn,'ow','for the woman asleep in the snow')}
-  if(v==='brother'){c(sn,'ame','for the brother who took back the name');c(sn,'ed','for the brother who lay down for dead')}
-  c(one('hanged','hanged'),'ee','for the stranger who swung from the tree');c(one('hanged','hanged'),'ope','for the stranger who came to the rope');
-  c(one('bell','belllost'),'ell','for the river that swallowed the bell');c(one('bell','bellcast'),'ed','for the bell with the names of the dead');
-  c(pub('wolves'),'oor','for the wolf with its foot in the door');c(pub('wolves'),'ow','for the eyes going by in the snow');
-  c(pub('sickness'),'ed','for the sickness that sat on the bed');c(pub('sickness'),'oor','for the cross that they chalked on the door');c(pub('flood'),'ee','for the river that thought it was sea');
-  c(one('lamp','vanished'),'ight','for the child who went out in the night');c(one('lamp','lamplit'),'ight','for the lamp that is always alight');c(one('lamp','vanished'),'one','for the child who went walking alone');
-  c(one('feud','feudstart'),'ight',{stone:'for the stone that began the whole fight',cow:'for the cow that began the whole fight',dog:'for the dog that began the whole fight',goose:'for the goose that began the whole fight',bell:'for the bell that began the whole fight',promise:'for the promise that turned to a fight'}[W.sg.feud.x.over]);
-  c(one('feud','feudburn'),'ame','for the barn that went up in a flame');c(one('treasure','goldtruth'),'old','for the fool who goes digging for gold');c(pub('wolves'),'old','for the winter that died of the cold');c(one('starter','starter'),'ed','for the baker who never was dead');
-  c(one('herb','herb'),'oor','for the weed by the healing-wife\'s door');c(one('tune','tune'),'ow','for the tune that I don\'t seem to know');
+  const tl=yr(W,1862),pub=k=>W.pubs&&W.pubs[k]&&W.E[W.pubs[k]].t<tl?W.E[W.pubs[k]]:null;const C=[];const c=(e,...L)=>{if(e&&e.t<tl)for(const[snd,tx]of L)C.push({e:e.id,snd,tx})};
+  const fam=(f,g)=>{for(const s of W.saga)if(s.fam===f)g(s,(ty,k)=>{for(const i of s.ev){const e=W.E[i];if(e.ty===ty&&(k===undefined||e.x.k===k||e.x.how===k))return e}return null})};
+  fam('sin',(s,o)=>c(o('sin'),...({left:[['one','for the girl that they left by the stone'],['ed','for the girl and her three loaves of bread']],spring:[['ell','for the woman who lived at the well'],['ow','for the woman asleep in the snow']],brother:[['ame','for the brother who took back the name'],['ed','for the brother who lay down for dead']],lots:[['ow','for the shortest of straws in the snow'],['ed','for the man who went off without bread']],graves:[['ed','for the stones that they took from the dead'],['one','for whoever is under the stone']],seed:[['oor','for the woman who asked at the door'],['ow','for the half that they still of it owe']]}[s.x.v]||[])));
+  fam('wrong',(s,o)=>{const n=o('sentence');if(!n)return;c(n,...({tree:[['ee','for the stranger who swung from the tree'],['ope','for the stranger who came to the rope']],out:[['old','for the stranger sent out in the cold'],['oor','for the stranger they put to the door']],ship:[['ee','for the stranger they sent to the sea']],life:[['ight','for the man who is kept from the light']],paper:[]}[n.x.how]||[]))});
+  fam('bell',(s,o)=>{c(o('belllost'),['ell','for the river that swallowed the bell']);c(o('bellcast'),['ed','for the bell with the names of the dead'],['ame','for the bell that remembers your name'])});
+  fam('absence',(s,o)=>{const k=s.x.rel==='child'?'child':'one';c(o('vanished'),['ight',`for the ${k} who went out in the night`],['one',`for the ${k} who went walking alone`]);c(o('keepfirst'),...({lamp:[['ight','for the lamp that is always alight']],place:[['oor','for the plate that is laid by the door']],gate:[['ight','for the gate that is open all night']],bell:[['ell','for the dusk and the lady\'s handbell']],chair:[['oor','for the chair that she sets by the door']],song:[['ow','for the whistle, three notes and then low']]}[s.x.kk]||[]))});
+  fam('feud',(s,o)=>{c(o('feudstart'),['ight',`for the ${s.x.over} that began the whole fight`]);c(o('feudburn'),['ame','for the barn that went up in a flame']);c(o('feudduel'),['ee','for the two men who murdered a tree']);c(o('feudwell'),['ell','for the salt that they put down the well'])});
+  fam('buried',(s,o)=>c(o('goldtruth'),['old','for the fool who goes digging for gold'],['ight','for the lantern, the spade, and the night']));
+  fam('alive',(s,o)=>c(s.ev.length?W.E[s.ev[0]]:null,...({starter:[['ed','for the jar that must always be fed']],fire:[['old','for the fire that has never gone cold']],soup:[['ot','for whatever is left in the pot'],['old','for the soup that is nine winters old']]}[s.x.kind]||[])));
+  fam('remedy',(s,o)=>{c(o('herb','found'),['oor','for the weed by the healing-wife\'s door']);c(o('herb','witch'),['ame','for the witch who would not say her name'])});fam('tune',(s,o)=>c(o('tune'),['ow','for the tune that I don\'t seem to know']));fam('bargain',(s,o)=>c(o('rentset'),['oor','for the rent that is brought to the door']));fam('keepsake',(s,o)=>c(o('klost'),['ow','for the thing that went into the snow']));fam('swap',(s,o)=>c(o('swapped'),['ed','for the baby who slept the wrong bed']));fam('map',(s,o)=>c(o('mapdrawn'),['ee','for the street that there never will be']));fam('banns',(s,o)=>c(o('bannsrefused'),['ed','for the two that the parson won\'t wed']));fam('parrot',(s,o)=>c(o('birdcame'),['ot','for the bird that says things that are not']));
+  c(pub('wolves'),['oor','for the wolf with its foot in the door'],['ow','for the eyes going by in the snow'],['old','for the winter that died of the cold']);c(pub('sickness'),['ed','for the sickness that sat on the bed'],['oor','for the cross that they chalked on the door']);c(pub('flood'),['ee','for the river that thought it was sea']);c(pub('murrain'),['one','for the cow that lay down like a stone']);c(pub('cold1'),['ow','for the summer that came in with snow'],['old','for the August that came in so cold']);c(pub('lights'),['ight','for the fire in the sky in the night']);c(pub('pox'),['ot','for the lady who scratches a lot']);c(pub('comet'),['ight','for the star with a tail in the night']);c(pub('fire'),['ame','for the street that went up in a flame']);c(pub('elephant'),['ee','for the elephant looking at me']);c(pub('frostfair'),['ot','for the pie on the ice that was hot'],['old','for the fair on the ice in the cold']);c(pub('riot'),['ed','for the riot, a shilling, and bread']);
   const by={};for(const x of C)(by[x.snd]=by[x.snd]||[]).push(x);let pairs=[];for(const k in by){const A=r.sh(by[k]);for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++)if(A[i].e!==A[j].e)pairs.push([A[i],A[j],r()])}
   pairs.sort((a,b)=>b[2]-a[2]);const used=new Set(),pick=[];for(const[a,b]of pairs){if(used.has(a.e)||used.has(b.e)||pick.some(p=>p[0].snd===a.snd))continue;pick.push([a,b]);used.add(a.e);used.add(b.e);if(pick.length===3)break}
   if(!pick.length)return;const N=['One','Two','Three','Four','Five','Six'];let n=0;const lines=[];for(const[a,b]of pick)for(const x of[a,b]){lines.push({n:N[n]+' ',tx:x.tx,e:x.e});n++}
-  const tmax=Math.max(...lines.map(l=>W.E[l.e].t));const s=saga(W,'rhyme','A counting rhyme',{lines,out:r.k(['and out goes the one with the light','and out you go into the snow','and you are the one who must stay','and nobody\'s counting but you'])});
+  const tmax=Math.max(...lines.map(l=>W.E[l.e].t));const s=saga(W,'rhyme','A counting rhyme',{lines,out:r.k(['and out goes the one with the light','and out you go into the snow','and you are the one who must stay','and nobody\'s counting but you','and round and round and it\'s you','and the last one is holding the door'])});
   const ys=[tmax+9,...[1752,1841,1899,1958,1998,2058,2126,2209].map(y=>yr(W,y))].filter(y=>y>=tmax+5);
   for(const y of ys){const t=y+(h1(W.seed,78,Math.floor(y))-.5)*8;const A=peopleAt(W,t,p=>t-p.b>5&&t-p.b<12);if(!A.length)continue;const a=notable(W,A,mk(hx(W.seed,77,Math.floor(y))),s,t);sev(W,s,'rhyme',t,{a},{sw:1,w:4,c:s.ev.length?undefined:lines[0].e})}}
 
@@ -68,9 +64,9 @@ const star1=(W,uid,t)=>W.U[uid].occ.reduce((a,o)=>o[1]<=t&&o[2]>t?Math.max(a,sta
 
 /* ---------- one line of brindle dogs ---------- */
 const DOGN={v:sp('Biter Moll Captain Ruff Tansy Gyp Nettle Turk Bran'),t:sp('Juno Pompey Towser Sable Caesar Fan Ranger Duchess'),s:sp('Prince Nell Bounce Jip Flossie General Patch Queenie'),c:sp('Skipper Rusty Duke Peanut Sparky Ginger Lucky Checkers Biscuit Waffles'),m:sp('Mochi Pixel Oat Beans Pickle Tofu Noodle'),y:sp('Error Diesel Volt Sixer Null Gasket'),k:sp('Dog Ash Tin Bones Wolf Friend')};
-function dogs(W,r){const D=W.dogs=[];const s=saga(W,'dogs','The brindle dogs',{});let own=W.leader,t=1584.3,nm=W.sg.treasure?W.sg.treasure.x.dog:r.k(DOGN.v),i=0;
+function dogs(W,r){const D=W.dogs=[];const s=saga(W,'dogs','The brindle dogs',{});let own=W.leader,t=1584.3,nm=W.sg.buried&&W.sg.buried.x.what==='dog'?W.sg.buried.x.dog:r.k(DOGN.v),i=0;
   while(t<W.EB[8]-3&&i<140){const life=r.r(9,14);D.push({i,t0:t-1,t1:t+life,nm,own:own?own.id:0});const e=sev(W,s,'pup',t,{a:own,b:i&&D[i-1].own&&W.P[D[i-1].own]!==own?W.P[D[i-1].own]:null},{sw:.4,w:2,c:s.ev.length?undefined:0,x:{i,nm}});D[i].e=e.id;
-    const t2=t+r.r(5,8.5);let n=null;if(own&&own.d>t2&&!own.left){const q=r();const A=q<.42?neighborsAt(W,own,t2).filter(p=>t2-p.b>7):q<.7?own.rel.filter(x=>x.t<=t2).map(x=>W.P[x.q]).filter(p=>p.b<t2-7&&p.d>t2&&(!p.left||p.left>t2)&&(!p.arr||p.arr<t2)&&p.homes.length):own.ch.map(c=>W.P[c]).filter(p=>p.b<t2-6&&p.d>t2&&(!p.left||p.left>t2));if(A.length)n=r.k(A)}
+    const t2=t+r.r(5,8.5);let n=null;if(own&&own.d>t2&&(!own.left||own.left>t2)){const q=r();const A=q<.42?neighborsAt(W,own,t2).filter(p=>t2-p.b>7):q<.7?own.rel.filter(x=>x.t<=t2).map(x=>W.P[x.q]).filter(p=>p.b<t2-7&&p.d>t2&&(!p.left||p.left>t2)&&(!p.arr||p.arr<t2)&&p.homes.length):own.ch.map(c=>W.P[c]).filter(p=>p.b<t2-6&&p.d>t2&&(!p.left||p.left>t2));if(A.length)n=r.k(A)}
     if(!n||n===own){const A=own&&homeAt(W,own,t2-1)?neighborsAt(W,own,Math.min(t2,own.d-.1),1).filter(p=>p.d>t2&&t2-p.b>6&&(!p.left||p.left>t2)):[];n=A.length?r.k(A):null}
     if(!n){const A=peopleAt(W,t2,p=>t2-p.b>7&&t2-p.b<70);n=A.length?notable(W,A,r,s,t2):null}
     if(!n)break;own=n;t=t2;nm=r.k(DOGN[eraC(W,t)]||DOGN.k);i++}
@@ -96,8 +92,8 @@ function smallThings(W){
 
 /* ---------- Sam ---------- */
 function sams(W,r){const s=W.sg.sam||saga(W,'sam','The same man',{});
-  for(const p of W.sams||[]){const a=Math.max(1584.6,p.arr),b=Math.min(p.left||p.d,W.EB[8]+12),n=5+r.i(4);
-    for(let i=0;i<n;i++){const t=a+1+(b-a-2)*(i+r())/n;const A=peopleAt(W,t,q=>t-q.b>6&&!q.cam&&q.star>1);const B=A.length?A:peopleAt(W,t,q=>t-q.b>6&&!q.cam);if(!B.length)continue;
+  for(const p of W.sams||[]){const a=Math.max(1584.6,p.arr),b=Math.min(p.left||p.d,W.EB[8]+12);let i=0;
+    for(let t=a+1;;i++){const r=mk(hx(W.seed,940,p.sam,i));t+=r.r(i?6:1,i?17:8);if(t>b-1)break;const A=peopleAt(W,t,q=>t-q.b>6&&!q.cam&&starAt(W,q,t)>1);const B=A.length?A:peopleAt(W,t,q=>t-q.b>6&&!q.cam);if(!B.length)continue;
       const q=notable(W,B,r,s,t);sev(W,s,'metsam',t,{a:q,b:p},{sw:.8,w:3,c:0,lot:lotAt(W,0,-1).i,x:{said:r.i(12),i:p.sam}})}}
   W.samCount=3+W.cyc+hx(W.seed,3)%38;
   /* he was there */const seen=[];for(const g of W.saga)for(const i of g.ev){const e=W.E[i];if(e.w>=6&&g.k!=='sam')seen.push(i)}for(const k in W.pubs)if(!seen.includes(W.pubs[k]))seen.push(W.pubs[k]);W.samSaw=[...new Set(seen)].sort((a,b)=>W.E[a].t-W.E[b].t)}
@@ -108,23 +104,24 @@ function bark(W,r){const C=[];for(const u of W.N)if(u&&u.t>yr(W,1600)&&u.t<W.EB[
   for(const e of W.E)if(e&&(e.ty==='affair'||e.ty==='pined')&&h1(e.id,32)<.03)C.push({t:e.t+.2,a:e.r.a,b:e.r.b,k:e.ty,e:e.id});
   C.sort((a,b)=>a.t-b.t);W.bark=C;
   const s=saga(W,'tree','The apple tree',{});const B=W.EB,A=(t,f)=>{const P=peopleAt(W,t,p=>t-p.b>7&&(!f||f(p)));return P.length?notable(W,P,mk(hx(W.seed,930,Math.floor(t))),s,t):null};
-  for(const[t,k,f]of[[1585.3,'planted',null],[yr(W,1601.7),'fruit',p=>yr(W,1601)-p.b<14],[B[1]+(B[2]-B[1])*.9,'split'],[B[2]+(B[3]-B[2])*.5,'graft'],[B[3]+(B[4]-B[3])*.3,'railing'],[B[4]+(B[5]-B[4])*.35,'bench'],[B[4]+(B[5]-B[4])*.72,'chained'],[B[5]+(B[6]-B[5])*.5,'sensors'],[B[6]+(B[7]-B[6])*.15,'dome'],[B[7]+2.3,'dome2'],[B[7]+33,'windfall']]){const a=A(t,f);if(a)sev(W,s,'tree',t+.6-(t%1)*.6,{a},{sw:1,w:k==='planted'||k==='dome2'?5:3.5,c:s.ev.length?undefined:0,lot:lotAt(W,0,-1).i,x:{k}})}}
+  for(const[t,k,f]of[[1585.3,'planted',null],[yr(W,1601.7),'fruit',p=>yr(W,1601)-p.b<14],[B[1]+(B[2]-B[1])*.9,'split'],[B[2]+(B[3]-B[2])*.5,'graft'],[B[3]+(B[4]-B[3])*.3,'railing'],[B[4]+(B[5]-B[4])*.35,'bench'],[B[4]+(B[5]-B[4])*.72,'chained'],[B[5]+(B[6]-B[5])*.5,'sensors'],...({garden:[[B[6]+(B[7]-B[6])*.15,'council']],tide:[[B[6]+(B[7]-B[6])*.15,'raft']],clockwork:[[B[6]+(B[7]-B[6])*.3,'gardener']],enough:[[B[6]+(B[7]-B[6])*.15,'council']]}[W.path]||[[B[6]+(B[7]-B[6])*.15,'dome'],[B[7]+2.3,'dome2']]),[B[7]+33,'windfall']]){const a=A(t,f);if(a)sev(W,s,'tree',t+.6-(t%1)*.6,{a},{sw:1,w:k==='planted'||k==='dome2'?5:3.5,c:s.ev.length?undefined:0,lot:lotAt(W,0,-1).i,x:{k}})}}
 
 /* ---------- things from the last time around ---------- */
 function relics(W,r){const P=W.prev;if(!P||!P.relics||!P.relics.length)return;const s=saga(W,'relic','Things in the ground',{});
   const ys=[1586,1603,1629,1668,1719,1794,1862,1909,1961,1999,2052,2119,2188];P.relics.slice(0,ys.length).forEach((q,i)=>{const t=yr(W,ys[i]+r.r(-2,5));const A=peopleAt(W,t,p=>t-p.b>8);if(!A.length)return;const a=A.reduce((x,y)=>starAt(W,y,t)*.1+h1(y.id,i+50)>starAt(W,x,t)*.1+h1(x.id,i+50)?y:x);const ob=thing(W,'relic',q.as,t,null,{to:a,tie:1,saga:'relic',x:{real:q}});sev(W,s,'relic',t,{a},{w:5,c:s.ev.length?undefined:0,o:ob,x:{i,k:q.k}})})}
 /* what this cycle leaves in the ground for the next */
-function leftovers(W){const o=[];const add=(k,as,was,t,who)=>o.push({k,as,was,t:Math.floor(t),who:who||'',town:W.town});const E=(s,ty)=>W.sg[s]?W.sg[s].ev.map(i=>W.E[i]).find(e=>e.ty===ty):null;
-  const st=E('statue','statue');if(st)add('foot','a stone foot as long as a man\'s arm','the left foot of the statue on the green',st.t,full(W.P[st.r.a]));
-  add('mirror','a flat black stone that shows your face','somebody\'s phone',2031,'');add('sign','a blue plate with white marks nobody can read','a street sign: ONE WAY',1957,'');
-  const bl=E('bell','bellcast');if(bl)add('bell','a great cup of green metal, upside down, with marks around the rim','the bell with the names of the dead in it',bl.t,full(W.P[bl.r.a]));
-  const kx=E('keybox','boxmade');if(kx)add('key','a small toothed rod','a key',kx.t,full(W.P[kx.r.a]));add('coin','a round of metal with a man\'s face worn flat','twenty-five cents',1988,'');
-  const ss=W.sg.starter;if(ss)add('jar','a jar of grey dust that smells, faintly, of bread',`the starter called ${ss.x.nm}`,1611,full(W.P[W.E[ss.ev[0]].r.a]));
-  const lp=E('lamp','lamplit');if(lp)add('lamp','a little clay boat with a burned lip','the lamp from the window',lp.t,full(W.P[lp.r.a]));
-  const bk=E('book','novel');if(bk)add('page','a leaf of something pale, covered in rows of ants',`the last page of ${W.sg.book.x.nm}`,bk.t,full(W.P[bk.r.a]));
-  add('bone','a white bone that will not burn','a plastic fork',2024,'');add('wire','a vine made of copper, growing straight down','the riser cable of the tower',1926,'');
-  const sn=W.sg.sin;if(sn)add('token',sn.x.v==='brother'?'two halves of a coin that fit':'two halves of an apple-wood token that fit','the two halves, together again',1584,'');
-  add('box','a box under the roots of an apple tree','the last box',W.E[W.lastbox?W.O[W.lastbox].ev[0]||W.lastday:W.lastday].t,full(W.P[W.last]));
-  return{seed:W.seed,cyc:W.cyc,town:W.town,last:full(W.P[W.last]),relics:mk(hx(W.seed,414)).sh(o)}}
+function leftovers(W){const o=[];const add=(k,as,was,t,who)=>o.push({k,as,was,t:Math.floor(t),who:who||'',town:W.town});const E=(f,ty,g)=>{for(const s of W.saga)if(s.fam===f)for(const i of s.ev){const e=W.E[i];if(e.ty===ty&&(!g||g(s)))return e}return null};const nm=i=>full(W.P[i]);
+  const st=E('hero','monument',s=>s.x.form==='statue');if(st)add('foot','a stone foot as long as a man\'s arm','the left foot of the statue on the green',st.t,nm(st.r.a));
+  add('mirror','a flat black stone that shows your face','somebody\'s phone',yr(W,2031),'');add('sign','a blue plate with white marks nobody can read','a street sign: ONE WAY',yr(W,1957),'');
+  const bl=E('bell','bellcast');if(bl)add('bell','a great cup of green metal, upside down, with marks around the rim','the bell with the names of the dead in it',bl.t,nm(bl.r.a));
+  const kx=E('keybox','boxmade');if(kx)add('key','a small toothed rod','a key that opened nothing anyone owned',kx.t,nm(kx.r.a));add('coin','a round of metal with a man\'s face worn flat','twenty-five cents',yr(W,1988),'');
+  const al=W.sg.alive;if(al&&al.ev.length){const a=nm(W.E[al.ev[0]].r.a);add('jar',...({starter:['a jar of grey dust that smells, faintly, of bread',`the starter called ${al.x.nm}`],fire:['a clay pot with ash in it, still faintly warm, which is not possible','the last of the fire'],soup:['a black iron pot with a ladle grown into it','the soup pot']}[al.x.kind]),W.E[al.ev[0]].t,a)}
+  const kf=E('absence','keepfirst');if(kf)add('kept',...({lamp:['a little clay boat with a burned lip','the lamp from the window'],place:['a plate nobody has ever eaten from','the plate from the extra place'],gate:['an iron hinge, oiled','the hinge of the gate that was never locked'],bell:['a small cold bell with no tongue','the handbell'],chair:['three legs of a chair','the chair by the road'],song:['a whistle made of bone, three holes','somebody\'s whistle']}[W.saga[kf.sg].x.kk]),kf.t,nm(kf.r.a));
+  const bk=E('book','novel');if(bk)add('page','a leaf of something pale, covered in rows of ants',`the last page of ${W.saga[bk.sg].x.nm}`,bk.t,nm(bk.r.a));const mp=E('map','mapdrawn');if(mp)add('map','a skin with a picture of a river on it, and lines',`the map with ${W.saga[mp.sg].x.nm} on it`,mp.t,nm(mp.r.a));
+  const ks=E('keepsake','made');if(ks&&!W.O[ks.o].gone)add('keep',aan(W.O[ks.o].nm),`something ${W.P[ks.r.a].f} made for ${W.P[ks.r.b].f}`,ks.t,nm(ks.r.a));
+  add('bone','a white bone that will not burn','a plastic fork',yr(W,2024),'');add('wire','a vine made of copper, growing straight down','the riser cable of the tower',yr(W,1926),'');
+  const sn=W.sg.sin;if(sn)add('token',`two halves of a ${sn.x.tok2} that fit`,'the two halves, together again',1584,'');
+  add('box','a box under the roots of an apple tree','the last box',W.E[W.lastbox?W.O[W.lastbox].ev[0]||W.lastday:W.lastday].t,nm(W.last));
+  return{seed:W.seed,cyc:W.cyc,town:W.town,path:W.path,last:nm(W.last),relics:mk(hx(W.seed,414)).sh(o)}}
 function deerline(W){const s=saga(W,'deer','The white deer',{});for(const e of W.E)if(e&&e.ty==='deer'){s.ev.push(e.id);if(!e.sg)e.sg=s.id}if(!s.ev.length)W.saga.pop()}
 const nextSeed=s=>hx(s,0x5A17)>>>0;
