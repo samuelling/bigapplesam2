@@ -34,7 +34,7 @@ const prompt_=s=>dlg('Copy this',`<p>Copy this address:</p><input class="fld" st
 /* windows move by their title bars */
 function dragWin(w,tb){let d=null;tb.addEventListener('pointerdown',ev=>{if(ev.target.closest('button')||w.classList.contains('maxed')||innerWidth<=640)return;const r=w.getBoundingClientRect();d={x:ev.clientX-r.left,y:ev.clientY-r.top};tb.setPointerCapture(ev.pointerId)});tb.addEventListener('pointermove',ev=>{if(!d)return;w.style.left=clamp(ev.clientX-d.x,-w.offsetWidth+80,innerWidth-60)+'px';w.style.top=clamp(ev.clientY-d.y,0,innerHeight-24)+'px';w.style.right='auto'});tb.addEventListener('pointerup',()=>d=null);tb.addEventListener('pointercancel',()=>d=null)}
 /* ---------- message boxes ---------- */
-function dlg(title,h,ready){$('dlgT').textContent=title;$('dlgB').innerHTML=h;$('dlg').hidden=false;const f=$('dlgB').querySelector('button,input');if(f)f.focus({preventScroll:true});if(ready)ready($('dlgB'))}
+function dlg(title,h,ready){$('dlgT').textContent=title;$('dlgB').innerHTML=h;$('dlg').hidden=false;const f=$('dGo')||$('dlgB').querySelector('button,input');if(f)f.focus({preventScroll:true});if(ready)ready($('dlgB'))}
 const dlgClose=()=>{$('dlg').hidden=true};
 /* a tiny skyline for each of the ways it can go */
 function thumb(c,k){const x=c.getContext('2d'),w=c.width,h=c.height,P=pen(x),r=mk(hs('th'+k));const S={neon:['#0a0314','#c83a92'],garden:['#020a12','#2a7a5a'],ash:['#05050a','#3a3436'],tide:['#020812','#2a6a80'],clockwork:['#0a1020','#8a94b8'],enough:['#03040e','#8a5a42']}[k];for(let y=0;y<h;y++)P.r(0,y,w,1,LH(S[0],S[1],Math.pow(y/h,2)));const g=h-10;

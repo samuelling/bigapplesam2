@@ -14,11 +14,14 @@ function autoCam(t){const e=extent(t),m=34;const s0=clamp(Math.min(VW/(e.x1-e.x0
 let fly=null;
 const ease=e=>e<.5?4*e*e*e:1-Math.pow(-2*e+2,3)/2;
 function flyTo(wx,wy,s1,dur=1.3){fly={c0:{x:cam.x+VW/2/cam.s,y:cam.y+VH/2/cam.s},c1:{x:wx,y:wy},s0:cam.s,s1:clamp(s1,sMin,sMax),t0:NOW,dur:reduce?.01:dur}}
-function stepCam(dt,t){if(fly){const e=Math.min(1,(NOW-fly.t0)/fly.dur),k=ease(e),s=Math.exp(Math.log(fly.s0)+(Math.log(fly.s1)-Math.log(fly.s0))*k);cam.s=s;cam.x=fly.c0.x+(fly.c1.x-fly.c0.x)*k-VW/2/s;cam.y=fly.c0.y+(fly.c1.y-fly.c0.y)*k-VH/2/s;clampCam();if(e>=1)fly=null;return}
+function stepCam(dt,t){if(CUT.size&&(AUTO||cam.s/DPR<2.4)&&!fly){CUT.clear();bufF=-1}if(fly){const e=Math.min(1,(NOW-fly.t0)/fly.dur),k=ease(e),s=Math.exp(Math.log(fly.s0)+(Math.log(fly.s1)-Math.log(fly.s0))*k);cam.s=s;cam.x=fly.c0.x+(fly.c1.x-fly.c0.x)*k-VW/2/s;cam.y=fly.c0.y+(fly.c1.y-fly.c0.y)*k-VH/2/s;clampCam();if(e>=1)fly=null;return}
   if(AUTO){const a=autoCam(t),k=1-Math.exp(-dt*(SPDNOW>6?2.4:.9));cam.s=Math.exp(Math.log(cam.s)+(Math.log(a.s)-Math.log(cam.s))*k);const cx=cam.x+VW/cam.s/2;void cx;cam.x+=(a.x-cam.x)*k;cam.y+=(a.y-cam.y)*k;clampCam()}}
 function zoomAt(f,sx,sy){const wx=cam.x+sx/cam.s,wy=cam.y+sy/cam.s;cam.s=clamp(cam.s*f,sMin,sMax);cam.x=wx-sx/cam.s;cam.y=wy-sy/cam.s;clampCam()}
+/* houses in front of the room being looked at are drawn as outlines, so you can see past them */
+const CUT=new Set();
+function drawGhostB(b,t){const v=floorsAt(b,t);if(v<=0)return;const h=v*CH,c=P('#3a3e54'),d=P('#23263a');fr(b.x,-h-2,b.w,1,c);fr(b.x,-h-2,1,h+2,c);fr(b.x+b.w-1,-h-2,1,h+2,c);for(let f=1;f<v;f++)for(let x=b.x+3;x<b.x+b.w-2;x+=6)fr(x,-f*CH,2,1,d)}
 function outdoors(t,now,f8){ /* back to front */
-  const B=G.B,x0=cam.x-40,x1=cam.x+VW/cam.s+40;const row=r=>{for(const b of B){if(!b||b.row!==r||b.y0>t||b.y1<=t||b.x+b.w<x0||b.x>x1)continue;drawB(b,t,now,f8)}};
+  const B=G.B,x0=cam.x-40,x1=cam.x+VW/cam.s+40;const row=r=>{for(const b of B){if(!b||b.row!==r||b.y0>t||b.y1<=t||b.x+b.w<x0||b.x>x1)continue;if(r===0&&!FAR&&CUT.has(b.id)){drawGhostB(b,t);continue}drawB(b,t,now,f8)}};
   if(FAR||S){drawHill(t,now);onHill(()=>{drawForest(0,t,now);row(1);drawForest(3,t,now)})}drawForest(1,t,now);drawApple(t,now);row(0);drawGround(t,now);drawLamps(t,now);drawWild(t,now);drawTraffic(t,now);drawWalkers(t,now)}
 function ensureBuf(t,now,f8){const z=cam.s/DPR,want=z>=9?3:z>=5?2:1,vw=VW/cam.s,vh=Math.min(VH/cam.s,SHORE+3-cam.y);if(vh<=0)return false;
   const inside=bufBox&&want===S&&cam.x>=BX&&cam.y>=BY&&cam.x+vw<=BX+BW&&cam.y+vh<=BY+BH;if(inside&&f8===bufF)return true;
@@ -29,7 +32,7 @@ function drawScene(t,now){frameN++;ctx.imageSmoothingEnabled=false;const f8=Math
   R2=R2ov;FAR=true;const dk=dimK();if(dk>0){const gy=(SHORE-cam.y)*cam.s;ctx.globalAlpha=.82*dk;ctx.fillStyle='#04050c';ctx.fillRect(0,0,VW,Math.max(0,gy));ctx.globalAlpha=1}
   drawRiver(now,t);drawBoats(t,now);drawForest(2,t,now);drawSea(now,t);if(seaAt(t)<-4)drawTraffic(t,now);drawFx(now,t);drawWeather(t,now)}
 /* ---------- what is under the pointer ---------- */
-function pick(sx,sy){const x=cam.x+sx/cam.s;let y=cam.y+sy/cam.s;const t=T,far=cam.s/DPR<1.35;for(const r of[0,1]){if(r)y+=HILL;for(const b of G.B){if(!b||b.row!==r||b.y0>t||b.y1<=t)continue;const v=floorsAt(b,t);if(x<b.x-2||x>b.x+b.w+2||y<-v*CH-(v<4?12:4)||y>1)continue;const f=clamp(Math.floor(-y/CH),0,v-1),c=clamp(Math.floor((x-b.x-SIDEW(b.cw))/CW),0,b.cw-1),q=cellsOf(b)[f*b.cw+c];
+function pick(sx,sy){const x=cam.x+sx/cam.s;let y=cam.y+sy/cam.s;const t=T,far=cam.s/DPR<1.35;for(const r of[0,1]){if(r)y+=HILL;for(const b of G.B){if(!b||b.row!==r||b.y0>t||b.y1<=t||!far&&CUT.has(b.id))continue;const v=floorsAt(b,t);if(x<b.x-2||x>b.x+b.w+2||y<-v*CH-(v<4?12:4)||y>1)continue;const f=clamp(Math.floor(-y/CH),0,v-1),c=clamp(Math.floor((x-b.x-SIDEW(b.cw))/CW),0,b.cw-1),q=cellsOf(b)[f*b.cw+c];
       if(!far&&q&&q.u._life){let best=null,bd=7;for(const k in q.u._life){const s=q.u._life[k];if(s.f!==f||!s.p)continue;const d=Math.abs(b.x+SIDEW(b.cw)+s.x-x);if(d<bd&&y>-(f+1)*CH+4){bd=d;best=s.p}}if(best&&bd<4)return{k:'person',p:best,b,u:q.u}}
       return{k:q?'home':'building',b,u:q&&q.u}}}
   y-=HILL;if(Math.abs(x-APX)<20&&y<4&&y>-46)return{k:'tree'};const sam=samAt(G,t);if(sam&&Math.abs(x-APX-10)<5&&y<2&&y>-12)return{k:'person',p:sam};return null}

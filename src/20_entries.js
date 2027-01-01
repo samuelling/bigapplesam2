@@ -54,7 +54,7 @@ function dayLine(W,p,t,o={}){const r=o.r||mk(hx(p.id,Math.floor(t*365),9)),m=o.m
   const C=[];const add=(w,ty,k,R={},x={})=>{if(w>0)C.push([{ty,k,R,x},w])};
   if(age<15){add(5,'d.body','child',{b:(hh.find(q=>Math.abs(q.b-p.b)<8)||r.k(nb)||hh[0]||{}).id});add(1,'d.sky',weatherAt(W,t),{b:(hh[0]||{}).id,c:(nb[0]||{}).id},{sp:'everybody',kid:'the baby'});if(hh.length)add(1,'d.home','x',{b:(r.k(nb)||hh[0]).id},{sp:'my mother',kid:'the baby'})}
   else{const nk=kids.filter(q=>t-q.b<15),kn=nk.length?r.k(nk).f:'The boy next door',sn=sp?sp.f:hh[0]?hh[0].f:'the cat',xx={sp:sn,kid:kn,khis:nk.length&&nk.find(q=>q.f===kn).g==='f'?'her':'his'},b=r.k(nb),c=r.k(nb);
-    add(3.2,'d.sky',weatherAt(W,t),{b:b&&b.id,c:c&&c!==b?c.id:0},xx);const j=jobAt(p,t),jk=age>66&&jobKind(j)==='none'?'none':jobKind(j);const mates=orgAt(p,t)?W.G[orgAt(p,t)].st&&W.G[orgAt(p,t)].st.map(i=>W.P[i]).filter(q=>q!==p&&inTown(q,t)&&t-q.b>15):[];const mt=mates.length?r.k(mates):b;
+    add(3.2,'d.sky',weatherAt(W,t),{b:b&&b.id,c:c&&c!==b?c.id:0},xx);const j=jobAt(p,t),jk=age>62&&jobKind(j)==='none'?'ret':jobKind(j);const mates=orgAt(p,t)?W.G[orgAt(p,t)].st&&W.G[orgAt(p,t)].st.map(i=>W.P[i]).filter(q=>q!==p&&inTown(q,t)&&t-q.b>15):[];const mt=mates.length?r.k(mates):b;
     add(3.4,'d.work',jk,{b:mt&&mt.id},xx);add(3,'d.home','x',{b:b&&b.id},xx);
     const up=upst();if(up)add(1.5,'d.next','up',{b:up.id});if(b)add(1.8,'d.next','by',{b:b.id});
     const dg=W.dogs&&nb.length?nb.map(q=>[q,dogAt(W,q,t)]).find(a=>a[1]):null;if(dg)add(.9,'d.next','dog',{b:dg[0].id},{dog:dg[1].nm});
@@ -107,7 +107,7 @@ function entries(W,p,t0,t1,o={}){const r=mk(hx(p.id,Math.floor(t0),o.salt||3)),u
 
 /* ---------- the margin ---------- */
 /* what was really behind it, if the writer never knew */
-function margin(W,p,e,t){const C=[];for(const i of[...(e.c||[]),...(e.fx||[])]){const q=i&&W.E[i];if(!q||!q.s||q.t>t||q.kn&&q.kn.includes(p.id)||q.pub&&q.pub<Math.min(p.d,t))continue;C.push(q)}if(!C.length)return'';C.sort((a,b)=>(b.w||0)-(a.w||0));return{e:C[0],tx:capt(W,C[0],{v:1})}}
+function margin(W,p,e,t){const C=[];for(const i of[...(e.c||[]),...(e.fx||[])]){const q=i&&W.E[i];if(!q||!q.s||q.t>t||/^(deathbed|wish|informed|saw|pined)$/.test(q.ty)&&!(q.r.b===p.id)||q.kn&&q.kn.includes(p.id)||q.pub&&q.pub<Math.min(p.d,t))continue;C.push(q)}if(!C.length)return'';C.sort((a,b)=>(b.w||0)-(a.w||0));return{e:C[0],tx:capt(W,C[0],{v:1})}}
 /* everything that touched somebody and that they were never told */
 function neverKnew(W,p,t){const o=[],seen=new Set();const T_=Math.min(t,p.d);const look=(i,why)=>{const e=i&&W.E[i];if(!e||!e.s||seen.has(i)||e.t>T_)return;seen.add(i);if(e.kn&&e.kn.includes(p.id)||e.pub&&e.pub<=T_)return;o.push([e,why+(e.w||0)*.3+(e.sg!==undefined?1:0)])};
   for(const i of p.ev){const e=W.E[i];if(!e)continue;look(i,4);for(const j of[...(e.c||[]),...(e.fx||[])])look(j,roleKeys(e,p.id).length?2.5:1)}

@@ -268,7 +268,15 @@ none m>between things. it's been a while now. the between is starting to look li
 none y>No contract this month. I walked down to the river to be somewhere nobody was paying for me to be.
 none kg>Nobody here has a job now. You've never seen people so busy.
 none ez>A free day. I have a lot of those. I've got better at them. I used to just stand in the kitchen.
-none old>I'm finished with work. I still wake at five. The body keeps the appointment.
+ret I'm finished with work. I still wake at five. The body keeps the appointment.
+ret Went and looked at them working. They do it all wrong now. It comes out the same.
+ret Nobody asks me what I do any more. They ask me how I am. It's a much harder question.
+ret vts>I am past work. I am let to shell peas, and to remember things.
+ret s12>Forty-one years, and they gave me a clock. I've nowhere to be.
+ret 2>Retired. First Monday. Had my coat on before I knew it. Went to the corner and came back and told {b} it was cold.
+ret 345m>retired!! day nine. i have alphabetized the soup
+ret y>My contract ran out before I did. They're looking into it.
+ret kgwezh>I'm let off the heavy things now. I do the light things so slowly that it comes to the same.
 `);
 BANK(`
 =d.home
