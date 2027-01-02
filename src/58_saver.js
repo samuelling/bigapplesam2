@@ -48,5 +48,5 @@ function saverStart(){const S=SAVER,k=S.display|0;document.body.classList.add('s
 function saverFade(now){if(saverT0===-1)saverT0=now;const q=(now-saverT0)/1.6;if(q>=1)return;ctx.globalAlpha=1-smooth(q);ctx.fillStyle='#000000';ctx.fillRect(0,0,VW,VH);ctx.globalAlpha=1}
 function saverDots(D,now){if(saverT0===-1)saverT0=now;const q=(now-saverT0)/1.1*17;if(q>=17)return;for(let y=0,i=0;y<VH;y++){const r=(y&3)<<2;for(let x=0;x<VW;x++,i++)if(D44[r|(x&3)]>=q)D[i]=0}}
 /* the year, while the whole valley is in view; the captions have their own */
-const saverLabel=()=>`${Math.floor(T)}<small>${ERANAME[eraK(G,T)]}</small>${REAL?`<small>${dateText()}, ${clockText()}</small>`:''}`;
+const saverLabel=()=>`${Math.floor(T)}<small>${ERANAME[eraK(G,T)]}</small>${REAL?`<small>${whenText()}</small>`:''}`;
 function saverStep(){if(!SAVER.year)return;const s=(LOW?cam.s<=.5:cam.s/DPR<1.35)?saverLabel():'';if(s!==saverY)$('yr').innerHTML=saverY=s}

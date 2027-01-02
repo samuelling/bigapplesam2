@@ -103,7 +103,10 @@ says). With it off every picture is the same as without it, dot for dot.
   colors get bands of two colors for a sky (`SKYD`), and CGA changes to its cyan, red and white set at sunrise.
 - **What it says is what you see.** A caption is made from the chair somebody is in, and holds them in it while it is up. Counts are
   counted. Old news is from the record, never a secret and never from later on.
-- **Always night** (`NIGHT`) keeps the sun down and the hour between supper and bedtime, whatever the time is.
+- **Always night** (`NIGHT`) keeps the sun down and the hour between supper and bedtime, whatever the time is, so then it says
+  "evening" where the hour would be (`whenText`).
+- **A new valley opens in its city**, here and in the screen saver. Anywhere else a new one opens in the woods, six years before the
+  first house, and here that would be six years of nobody.
 - `test/real.js` checks all of it with a clock of its own.
 
 ## The camera

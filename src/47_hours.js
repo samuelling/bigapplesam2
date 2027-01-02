@@ -28,6 +28,8 @@ function realT(){if(RYEAR===null){let y=Math.floor(T);const k=eraIx(G,T);for(con
 const H12=(()=>{try{return new Intl.DateTimeFormat(undefined,{hour:'numeric'}).resolvedOptions().hour12!==false}catch(e){return true}})();
 const clockText=()=>{const h=Math.floor(RC.h0),m=String(Math.floor((RC.h0%1)*60+1e-6)).padStart(2,'0');return H12?`${(h+11)%12+1}:${m} ${h<12?'am':'pm'}`:`${h}:${m}`};
 const dateText=()=>`${MON[RC.mo]} ${RC.d}`;
+/* for under the year. In Always night it isn't the hour it says on the clock */
+const whenText=()=>`${dateText()}, ${NIGHT?'evening':clockText()}`;
 function goReal(v){if(v===REAL)return;REAL=v;RYEAR=null;RK.at=NOW;HRS.at=-1e9;WXK=null;if(!G&&v){/* the page opens in it: then it is already day, if it is day */readClock();sunNow(RC.ms);ALTS=NIGHT?-30:Math.max(-30,RALT);RK.at=-1e9;SEAP=RC.f}if(G){if(v){readClock();T=realT();seekEvents(T)}liveAt=extAt=-1e9;DIR.reset();DIR.hold=NOW+14;tlDirty=1}}
 function goNight(v){NIGHT=v;HRS.at=-1e9;RK.at=NOW;readClock()}
 /* somebody asked for another year: that year, but still today */
