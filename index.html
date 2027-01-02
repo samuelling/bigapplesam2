@@ -11262,9 +11262,10 @@ function doing(p,w,R){const[,,,,act,prop]=w.s,c=eraS(T),d=dayOf(p),h=RC.h2,up=h-
     case'read':return prop==='letter'?'is reading a letter again':prop==='paper'?'is reading the paper':prop==='pad'?'is reading off a screen':left<.6?'is reading in bed':'is reading';
     case'write':return prop==='letter'?'is writing a letter':'is writing something down';
     case'music':return prop==='keys'?'is playing the piano':'is playing the guitar';
-    case'dance':return others.length?'is dancing':'is dancing, with nobody watching';
-    case'dress':return up<1.5?'is getting dressed':left<1?'is getting ready for bed':'is changing';
-    case'wash':return'is washing up';
+    case'dance':return others.length?'is dancing':'is dancing alone';
+    /* at the wardrobe: about the clothes in it, never about what they have on. This is a camera at a window */
+    case'dress':return up<1.5?'is looking for the other shoe':left<1?'is putting out clothes for tomorrow':pk(['is putting the washing away','is hanging up a coat']);
+    case'wash':return'is doing the dishes';
     case'phone':return y<2005?'is on the telephone':'is on the phone';
     case'phone2':return y<2005?'is lying awake':`is in bed with ${he(p,'his')} phone`;
     case'tv':return y<1951?'has the radio on':prop==='popcorn'?'is watching television, with popcorn':'is watching television';
@@ -11295,7 +11296,7 @@ const SIT={st:'wide',until:0,next:0,two:0,cur:null,ev:null,said:new Map(),who:[]
   go(q){if(this.st==='wide')this.hops=h1(Math.floor(NOW),71)<.4?1:0;this.st='close';this.cur=q;const now=NOW;this.until=now+19;this.two=this.hasWords(q.p)&&h1(q.p.id,Math.floor(now),72)<.62?now+14:0;this.who.push(q.p.id);if(this.who.length>60)this.who.shift();AUTO=0;flyTo(q.x,Math.min(q.y,-16),zoomFor(),2.4);after(2.3,()=>{if(this.cur===q)this.tell(q)})},
   tell(q){const h=this.now(q.p);if(!h)return;markRoom(q,9);say_(`<span class="mo">Read more &rsaquo;</span><b>${nowLabel()}</b> ${h}`,'p'+q.p.id,10)},
   /* where they are and what they are doing there, in a sentence or two */
-  now(p){const s=stateOf(p),n=`${esc(nameAt(G,p,T))}, ${Math.floor(T-p.b)}, `;if(atHome(s)){const u=homeAt(G,p,T);if(!u)return'';const R=roomsOf(u,T,occNow(u,T));const w=whereIn(p,u,R);if(!w)return'';w.z=Math.max(w.z,NOW+24);const d=doing(p,w,R);return n+esc(s==='up'?`can't sleep. ${cap(he(p,'he'))} ${d}.`:d+'.'+(RC.h2>dayOf(p).b-.7&&s!=='sleep'&&RC.h2>22.3&&!/bed/.test(d)?` ${cap(he(p,'he'))} ought to be in bed.`:this.rest(p,u,R)))}
+  now(p){const s=stateOf(p),n=`${esc(nameAt(G,p,T))}, ${Math.floor(T-p.b)}, `;if(atHome(s)){const u=homeAt(G,p,T);if(!u)return'';const R=roomsOf(u,T,occNow(u,T));const w=whereIn(p,u,R);if(!w)return'';w.z=Math.max(w.z,NOW+24);const d=doing(p,w,R);return n+esc(s==='up'?`can't sleep. ${cap(he(p,'he'))} ${d}.`:d+'.'+(RC.h2>dayOf(p).b-.7&&s!=='sleep'&&RC.h2>22.3&&!/bed|tomorrow/.test(d)?` ${cap(he(p,'he'))} ought to be in bed.`:this.rest(p,u,R)))}
     const q=HRS.place.get(p.id),at=q?placeName(q.b):'',j=jobAt(p,T);if(s==='work')return n+esc(`is at work${at?' at '+at:''}.${j?` ${cap(he(p,'he'))} is ${aan(j)}.`:''}`);const m=q?[...HRS.place.values()].filter(z=>z.b===q.b).length-1:0,w=m>1?`, with ${nwords(m)} others`:m===1?', with one other person':', and nobody else is';if(s==='inn')return n+esc(`is ${at?'at '+at:'out'}${q?w:''}.`);if(s==='show')return n+esc(`is ${at?'at '+at:'at a show'}${q?w:''}.`);if(s==='church')return n+'is in church.';if(s==='school')return n+'is in school.';return n+'is out.'},
   rest(p,u,R){return theRest(p,u,R)},
   /* what they will write down tonight. Not the children of the families who were asked to be in this */
@@ -11316,9 +11317,12 @@ const SIT={st:'wide',until:0,next:0,two:0,cur:null,ev:null,said:new Map(),who:[]
   /* the most worth telling of the last two months, as long as it is no secret */
   lately(){let b=null,bs=1.6;const A=G.ET;for(let i=EP-1;i>=0;i--){const e=G.E[A[i]];if(T-e.t>.17)break;if(!TX[e.ty]||!isOut(e,T)||this.said.has('e'+e.id))continue;const w=DIR.worth(e)-(T-e.t)*6;if(w>bs){bs=w;b=e}}return b},
   years(){const o=[],y=Math.floor(T);for(const k of[10,20,25,30,40,50,60,70,75,80,90,100,110,120,125,130,140,150,200,250,300]){if(y-k<G.EB[1])break;for(const yy of[y-k-1,y-k,y-k+1])for(const i of G.EY.get(yy)||[]){const e=G.E[i];if(!e||Math.abs(T-k-e.t)*365>3.4||!TX[e.ty]||!isOut(e,T)||this.said.has('e'+e.id))continue;const w=DIR.worth(e);if(w>2.4)o.push([e,w*w])}}return o.length?mk(hx(Math.floor(NOW),74)).w(o):null},
-  /* who is up. All of it is counted */
-  count(){const n=HRS.n,h=RC.h2,N=(k,a,b)=>k?`${k<100?nwords(k):k.toLocaleString('en-US')} ${k===1?a:b}`:'',up=n.home+n.up,S_=A=>esc(cap(list(A.filter(Boolean)))+'.');if(h>=21.5||h<4.6){if(up===1&&HRS.last&&!n.inn&&!n.show)return`${esc(nameAt(G,HRS.last,T))} is the only one still up.`;if(!up)return n.work?S_([`Everybody is asleep but the ${N(n.work,'one','people')} at work`]).replace('the one one','the one'):'Everybody is asleep.';return S_([N(up,'person still up','people still up'),N(n.sleep,'asleep','asleep')])}
-    if(h<9.5)return S_([N(up,'person up','people up'),N(n.work,'at work already','at work already'),n.sleep?N(n.sleep,'still in bed','still in bed'):'']);if(h<17)return S_([N(n.work,'person at work','people at work'),N(n.school,'in school','in school'),n.sleep?N(n.sleep,'still in bed','still in bed'):'']);return S_([N(up,'person at home','people at home'),N(n.work,'still at work','still at work'),N(n.inn+n.show,'out for the evening','out for the evening')])},
+  /* who is up. All of it is counted, and nobody is left out of an `everybody` */
+  count(){const n=HRS.n,h=RC.h2,up=n.home+n.up,out=n.inn+n.show,num=k=>k<100?nwords(k):k.toLocaleString('en-US'),say=(...A)=>{A=A.filter(z=>z[0]);return A.length?cap(list(A.map(([k,w],i)=>`${num(k)} ${i?'':k===1?'person ':'people '}${w}`)))+'.':''};
+    if(h>=21.5||h<4.6){const about=out+n.church+n.school+n.walk;if(!up&&!about&&n.sleep)return!n.work?'Everybody is asleep.':n.work===1?'Everybody is asleep but one, who is at work.':`Everybody is asleep but the ${num(n.work)} people at work.`;if(up===1&&HRS.last&&!about&&!n.work)return`${esc(nameAt(G,HRS.last,T))} is the only one still up.`;return say([up,'still up'],[about,'out'],[n.work,'at work'],[n.sleep,'asleep'])}
+    if(h<9.5)return say([up,'up'],[n.work,'at work already'],[n.church,'in church'],[n.sleep,'still in bed']);
+    /* by day the most first; who is at home only when that is most of them, as on a Sunday */if(h<17)return say(...[[n.work,'at work'],[n.school,'in school'],[n.church,'in church'],[up>n.work?up:0,'at home']].sort((a,b)=>b[0]-a[0]),[n.sleep,'still in bed']);
+    return say([up,'at home'],[n.work,'still at work'],[n.church,'in church'],[out,'out for the evening'],[n.sleep,'asleep already'])},
   sky(){const k=WX.k,d=ordw(WX.day),L={rain:`The ${d} day of rain.`,snow:`The ${d} day of snow.`,fog:`The ${d} day of fog.`,heat:`The ${d} day of the heat.`,frost:`The ${d} hard frost in a row.`,storm:`The ${d} day of storms.`,dry:`The ${d} day without rain.`,wind:`The ${d} day of wind.`}[k];return WX.day>1?L||'':''}};
 /* how long ago, as people say it */
 const agoNow=t=>{const d=Math.floor((T-t)*365+RC.h0/24*0),h=(T-t)*8760;return h<RC.h0?(RC.h0>=18&&h<RC.h0-12?'This evening':'Today'):h<RC.h0+24?'Yesterday':d<14?cap(nwords(Math.max(2,Math.round(h/24))))+' days ago':cap(nwords(Math.round(d/7)))+' weeks ago'};
