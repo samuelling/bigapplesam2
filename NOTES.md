@@ -69,7 +69,7 @@ running.
 
 They have a clock of their own (`SEAP`, 0 to 1, in `44_land.js`), because at Steady a year is three seconds and the whole
 forest used to flash from one picture to the next. `seasonStep` takes it round once in about a minute (`SEASECS`), whatever
-the speed; only at Slow, a year in 25 seconds, does it follow the calendar. It stands still in a pause. So the trees can be
+the speed; only at Slow, a year in 25 seconds, and in real time does it follow the calendar. It stands still in a pause. So the trees can be
 in leaf in January at the faster speeds. That is on purpose.
 
 - `turnOf(h)` says what a tree is, what it is turning into and how far along it is, in sixths. `h` is the tree's own number,
@@ -79,6 +79,32 @@ in leaf in January at the faster speeds. That is on purpose.
 - `appleNow` is the apple tree: blossom, leaves, apples one at a time, autumn, bare. `snowNow` is how white the ground is,
   `flakesNow` how hard it snows, `treeSnow` what lies on the branches, which goes first.
 - Anything new that grows should ask `SEAP`, `snowNow()` or `treeNow()`, never the date.
+
+## Real time
+
+The slowest speed (`setSpeed('real')`, `REAL`). Nothing in the history knows about it: it is all on the picture's side, in
+`47_hours.js` (the clock, the sun, everybody's hours), `44_a_day.js` (daylight) and `51_b_sitting.js` (what the camera does and
+says). With it off every picture is the same as without it, dot for dot.
+
+- **The clock.** `RC` is the clock on the wall. `T` is the year on the screen with today's date in it (`realT`). What is kept is how many
+  years lie between here and there (`RYEAR`; `r` in what is saved), so it is the right day after a week away, and the year changes
+  at New Year. Dragging the strip of years changes the year and keeps the date. `WALLOFF` moves the clock, for a look at another hour:
+  in the console, `WALLOFF=6*3600e3` is six hours from now.
+- **A day goes from three to three** (`RC.h2` runs from 3 to 27), so somebody who goes to bed at half past one is still in yesterday.
+- **Everybody has a day** (`dayOf`): up, off to work or school, home, an errand, an evening out, bed. It depends on the age, how old they
+  are, what they do, the day of the week in the valley's own calendar (`dow`, the one in their papers), and a little on who they are. It
+  is the same whoever asks. `stateOf` is what they are doing now, `whereIn` which room and which chair, `HRS.place` where they are
+  when they are out. Far away and close up use the same rule for a lit window (`litIn`): somebody is up behind it.
+- **The sun and the moon** are where they really are, 42.4 degrees north, as in the first game. East and west come from the time zone.
+  When it is switched on by day, the sun comes up in a few seconds (`ALTS` runs to `RALT`), slowest at the horizon.
+- **Weather** is `weatherAt`, which is what the papers use, with the hours filled in.
+- **Daylight** (`DQ`, in sixteenths) is the same paint with more light on it (`sunlit`), and colors of its own for the land, which was nearly
+  black. Anything new out of doors needs a look at noon: put its color through `sunlit(c)`, or `byDay(night, day)`. The cards with few
+  colors get bands of two colors for a sky (`SKYD`), and CGA changes to its cyan, red and white set at sunrise.
+- **What it says is what you see.** A caption is made from the chair somebody is in, and holds them in it while it is up. Counts are
+  counted. Old news is from the record, never a secret and never from later on.
+- **Always night** (`NIGHT`) keeps the sun down and the hour between supper and bedtime, whatever the time is.
+- `test/real.js` checks all of it with a clock of its own.
 
 ## The camera
 
@@ -112,6 +138,7 @@ there builds it, tries it on macOS 15 and 26, and on `main` signs it and has App
 - A screen saver's page can be taken for hidden, and then animation frames stop and timers all but stop. So nothing may wait for
   `setTimeout` or `requestAnimationFrame`: use `after(seconds, f)`, which goes by the page's own frames.
 - It goes on from the year it had got to (`BAS2_STATE`), and starts with the last picture of the valley (see the top of the file).
+- **Go to** in its Options sends `go` (which age) and `goto` (a word, new each time). It goes there once and keeps the word.
 - `test/saver.js` runs the page the way the Mac does, with all of that switched off.
 
 ## The old graphics cards
@@ -152,8 +179,8 @@ there builds it, tries it on macOS 15 and 26, and on `main` signs it and has App
 | `test/calendar.js [seeds] [future]` | the years go on from one valley to the next, and nothing in the engine minds which year it is |
 | `test/paths.js`, `test/pop.js`, `test/threads.js` | futures run, population curve, threads |
 
-These four need Playwright (`NODE_PATH=...`): `test/address.js` for links, reloads, and links into a third valley and back out of it,
-`test/zoom.js` for the camera,
+These five need Playwright (`NODE_PATH=...`): `test/address.js` for links, reloads, and links into a third valley and back out of it,
+`test/zoom.js` for the camera, `test/real.js` for real time,
 `test/saver.js` for the Mac screen saver's side of the page (in WebKit), and `test/cards.js` for the old graphics cards: how many colors are really on the screen, in every age and on every kind of
 page, and whether zooming, dragging, clicking and the G key still do what they should.
 

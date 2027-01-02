@@ -17,7 +17,8 @@ Play it at [linglab.org/bigapplesam2](https://linglab.org/bigapplesam2/), or ope
 - **Six futures from one past.** Everything up to the end of the city stays the same, word for word. After that it can go Neon, Garden, Ash, Tide, Clockwork or Enough, from **Another future…**
 - **Four paces.** Slow, steady, quick, or sudden, where one invention can squeeze a century into a decade.
 - **Four graphics cards.** CGA, EGA, VGA and SVGA, at the bottom of the control panel. It starts in VGA, and remembers what you pick. SVGA is every dot your screen has. The other three draw the whole valley in about 320 by 200 dots, with 4, 16 or 256 colors and no more, and the windows, the papers and the lettering keep to the same colors. CGA only had a few fixed sets of colors, so the set changes with the age: red, green and yellow until the city comes, then cyan and magenta.
-- **Seasons at their own pace.** However fast the years go by, the trees take about a minute to get from bud to snow, each in its own time. At Slow they keep to the calendar.
+- **Real time, for sitting in one year.** A year takes a year. The valley has your date and your hour, and the sun, the moon and the daylight that go with them. People get up, go to work, come home, have supper and go to bed, each age at its own hours, and a window is lit when somebody is up behind it. Now and then the camera looks in on one of them and says what they are doing. Come back tomorrow and it is tomorrow there. **Always night** keeps it evening.
+- **Seasons at their own pace.** However fast the years go by, the trees take about a minute to get from bud to snow, each in its own time. At Slow and in real time they keep to the calendar.
 - **Somebody you may know.** Sam is always by the apple tree and never gets any older. Emma, Emmy, Maya, Everett, Matt, Jenn and two cats come again in every age.
 
 ## Getting around
@@ -26,8 +27,9 @@ Play it at [linglab.org/bigapplesam2](https://linglab.org/bigapplesam2/), or ope
 | --- | --- |
 | Scroll or pinch, drag | Zoom and look around |
 | Click anyone, or a window | Read what they left behind |
-| The strip of years | Drag it to go to any year |
+| The strip of years | Drag it to go to any year (in real time, today's date in that year) |
 | Space, 1–4 | Pause, and how fast the years go |
+| 0 | Real time |
 | W, P | Let the camera choose; look in on someone |
 | R | The papers: stories still going, people, the churchyard, the year's news |
 | M | Sound |
